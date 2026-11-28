@@ -329,6 +329,13 @@ body.libdrag #lyTabs{display:none!important}
 #lyTabs{position:fixed;z-index:4;display:flex;align-items:center;gap:3px;padding:3px;background:var(--card);border:1.5px solid var(--acc);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.5);direction:rtl;overflow-x:auto;scrollbar-width:none}#lyTabs::-webkit-scrollbar{display:none}#lyTabs.glued{border-top-left-radius:0;border-bottom-left-radius:0;box-sizing:border-box}body:has(#lyTabs.glued) #sbar{border-top-right-radius:0;border-bottom-right-radius:0}#lyTabs .lysep{flex:none;width:2px;align-self:stretch;margin:2px 3px;background:var(--acc);opacity:.6}#lyTabs button.doc.cur{border-color:var(--acc)}
 #lyTabs button{flex:none;padding:6px 10px;border-radius:4px;font:700 13px Heebo,Arial,sans-serif;background:var(--ctl);border:1px solid var(--ctl-bd);border-bottom:2px solid #6b7280;color:var(--txt);white-space:nowrap}#lyTabs button.on{background:linear-gradient(180deg,var(--acc-light),var(--acc));color:#000;border-color:var(--acc-light);border-bottom-color:#a35a00}#lyTabs button small{font-weight:400;opacity:.75;margin-right:7px;font-size:11px}#lyTabs .add{padding:6px 11px;font-size:15px}
 @media (max-width:600px){#lyTabs button{padding:5px 7px;font-size:12px}#lyTabs .lyl,#lyTabs button small{display:none}}
+#lyTabs.qtop,body.pro #lyTabs.qtop{border:0!important;border-bottom:1px solid var(--ctl-bd)!important;border-radius:0!important;box-shadow:none!important;padding:4px 10px 0!important;gap:2px;align-items:flex-end;background:var(--card)!important;backdrop-filter:none}
+#lyTabs.qtop button{border-radius:6px 6px 0 0;border:1px solid var(--ctl-bd);border-bottom:0;background:transparent;padding:5px 12px;font-weight:600;opacity:.8}
+#lyTabs.qtop button:hover{opacity:1;background:var(--ctl)}
+#lyTabs.qtop button.on{opacity:1;background:var(--bg,#fff);color:var(--txt);border-color:var(--ctl-bd);border-top:2px solid var(--acc);margin-bottom:-1px;padding-bottom:6px}
+#lyTabs.qtop button.on small{opacity:.6}
+#lyTabs.qtop .add{border:0;background:transparent;font-size:16px}
+#lyTabs.qtop .lysep{display:none}
 #lyTabs .lyn{font:700 11px "JetBrains Mono",monospace;opacity:.8;margin:0 2px}
 @media (max-width:600px){#sbar button{padding:5px 7px;font-size:12px}#sbar #coord{font-size:11px;padding:3px 6px}}
 @media (pointer:coarse){#sbar [data-sb=cross]{display:none}#sbar #coord{display:none}}
@@ -4091,12 +4098,13 @@ const SHEET={l:32,b:32};
 const LKEY=()=>state.tab==='sld'?'layoutS':state.tab==='top'?'layoutT':'layout';
 function layoutRect(){const L=state[LKEY()];if(!L||!L.on)return null;let [W,H]=PAPER[L.paper]||PAPER.A3;if(L.orient==='P')[W,H]=[H,W];const n=+L.scale||10,o=ORG();return {W,H,n,x0:o.x,y0:o.y-H*n,x1:o.x+W*n,y1:o.y,L};}
 function viewExt(){const e=drawExt(true),R=layoutRect();if(!R)return e;if(!e)return {x0:R.x0,y0:R.y0,x1:R.x1,y1:R.y1};return {x0:Math.min(e.x0,R.x0),y0:Math.min(e.y0,R.y0),x1:Math.max(e.x1,R.x1),y1:Math.max(e.y1,R.y1)};}
-function layoutSVG(){const R=layoutRect();if(!R)return '';const {W,H,n,x0,y0}=R,X=v=>x0+v*n,Y=v=>y0+v*n,lt=isLight(),ln=lt?'#475569':'#94a3b8',th=W<230?34:30,B=H-15;
- let s=`<g pointer-events="none"><rect x="${x0}" y="${y0}" width="${W*n}" height="${H*n}" fill="${lt?'rgba(255,255,255,.55)':'rgba(255,255,255,.04)'}" stroke="${ln}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+function layoutSVG(){const R=layoutRect();if(!R)return '';const {W,H,n,x0,y0}=R,X=v=>x0+v*n,Y=v=>y0+v*n,lt=isLight(),ln=lt?'#1f2937':'#94a3b8',th=W<230?34:30,B=H-15;
+ let s=`<g pointer-events="none"><rect x="${x0}" y="${y0}" width="${W*n}" height="${H*n}" fill="${lt?'#fff':'rgba(255,255,255,.04)'}" stroke="${ln}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
  {const g=qetG(W,H),pid='qd'+(R.L.lid||R.L.id||'x').toString().replace(/\W/g,''),st=5*n;
   s+=`<defs><pattern id="${pid}" patternUnits="userSpaceOnUse" x="${X(25)}" y="${Y(15)}" width="${st}" height="${st}"><circle cx="0" cy="0" r="${.28*n}" fill="${ln}" opacity=".55"/></pattern></defs><rect x="${X(25)}" y="${Y(15)}" width="${(g.R-25)*n}" height="${(g.B-15)*n}" fill="url(#${pid})"/>`;}
- s+=`<rect x="${X(25)}" y="${Y(B-th)}" width="${(W-40)*n}" height="${th*n}" fill="${lt?'rgba(100,116,139,.18)':'rgba(148,163,184,.14)'}" stroke="${ln}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
- s+=txt(X(W/2),Y(B-th/2),'טבלת שרטוט',Math.min(th*n*.3,9*n),ln,700);
+ // the real title block, as it prints (page n of all pages, this sheet's scale)
+ {let tb='';try{const L=state.lays||[],li=L.findIndex(l=>l.id===(R.L.lid||R.L.id));tb=tbSVG(pdfDefaults(),W,H,li<0?1:li+1,Math.max(1,L.length),'1:'+n).s;}catch(e){}
+  s+=tb?`<g transform="translate(${x0} ${y0}) scale(${n})">${tb}</g>`:`<rect x="${X(25)}" y="${Y(B-th)}" width="${(W-40)*n}" height="${th*n}" fill="none" stroke="${ln}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;}
  {const lw=legColW(W);if(lw)s+=`<g transform="translate(${x0} ${y0}) scale(${n})" opacity=".92">${legendCol(W-15-lw,15,lw,B-th-15)}</g>`;}
  s+=qetStrips(W,H,X,Y,1,ln,3*n,1.2);
  s+=`<text x="${X(26)}" y="${Y(7.5)}" font-size="${4.2*n}" font-family="Arial" font-weight="700" fill="${ln}">${R.L.paper} ${R.L.orient==='P'?'לאורך':'לרוחב'} · 1:${n}</text></g>`;return s;}
@@ -5354,7 +5362,7 @@ let LYSIG='';function buildLayTabs(){const B=$('lyTabs');if(!B)return;laysInit()
  h+=`<button class="add" data-ly="add" title="דף ייצור חדש">＋</button><button class="add" data-ly="mgr" title="ניהול דפים — שיוך למסמך, שם, גודל, קנה מידה, סדר ומחיקה">📑</button>`;B.innerHTML=h;layPos();}
 // the page tabs sit along the top of the drawing area (like QElectroTech), under the top bars and the ruler
 function layPos(){const B=$('lyTabs');if(!B)return;let y=0;['top','docTabs','favBar','tabs','rulX'].forEach(id=>{const e=$(id);if(!e)return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||!r.height||r.top>innerHeight/2)return;y=Math.max(y,r.bottom);});
- B.style.top=Math.round(y+4)+'px';B.style.bottom='auto';B.style.left='auto';B.style.right='max(12px,env(safe-area-inset-right))';B.style.height='';B.classList.remove('glued');B.style.maxWidth='calc(100vw - 170px)';try{fbPos();}catch(e){}}
+ B.style.top=Math.round(y)+'px';B.style.bottom='auto';B.style.left='0';B.style.right='0';B.style.height='';B.classList.remove('glued');B.classList.add('qtop');B.style.maxWidth='none';try{fbPos();}catch(e){}}
 addEventListener('resize',layPos);
 function railHint(){const r=$('rail');if(!r)return;const over=r.scrollWidth-r.clientWidth;r.classList.toggle('more',over>4&&Math.abs(r.scrollLeft)<over-4);}
 try{$('rail').addEventListener('scroll',railHint,{passive:true});addEventListener('resize',railHint);setTimeout(railHint,600);setTimeout(railHint,2000);}catch(e){}try{document.fonts.ready.then(layPos);}catch(e){}setTimeout(layPos,800);
