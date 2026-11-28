@@ -329,6 +329,7 @@ body.libdrag #lyTabs{display:none!important}
 #lyTabs{position:fixed;z-index:4;display:flex;align-items:center;gap:3px;padding:3px;background:var(--card);border:1.5px solid var(--acc);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.5);direction:rtl;overflow-x:auto;scrollbar-width:none}#lyTabs::-webkit-scrollbar{display:none}#lyTabs.glued{border-top-left-radius:0;border-bottom-left-radius:0;box-sizing:border-box}body:has(#lyTabs.glued) #sbar{border-top-right-radius:0;border-bottom-right-radius:0}#lyTabs .lysep{flex:none;width:2px;align-self:stretch;margin:2px 3px;background:var(--acc);opacity:.6}#lyTabs button.doc.cur{border-color:var(--acc)}
 #lyTabs button{flex:none;padding:6px 10px;border-radius:4px;font:700 13px Heebo,Arial,sans-serif;background:var(--ctl);border:1px solid var(--ctl-bd);border-bottom:2px solid #6b7280;color:var(--txt);white-space:nowrap}#lyTabs button.on{background:linear-gradient(180deg,var(--acc-light),var(--acc));color:#000;border-color:var(--acc-light);border-bottom-color:#a35a00}#lyTabs button small{font-weight:400;opacity:.75;margin-right:7px;font-size:11px}#lyTabs .add{padding:6px 11px;font-size:15px}
 @media (max-width:600px){#lyTabs button{padding:5px 7px;font-size:12px}#lyTabs .lyl,#lyTabs button small{display:none}}
+#lyTabs .lyn{font:700 11px "JetBrains Mono",monospace;opacity:.8;margin:0 2px}
 @media (max-width:600px){#sbar button{padding:5px 7px;font-size:12px}#sbar #coord{font-size:11px;padding:3px 6px}}
 @media (pointer:coarse){#sbar [data-sb=cross]{display:none}#sbar #coord{display:none}}
 /* ---- bars docked to the edges, no gaps ---- */
@@ -3717,7 +3718,7 @@ function wirePath(w,pts){let ps=(pts||w.pts).map(resolve).filter(Boolean);if(ps.
    Auto-routed wires whose middle runs would lie on top of each other are
    spread 10 mm apart, ordered so they don't cross; where two wires still
    cross, the one running across jumps over the other with a small arc. */
-let WL=new Map(),WG=new Map(),WB=new Map(),EXPMIN=0;
+let WL=new Map(),WG=new Map(),WB=new Map(),WX=new Map(),EXPMIN=0;
 // a terminal-on-terminal joint whose two ends still meet (drawn as a dot); once pulled apart it is a wire like any other
 function jointClosed(w){if(!w.p.joint)return false;const a=resolve(w.pts[0]),b=resolve(w.pts[1]);return !!a&&!!b&&Math.hypot(a.x-b.x,a.y-b.y)<.6;}
 // which way a terminal points (-1 up, +1 down), following the part's turn
@@ -3725,7 +3726,57 @@ function tDir(p){const o=get(p.r),t=o&&termsOf(o)[p.t];if(!t)return 1;const [,y0
 // a terminal on a part's left / right edge points sideways (-1 left, +1 right), following the part's turn; else 0
 function tSide(p){const o=get(p.r),t=o&&termsOf(o)[p.t];if(!t||o.type==='sbusm')return 0;const {w,h}=sizeOf(o);if(Math.abs(t[0])<w/2-.6||Math.abs(t[1])>=h/2-.6)return 0;
  const [x0,y0]=fromLocal(o,t[0],t[1]),[x1,y1]=fromLocal(o,t[0]+Math.sign(t[0]),t[1]);if(Math.abs(y1-y0)>Math.abs(x1-x0))return 0;return x1<x0?-1:1;}
-function wireLayout(){WL=new Map();WG=new Map();WB=new Map();
+/* medium-voltage cables, laid out together: every auto cable gets its own lane, at least MVSP(cable) apart
+   (150 mm or 9 cable widths), lanes ordered so as few cables as possible cross, and no auto vertical run
+   lies on another cubicle's cable entry. Kinds: 'F' both ends point down (sm6 ↔ sm6, or an sm6 to a
+   transformer standing beside it: down, across under the floor, up), 'A' a downward end above an upward
+   one (straight down, across between the rows, down into it). A run the user dragged (ym / yt / xm) stays. */
+function mvSp(w){return Math.max(150,(SEC[w.p.sec]||14)*9);}
+function mvPlan(W){const R=new Map(),r2_=v=>r2(v),C=[],ENT=[];
+ W.forEach(w=>{if(!(w.p.auto&&w.pts.length===2&&w.pts[0].r&&w.pts[1].r&&mvEnds(w.pts)))return;if(tSide(w.pts[0])||tSide(w.pts[1]))return;
+  const a=resolve(w.pts[0]),b=resolve(w.pts[1]);if(!a||!b)return;const da=tDir(w.pts[0]),db=tDir(w.pts[1]),S=mvSp(w);
+  [[a,da],[b,db]].forEach(([p,d])=>{if(d>0)ENT.push({x:p.x,y:p.y});});
+  if(da>0&&db>0){C.push({w,k:'F',S,a,b,v:[{x:a.x,d:-1},{x:b.x,d:-1}],lo:Math.min(a.x,b.x),hi:Math.max(a.x,b.x),base:Math.max(a.y,b.y)+320,fix:w.p.ym});return;}
+  if(da===db)return;
+  const up=da<0?0:1,U=up?b:a,D=up?a:b,uo=get(w.pts[up].r),bb=uo&&bbW(uo);if(!bb)return;
+  if(D.y<U.y-60){C.push({w,k:'A',S,a,b,up,U,D,v:[{x:D.x,d:-1},{x:U.x,d:1}],lo:Math.min(D.x,U.x),hi:Math.max(D.x,U.x),top:D.y+150,bot:U.y-150,fix:w.p.ym});return;}
+  const left=D.x<(bb.x0+bb.x1)/2;C.push({w,k:'B',S,a,b,up,U,D,bb,left,base:Math.max(D.y,bb.y1)+320,fix:w.p.ym});});
+ if(!C.length)return R;
+ // the vertical beside a transformer: clear of every cubicle's entry and of the other cables' verticals
+ const VV=ENT.map(e=>({x:e.x,a:e.y,b:1e9}));
+ C.filter(c=>c.k==='B').sort((p,q)=>p.D.x-q.D.x).forEach(c=>{const st=c.left?-c.S:c.S;let x=c.w.p.xm!=null?c.w.p.xm:(c.left?c.bb.x0-200:c.bb.x1+200);
+  if(c.w.p.xm==null)for(let i=0;i<40&&VV.some(v=>Math.abs(v.x-x)<c.S*.75&&v.b>c.U.y-300);i++)x+=st;
+  VV.push({x,a:c.U.y-300,b:1e9});c.sx=r2_(x);c.v=[{x:c.D.x,d:-1},{x:c.sx,d:-1}];c.lo=Math.min(c.D.x,c.sx);c.hi=Math.max(c.D.x,c.sx);});
+ // channels: cables of one kind whose spans overlap, at about the same height
+ const L=C.filter(c=>c.k!=='B'||1),par=L.map((_,i)=>i),fd=i=>par[i]===i?i:(par[i]=fd(par[i]));
+ const kk=c=>c.k==='A'?'A':'F';
+ for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const p=L[i],q=L[j];if(kk(p)!==kk(q))continue;
+  const ox=Math.min(p.hi,q.hi)-Math.max(p.lo,q.lo)>-300,oy=kk(p)==='A'?Math.min(p.bot,q.bot)>Math.max(p.top,q.top):Math.abs(p.base-q.base)<1500;if(ox&&oy)par[fd(i)]=fd(j);}
+ const G=new Map();L.forEach((c,i)=>{const r=fd(i);if(!G.has(r))G.set(r,[]);G.get(r).push(c);});
+ // crossings in an order: a vertical of i going up (d<0) crosses j's run when j lies above i, down when below
+ const cross=(o,Y)=>{let n=0;for(let i=0;i<o.length;i++)for(let j=0;j<o.length;j++){if(i===j)continue;const p=o[i],q=o[j];
+   for(const v of p.v)if(v.x>q.lo+1&&v.x<q.hi-1&&(v.d<0?Y[j]<Y[i]:Y[j]>Y[i]))n++;}return n;};
+ G.forEach(g=>{const auto=g.filter(c=>c.fix==null),fixed=g.filter(c=>c.fix!=null);fixed.forEach(c=>c.y=c.fix);if(!auto.length){g.forEach(c=>R.set(c.w.id,c));return;}
+  const S=Math.max(...auto.map(c=>c.S)),n=auto.length,A=kk(auto[0])==='A';let ys;
+  if(A){const top=Math.max(...g.map(c=>c.top)),bot=Math.min(...g.map(c=>c.bot)),mid=(top+bot)/2,s=n>1?Math.max(Math.min(S,(bot-top)/(n-1)),S*.5):S;ys=auto.map((_,i)=>mid+(i-(n-1)/2)*s);}
+  else{let base=Math.max(...g.map(c=>c.base));
+   // keep clear of runs the user placed
+   for(let t=0;t<30&&fixed.some(f=>auto.some((_,i)=>Math.abs(f.y-(base+i*S))<S*.75));t++)base+=S;ys=auto.map((_,i)=>base+i*S);}
+  const ev=o=>{const Y=o.map((_,i)=>ys[i]);return cross(o.concat(fixed),Y.concat(fixed.map(f=>f.y)));};
+  // a few starting orders, then swap any two lanes while that lowers the crossings
+  const len=c=>c.hi-c.lo,starts=[auto.slice().sort((p,q)=>len(p)-len(q)),auto.slice().sort((p,q)=>len(q)-len(p)),auto.slice().sort((p,q)=>p.lo-q.lo),auto.slice().sort((p,q)=>q.hi-p.hi)];
+  let best=null,bc=1e9;for(let o of starts){let c=ev(o),imp=true,k=0;while(imp&&k++<50){imp=false;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const t=o.slice();[t[i],t[j]]=[t[j],t[i]];const ct=ev(t);if(ct<c){o=t;c=ct;imp=true;}}}if(c<bc){bc=c;best=o;}}
+  best.forEach((c,i)=>c.y=r2_(ys[i]));g.forEach(c=>R.set(c.w.id,c));});
+ // the run above a transformer: its own height, apart from the others
+ const HH=[];C.filter(c=>c.k==='B').forEach(c=>{let y=c.w.p.yt!=null?c.w.p.yt:c.U.y-200;const a0=Math.min(c.sx,c.U.x),a1=Math.max(c.sx,c.U.x);
+  if(c.w.p.yt==null)for(let i=0;i<40&&HH.some(h=>Math.abs(h.y-y)<c.S*.75&&Math.min(a1,h.b)>Math.max(a0,h.a));i++)y-=c.S;HH.push({y,a:a0,b:a1});c.ty=r2_(y);R.set(c.w.id,c);});
+ R.forEach((c,id)=>{let q;
+  if(c.k==='F')q=[c.a,{x:c.a.x,y:c.y},{x:c.b.x,y:c.y},c.b];
+  else if(c.k==='A'){q=Math.abs(c.D.x-c.U.x)<.5?[c.D,c.U]:[c.D,{x:c.D.x,y:c.y},{x:c.U.x,y:c.y},c.U];if(c.up===0)q=q.reverse();}
+  else{q=[c.D,{x:c.D.x,y:c.y},{x:c.sx,y:c.y},{x:c.sx,y:c.ty},{x:c.U.x,y:c.ty},c.U];if(c.up===0)q=q.reverse();}
+  R.set(id,q);});
+ return R;}
+function wireLayout(){WL=new Map();WG=new Map();WB=new Map();WX=new Map();
  // laid-out wires: the single-line's, and medium-voltage cables between SM6 cubicles (they run under the floor)
  const W=state.objs.filter(w=>w.type==='wire'&&!jointClosed(w)&&(state.tab==='sld'||isSldObj(w)||mvEnds(w.pts)));if(!W.length)return;
  // symbols' terminals point up or down: an auto wire leaves each end that way, runs across at one
@@ -3737,7 +3788,8 @@ function wireLayout(){WL=new Map();WG=new Map();WB=new Map();
  const MVH=[],MVV=[],ovl=(a0,a1,b0,b1)=>Math.min(a1,b1)-Math.max(a0,b0)>1;
  const freeY=(y,x0,x1,st,fixed)=>{const a=Math.min(x0,x1),b=Math.max(x0,x1);if(!fixed)for(let i=0;i<40&&MVH.some(h=>Math.abs(h.y-y)<Math.abs(st)*.5&&ovl(a,b,h.a,h.b));i++)y+=st;MVH.push({y,a,b});return r2(y);};
  const freeX=(x,y0,y1,st,fixed)=>{const a=Math.min(y0,y1),b=Math.max(y0,y1);if(!fixed)for(let i=0;i<40&&MVV.some(v=>Math.abs(v.x-x)<Math.abs(st)*.5&&ovl(a,b,v.a,v.b));i++)x+=st;MVV.push({x,a,b});return r2(x);};
- W.forEach(w=>{let q=wirePs(w).map(p=>({x:p.x,y:p.y}));
+ const MVP=mvPlan(W);
+ W.forEach(w=>{if(MVP.has(w.id)){WL.set(w.id,MVP.get(w.id).map(p=>({x:p.x,y:p.y})));return;}let q=wirePs(w).map(p=>({x:p.x,y:p.y}));
   if(w.p.auto&&w.pts.length===2&&w.pts[0].r&&w.pts[1].r){const a=resolve(w.pts[0]),b=resolve(w.pts[1]);
    if(a&&b){const sa=tSide(w.pts[0]),sb=tSide(w.pts[1]);
     // a side terminal: leave sideways, run up / down at one x (its own "xm" once dragged), go in sideways
@@ -3753,7 +3805,7 @@ function wireLayout(){WL=new Map();WG=new Map();WB=new Map();
     q=Math.abs(a.x-b.x)<.5&&ym>=Math.min(a.y,b.y)&&ym<=Math.max(a.y,b.y)?[a,b]:[a,{x:a.x,y:r2(ym)},{x:b.x,y:r2(ym)},b];}}
   WL.set(w.id,q);});
  // middle runs: V-H-V (horizontal at ym) or H-V-H (vertical at xm)
- const Z=[];W.forEach(w=>{if(!w.p.auto||w.pts.length!==2||w.p.ym!=null||w.pts[0].r===w.pts[1].r)return;const q=WL.get(w.id);if(q.length!==4)return;
+ const Z=[];W.forEach(w=>{if(!w.p.auto||w.pts.length!==2||w.p.ym!=null||w.pts[0].r===w.pts[1].r||MVP.has(w.id))return;const q=WL.get(w.id);if(q.length!==4)return;
   if(Math.abs(q[1].y-q[2].y)<.01&&Math.abs(q[0].x-q[1].x)<.01)Z.push({w,q,ax:'y'});else if(Math.abs(q[1].x-q[2].x)<.01&&Math.abs(q[0].y-q[1].y)<.01)Z.push({w,q,ax:'x'});});
  for(const ax of ['y','x']){const o=ax==='y'?'x':'y',L=Z.filter(z=>z.ax===ax);const used=new Set();
   L.forEach(z=>{if(used.has(z))return;const grp=[z];used.add(z);
@@ -3767,7 +3819,7 @@ function wireLayout(){WL=new Map();WG=new Map();WB=new Map();
  const segs=[];W.forEach(w=>{const q=WL.get(w.id);for(let i=0;i<q.length-1;i++){const a=q[i],b=q[i+1];if(Math.abs(a.x-b.x)<.01)segs.push({w,v:true,c:a.x,lo:Math.min(a.y,b.y),hi:Math.max(a.y,b.y)});else if(Math.abs(a.y-b.y)<.01)segs.push({w,v:false,c:a.y,lo:Math.min(a.x,b.x),hi:Math.max(a.x,b.x)});}});
  // default: the run going across is broken with a short gap; state.hops = an arc over the upright one
  for(const v of segs){if(!v.v)continue;for(const h of segs){if(h.v||h.w===v.w)continue;
-  if(v.c>h.lo+6&&v.c<h.hi-6&&h.c>v.lo+1.5&&h.c<v.hi-1.5&&!(h.w.pts.some(p=>v.w.pts.some(q=>p.r&&q.r&&p.r===q.r&&p.t===q.t)))){const M=state.hops?WG:WB;if(!M.has(h.w.id))M.set(h.w.id,[]);M.get(h.w.id).push({x:v.c,y:h.c});}}}
+  if(v.c>h.lo+6&&v.c<h.hi-6&&h.c>v.lo+1.5&&h.c<v.hi-1.5&&!(h.w.pts.some(p=>v.w.pts.some(q=>p.r&&q.r&&p.r===q.r&&p.t===q.t)))){const M=state.hops?WG:WB;if(!M.has(h.w.id))M.set(h.w.id,[]);M.get(h.w.id).push({x:v.c,y:h.c});[v.w.id,h.w.id].forEach(id=>{if(!WX.has(id))WX.set(id,[]);WX.get(id).push({x:v.c,y:h.c});});}}}
  busGaps(segs);}
 // a wire running across a busbar's other lines on its way to its own line is drawn with a gap at each
 function busGaps(segs){const BL=[];state.objs.forEach(o=>{if(o.type!=='sbusm'||!(state.tab==='sld'||isSldObj(o)))return;const L=o.p.len,N=busN(o);
@@ -3803,7 +3855,11 @@ function cableBox(w,ps,sw){const tg=String(w.p.tag||'').trim(),sp=String(w.p.csp
  const f=Math.max(9,sw*2.4),t=tg&&sp?tg+' · '+sp:(tg||sp),bw=t.length*f*.56+f*1.2,bh=f*1.7,[a,b]=best,mx=a.x+(b.x-a.x)*.3,my=a.y+(b.y-a.y)*.3,hz=Math.abs(a.y-b.y)<.5,
   cx=hz?mx:mx+bw/2+sw,cy=hz?my-bh/2-sw*.8:my;
  return `<g pointer-events="none"><rect x="${r2(cx-bw/2)}" y="${r2(cy-bh/2)}" width="${r2(bw)}" height="${r2(bh)}" rx="${r2(f*.3)}" fill="#fff" stroke="#111827" stroke-width="${r2(f*.09)}"/><text x="${r2(cx)}" y="${r2(cy)}" font-size="${r2(f)}" text-anchor="middle" dominant-baseline="central" font-family="Arial" font-weight="700" fill="#111827" direction="rtl" unicode-bidi="plaintext">${esc(t)}</text></g>`;}
-function cableArrows(ps,sw,col){let s='';const A=Math.max(sw*5,80);for(let i=0;i<ps.length-1;i++){const a=ps[i],b=ps[i+1],L=Math.hypot(b.x-a.x,b.y-a.y);if(L<A*3)continue;const ux=(b.x-a.x)/L,uy=(b.y-a.y)/L,mx=(a.x+b.x)/2,my=(a.y+b.y)/2,tx=mx+ux*A/2,ty=my+uy*A/2,bx=mx-ux*A/2,by=my-uy*A/2,nx=-uy*A*.45,ny=ux*A*.45;
+// arrows sit on each long run, at the spot farthest from any crossing (X) on it, never on one
+function cableArrows(ps,sw,col,X){let s='';const A=Math.max(sw*5,80);for(let i=0;i<ps.length-1;i++){const a=ps[i],b=ps[i+1],L=Math.hypot(b.x-a.x,b.y-a.y);if(L<A*3)continue;const ux=(b.x-a.x)/L,uy=(b.y-a.y)/L;
+ const on=(X||[]).filter(p=>Math.abs((p.x-a.x)*uy-(p.y-a.y)*ux)<1).map(p=>(p.x-a.x)*ux+(p.y-a.y)*uy).filter(t=>t>0&&t<L);let bt=L/2,bd=-1;
+ if(on.length){for(let k=0;k<=40;k++){const t=A*1.5+(L-A*3)*k/40,d=Math.min(...on.map(c=>Math.abs(c-t)))-Math.abs(t-L/2)*.05;if(d>bd){bd=d;bt=t;}}if(Math.min(...on.map(c=>Math.abs(c-bt)))<A)continue;}
+ const mx=a.x+ux*bt,my=a.y+uy*bt,tx=mx+ux*A/2,ty=my+uy*A/2,bx=mx-ux*A/2,by=my-uy*A/2,nx=-uy*A*.45,ny=ux*A*.45;
  s+=`<path d="M${r2(tx)} ${r2(ty)}L${r2(bx+nx)} ${r2(by+ny)}L${r2(bx-nx)} ${r2(by-ny)}Z" fill="${col}" stroke="${isLight()?'rgba(0,0,0,.6)':'rgba(255,255,255,.8)'}" stroke-width="${isLight()?1:3}" pointer-events="none"/>`;}return s;}
 function drawWire0(w,isSel){const LP=WL.get(w.id);const d=LP&&LP.length>1?hopPath(LP,WG.get(w.id),WB.get(w.id),mvEnds(w.pts)?(SEC[w.p.sec]||14):0):wirePath(w);if(!d)return '';if(w.p.joint){const a=resolve(w.pts[0]),b=resolve(w.pts[1]);if(a&&b&&Math.hypot(a.x-b.x,a.y-b.y)<.6)return `<g data-id="${w.id}"><circle cx="${a.x}" cy="${a.y}" r="6" fill="transparent"/><circle cx="${a.x}" cy="${a.y}" r="${isSel?3.2:2.2}" fill="${isSel?'#60a5fa':'#8b5a2b'}"/></g>`;}const sld=state.tab==='sld'||isSldObj(w);let sw=SEC[w.p.sec]||2.3;if(sld)sw=1.3;if(EXPMIN)sw=Math.max(sw,EXPMIN);const c=WCOL[w.p.color]||WCOL.black;const P=`d="${d}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
  if(w.p.ph==='3'){const ps=LP&&LP.length>1?LP:wirePs(w),gap=sld?2.4:sw*1.25;let s=`<g data-id="${w.id}"><path ${P} stroke="transparent" stroke-width="${gap*2+sw+8}"/>`;if(isSel)s+=`<path ${P} stroke="#60a5fa" stroke-width="${gap*2+sw+3}"/>`;
@@ -3812,7 +3868,7 @@ function drawWire0(w,isSel){const LP=WL.get(w.id);const d=LP&&LP.length>1?hopPat
  if(isSel)s+=`<path ${P} stroke="#60a5fa" stroke-width="${sw+3.2}"/>`;
  s+=(sld?'':`<path ${P} stroke="${c.base==='#1d1d1d'&&!isLight()?'rgba(255,255,255,.7)':'rgba(0,0,0,.6)'}" stroke-width="${sw+(c.base==='#1d1d1d'&&!isLight()?2.4:.9)}"/>`)+`<path ${P} stroke="${c.base}" stroke-width="${sw}"/>`;
  if(c.dash)s+=`<path ${P} stroke="${c.dash}" stroke-width="${sw}" stroke-dasharray="5 5" stroke-linecap="butt"/>`;
- if(!sld&&mvEnds(w.pts))s+=cableArrows(LP&&LP.length>1?LP:wirePs(w),sw,c.base);
+ if(!sld&&mvEnds(w.pts))s+=cableArrows(LP&&LP.length>1?LP:wirePs(w),sw,c.base,WX.get(w.id));
  if(w.p.tag||w.p.cspec)s+=cableBox(w,LP&&LP.length>1?LP:wirePs(w),sld?2.5:sw);
  if(sld)[w.pts[0],w.pts[w.pts.length-1]].forEach(q=>{const b=q&&q.r&&get(q.r);if(b&&b.type==='sbusm'){const r=resolve(q);if(r)s+=`<circle cx="${r2(r.x)}" cy="${r2(r.y)}" r="2.3" fill="${SK}"/>`;}});
  return s+'</g>';}
@@ -4036,15 +4092,13 @@ function layoutRect(){const L=state[LKEY()];if(!L||!L.on)return null;let [W,H]=P
 function viewExt(){const e=drawExt(true),R=layoutRect();if(!R)return e;if(!e)return {x0:R.x0,y0:R.y0,x1:R.x1,y1:R.y1};return {x0:Math.min(e.x0,R.x0),y0:Math.min(e.y0,R.y0),x1:Math.max(e.x1,R.x1),y1:Math.max(e.y1,R.y1)};}
 function layoutSVG(){const R=layoutRect();if(!R)return '';const {W,H,n,x0,y0}=R,X=v=>x0+v*n,Y=v=>y0+v*n,lt=isLight(),ln=lt?'#475569':'#94a3b8',th=W<230?34:30,B=H-15;
  let s=`<g pointer-events="none"><rect x="${x0}" y="${y0}" width="${W*n}" height="${H*n}" fill="${lt?'rgba(255,255,255,.55)':'rgba(255,255,255,.04)'}" stroke="${ln}" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
- s+=`<rect x="${X(25)}" y="${Y(15)}" width="${(W-40)*n}" height="${(H-30)*n}" fill="none" stroke="${ln}" stroke-width="1.2" stroke-dasharray="8 5" vector-effect="non-scaling-stroke"/>`;
+ {const g=qetG(W,H),pid='qd'+(R.L.lid||R.L.id||'x').toString().replace(/\W/g,''),st=5*n;
+  s+=`<defs><pattern id="${pid}" patternUnits="userSpaceOnUse" x="${X(25)}" y="${Y(15)}" width="${st}" height="${st}"><circle cx="0" cy="0" r="${.28*n}" fill="${ln}" opacity=".55"/></pattern></defs><rect x="${X(25)}" y="${Y(15)}" width="${(g.R-25)*n}" height="${(g.B-15)*n}" fill="url(#${pid})"/>`;}
  s+=`<rect x="${X(25)}" y="${Y(B-th)}" width="${(W-40)*n}" height="${th*n}" fill="${lt?'rgba(100,116,139,.18)':'rgba(148,163,184,.14)'}" stroke="${ln}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
  s+=txt(X(W/2),Y(B-th/2),'טבלת שרטוט',Math.min(th*n*.3,9*n),ln,700);
  {const lw=legColW(W);if(lw)s+=`<g transform="translate(${x0} ${y0}) scale(${n})" opacity=".92">${legendCol(W-15-lw,15,lw,B-th-15)}</g>`;}
- // the zone grid of the printed frame (columns numbered from the right, rows A, B, C…), for coordinates
- {const X0=20,Y0=10,X1=W-10,Y1=H-10,nc=Math.max(4,Math.round((X1-X0)/50)),nr=Math.max(3,Math.round((Y1-Y0)/50)),cw=(X1-X0)/nc,rh=(Y1-Y0)/nr,fz=3.2*n;
-  for(let i=0;i<nc;i++){const xm=X(X0+i*cw+cw/2);if(i)s+=`<line x1="${X(X0+i*cw)}" y1="${Y(Y0)}" x2="${X(X0+i*cw)}" y2="${Y(Y0+4)}" stroke="${ln}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;s+=txt(xm,Y(Y0+2.2),String(nc-i),fz,ln,700);}
-  for(let j=0;j<nr;j++){const ym=Y(Y0+j*rh+rh/2);if(j)s+=`<line x1="${X(X1-4)}" y1="${Y(Y0+j*rh)}" x2="${X(X1)}" y2="${Y(Y0+j*rh)}" stroke="${ln}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;s+=txt(X(X1-2.2),ym,String.fromCharCode(65+j),fz,ln,700);}}
- s+=`<text x="${X(26)}" y="${Y(10)}" font-size="${4.2*n}" font-family="Arial" font-weight="700" fill="${ln}">${R.L.paper} ${R.L.orient==='P'?'לאורך':'לרוחב'} · 1:${n}</text></g>`;return s;}
+ s+=qetStrips(W,H,X,Y,1,ln,3*n,1.2);
+ s+=`<text x="${X(26)}" y="${Y(7.5)}" font-size="${4.2*n}" font-family="Arial" font-weight="700" fill="${ln}">${R.L.paper} ${R.L.orient==='P'?'לאורך':'לרוחב'} · 1:${n}</text></g>`;return s;}
 /* The sheet moved (its corner is the origin) so the drawing sits in the middle of
    the drawing frame, above the title block. */
 function placeOnSheet(){const R=layoutRect(),e=drawExt();if(!R||!e)return;const {W,H,n}=R,th=W<230?34:30,aL=25,aR=W-15-(legColW(W)?legColW(W)+3:0),aT=15,aB=H-15-th-6,AW=(aR-aL)*n,AH=(aB-aT)*n,dw=e.x1-e.x0,dh=e.y1-e.y0;
@@ -5295,7 +5349,7 @@ function layManager(){laySync();const STD=[1,2,2.5,5,10,15,20,25,50,75,100,200],
   const j=act==='up'?i-1:i+1;if(j<0||j>=state.lays.length)return;const t=state.lays[i];state.lays[i]=state.lays[j];state.lays[j]=t;commit();buildLayTabs();layManager();};}
 let LYSIG='';function buildLayTabs(){const B=$('lyTabs');if(!B)return;laysInit();laySync();const a=layActive(),one=state.tab!=='both';const sig=JSON.stringify([SHL,SHL?[panelObjs().length>0,topObjs().length>0,sldObjs().length>0]:0,a,curDoc(),state.lays.map(e=>[e.id,e.d,e.name,e.paper,e.scale])]);if(sig===LYSIG&&B.firstChild)return;LYSIG=sig;
  const cd=curDoc();let h=SHL?[['panel','🗄','חזית לוח',()=>panelObjs()],['top','📐','היטל על',()=>topObjs()],['sld','⚡','חד קווי',()=>sldObjs()]].filter(([d,,,f])=>!state.lays.some(l=>l.d===d)&&f().length).map(([d,ic,l0])=>`<button data-ly="m:${d}" class="doc${cd===d&&!a?' on':''}" title="ל${l0} עוד אין דף — לחיצה מניחה עליו דף">${ic}<span class="lyl"> ${l0} ＋דף</span></button>`).join(''):[['panel','🗄','חזית לוח'],['top','📐','היטל על'],['sld','⚡','חד קווי'],['both','◧','משולב']].map(([d,ic,l0])=>`<button data-ly="m:${d}" class="doc${cd===d&&!a?' on':''}${cd===d&&a?' cur':''}" title="${{panel:'חזית לוח',sld:'חד קווי',top:'היטל על — תוכנית החדרים מלמעלה',both:'חזית וחד קווי יחד'}[d]} — השרטוט עצמו, בלי דף">${ic}<span class="lyl"> ${l0}</span></button>`).join('')+'<span class="lysep"></span>';
- state.lays.forEach(e=>{h+=`<button data-ly="${e.id}" class="${a===e.id?'on':''}" title="${esc(e.name)} — ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל על':'חזית לוח'} · ${e.paper} 1:${e.scale}\nלחיצה כפולה: שם, הגדרות, מחיקה">${e.d==='sld'?'⚡':e.d==='top'?'📐':'🗄'} <bdi>${esc(e.name)}</bdi><small dir="ltr">${e.paper} 1:${e.scale}</small></button>`;});
+ state.lays.forEach((e,li)=>{h+=`<button data-ly="${e.id}" class="${a===e.id?'on':''}" title="${esc(e.name)} — ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל על':'חזית לוח'} · ${e.paper} 1:${e.scale}\nלחיצה כפולה: שם, הגדרות, מחיקה">${e.d==='sld'?'⚡':e.d==='top'?'📐':'🗄'} <b class="lyn" dir="ltr">${li+1}/${state.lays.length}</b> <bdi>${esc(e.name)}</bdi><small dir="ltr">${e.paper} 1:${e.scale}</small></button>`;});
  h+=`<button class="add" data-ly="add" title="דף ייצור חדש">＋</button><button class="add" data-ly="mgr" title="ניהול דפים — שיוך למסמך, שם, גודל, קנה מידה, סדר ומחיקה">📑</button>`;B.innerHTML=h;layPos();}
 function layPos(){const B=$('lyTabs'),sb=$('sbar');if(!B||!sb)return;const r=sb.getBoundingClientRect(),cs=getComputedStyle(sb),wb=$('wireBar');
  if(wb&&!wb.classList.contains('hidden')&&wb.getBoundingClientRect().height){B.style.left='max(26px,env(safe-area-inset-left))';B.style.bottom=Math.round(innerHeight-wb.getBoundingClientRect().top+8)+'px';B.style.height='';B.classList.remove('glued');B.style.maxWidth='calc(100vw - 120px)';return;}
@@ -6779,8 +6833,7 @@ let XRI=null;
    (↑ 1/C3). It follows the parts as they move and prints. Off with state.xz === 0 (drawer tile "קואורדינטות"). */
 let XZI=null;const XZ_COIL=new Set(['scoil','stcoil','stcoiloff']),XZ_CT=new Set(['sno','snc','sco','scont']);
 function sheetZone(x,y){const L=state.lays||[];for(let i=0;i<L.length;i++){const l=L[i];if(l.d!=='sld'||!l.org)continue;let [W,H]=PAPER[l.paper]||PAPER.A3;if(l.orient==='P')[W,H]=[H,W];const n=+l.scale||1,x0=l.org.x,y0=l.org.y-H*n,px=(x-x0)/n,py=(y-y0)/n;
-  if(px<0||py<0||px>W||py>H)continue;const X0=20,Y0=10,X1=W-10,Y1=H-10,nc=Math.max(4,Math.round((X1-X0)/50)),nr=Math.max(3,Math.round((Y1-Y0)/50)),c=Math.min(nc-1,Math.max(0,Math.floor((px-X0)/((X1-X0)/nc)))),r=Math.min(nr-1,Math.max(0,Math.floor((py-Y0)/((Y1-Y0)/nr))));
-  return `${i+1}/${String.fromCharCode(65+r)}${nc-c}`;}return '';}
+  if(px<0||py<0||px>W||py>H)continue;return `${i+1}-${qetZone(W,H,px,py)}`;}return '';}
 function xzIndex(){if(state.xz===0||state.tab!=='sld'||!(state.lays||[]).some(l=>l.d==='sld'))return null;const Z=new Map(),T=new Map();
  state.objs.forEach(o=>{if(o.type==='wire'||!o.p||!o.p.tag||(!XZ_COIL.has(o.type)&&!XZ_CT.has(o.type)))return;Z.set(o.id,sheetZone(o.x,o.y)||'—');const g=T.get(o.p.tag)||{coils:[],cts:[]};(XZ_COIL.has(o.type)?g.coils:g.cts).push(o);T.set(o.p.tag,g);});return {Z,T};}
 function xzLabel(o){if(!XZI||!o.p||!o.p.tag)return '';const g=XZI.T.get(o.p.tag);if(!g)return '';const b=bbW(o),C='#7c3aed';
@@ -7401,7 +7454,7 @@ function tbSVG(t,W,H,pageNo,pages,scaleLbl){const L0=25,R=W-15,B=H-15,iw=R-L0,na
  if(t.company)s+=T(R-lw/2,B-2.5,t.company,narrow?2.2:2.6,700,'#000','middle');
  const tw=narrow?46:Math.max(80,iw*.27);s+=Ln(x-tw,y0,x-tw,B,.6)+Ln(x-tw,ym,x,ym);
  s+=cell(x-tw,x,y0,ym,'שם השרטוט',t.title,narrow?4:5)+cell(x-tw,x,ym,B,'פרויקט',t.project,3.4);x-=tw;
- const cols=[['מס׳ שרטוט',t.dwgno,'גרסה',t.rev],['שרטט',t.drafter,'בדק',t.checker],['אישר',t.approver,'תאריך',fmtDate(t.date)],['קנה מידה',scaleLbl,'גיליון',`${pageNo} מתוך ${pages}`]];
+ const cols=[['Author · שרטט',t.drafter,'Date · תאריך',fmtDate(t.date)],['File · קובץ',state.name||'','Folio · גיליון',`${pageNo}/${pages}`],['מס׳ שרטוט',t.dwgno,'גרסה',t.rev],['קנה מידה',scaleLbl,'בדק / אישר',[t.checker,t.approver].filter(Boolean).join(' / ')]];
  const rem=x-LB,cw=Math.min(34,narrow||rem<140?rem/4:(rem-32)/4),vs=cw<26?2.8:3.4;
  cols.forEach(([l1,v1,l2,v2])=>{s+=Ln(x-cw,y0,x-cw,B)+Ln(x-cw,ym,x,ym)+cell(x-cw,x,y0,ym,l1,v1,vs)+cell(x-cw,x,ym,B,l2,v2,vs);x-=cw;});
  s+=creditBadge(L0,y0,bw,th)+Ln(LB,y0,LB,B,.6);if(x-LB>12){s+=T(x-1.5,y0+3,'הערות',2.1,400,'#555');if(t.notes){const words=String(t.notes).split(' '),maxc=Math.max(8,Math.floor((x-LB-3)/1.7));let lines=[''];words.forEach(w=>{if((lines[lines.length-1]+' '+w).trim().length>maxc)lines.push(w);else lines[lines.length-1]=(lines[lines.length-1]+' '+w).trim();});
@@ -7425,11 +7478,18 @@ function creditBadge(x,y,w,h){const sc=Math.min(w*.84/556,h*.4/100),aw=556*sc,ah
  
  `<text x="${x+w/2}" y="${y+h*.8}" font-size="${fs*1.05}" font-family="Arial,Helvetica,sans-serif" font-weight="700" letter-spacing="${fs*.08}" fill="#F5A524" text-anchor="middle" direction="ltr">DESIGNED BY:</text>`+
  `<g transform="translate(${x+(w-aw)/2} ${gy-ah/2}) scale(${sc})"><g transform="scale(${100/64})">${WM_ICON}</g><g transform="translate(115 0)" style="color:#F5A524">${WORDMARK_PATH}</g></g></g>`;}
-function pageFrame(W,H,noWm){const X0=20,Y0=10,X1=W-10,Y1=H-10,b=5;let s=`<rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>${noWm?'':watermark(W/2,H/2,W,H)}<rect x="${X0}" y="${Y0}" width="${X1-X0}" height="${Y1-Y0}" fill="none" stroke="#000" stroke-width=".35"/><rect x="${X0+b}" y="${Y0+b}" width="${X1-X0-2*b}" height="${Y1-Y0-2*b}" fill="none" stroke="#000" stroke-width=".7"/>`;
- const nc=Math.max(4,Math.round((X1-X0)/50)),nr=Math.max(3,Math.round((Y1-Y0)/50)),cw=(X1-X0)/nc,rh=(Y1-Y0)/nr;const Tz=(x,y,t)=>`<text x="${x}" y="${y+1.2}" font-size="3" font-family="Arial" text-anchor="middle">${t}</text>`;
- for(let i=0;i<nc;i++){const xa=X0+i*cw,xm=xa+cw/2;if(i)s+=`<line x1="${xa}" y1="${Y0}" x2="${xa}" y2="${Y0+b}" stroke="#000" stroke-width=".3"/><line x1="${xa}" y1="${Y1-b}" x2="${xa}" y2="${Y1}" stroke="#000" stroke-width=".3"/>`;const lbl=String(nc-i);s+=Tz(xm,Y0+b/2,lbl)+Tz(xm,Y1-b/2,lbl);}
- for(let j=0;j<nr;j++){const ya=Y0+j*rh,ym=ya+rh/2;if(j)s+=`<line x1="${X0}" y1="${ya}" x2="${X0+b}" y2="${ya}" stroke="#000" stroke-width=".3"/><line x1="${X1-b}" y1="${ya}" x2="${X1}" y2="${ya}" stroke="#000" stroke-width=".3"/>`;const lbl=String.fromCharCode(65+j);s+=Tz(X0+b/2,ym,lbl)+Tz(X1-b/2,ym,lbl);}
+/* QElectroTech-style sheet: column numbers along the top (left to right, from 0) and row letters
+   down the left, over the drawing area above the title block; coordinates are page-column-row. */
+function qetG(W,H){const th=W<230?34:30,L=25,T=15,R=W-15,B=H-15-th,nc=Math.max(4,Math.round((R-L)/40)),nr=Math.max(3,Math.round((B-T)/40));return {th,L,T,R,B,nc,nr,cw:(R-L)/nc,rh:(B-T)/nr};}
+function qetZone(W,H,px,py){const g=qetG(W,H),c=Math.min(g.nc-1,Math.max(0,Math.floor((px-g.L)/g.cw))),r=Math.min(g.nr-1,Math.max(0,Math.floor((py-g.T)/g.rh)));return c+String.fromCharCode(65+r);}
+function qetStrips(W,H,X,Y,k,ln,fz,sw){const g=qetG(W,H);let s='';const Ln=(a,b,c,d)=>`<line x1="${X(a)}" y1="${Y(b)}" x2="${X(c)}" y2="${Y(d)}" stroke="${ln}" stroke-width="${sw}"${k?' vector-effect="non-scaling-stroke"':''}/>`,
+  Tz=(x,y,t)=>`<text x="${X(x)}" y="${Y(y)}" font-size="${fz}" font-family="Arial" font-weight="700" fill="${ln}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
+ s+=Ln(20,10,g.R,10)+Ln(20,10,20,H-15)+Ln(20,H-15,25,H-15)+Ln(25,15,g.R,15)+Ln(25,15,25,H-15);
+ for(let i=0;i<g.nc;i++){const xa=g.L+i*g.cw;s+=Ln(xa+g.cw,10,xa+g.cw,15)+Tz(xa+g.cw/2,12.5,String(i));}
+ for(let j=0;j<g.nr;j++){const ya=g.T+j*g.rh;s+=Ln(20,ya+g.rh,25,ya+g.rh)+Tz(22.5,ya+g.rh/2,String.fromCharCode(65+j));}
  return s;}
+function pageFrame(W,H,noWm){let s=`<rect x="0" y="0" width="${W}" height="${H}" fill="#fff"/>${noWm?'':watermark(W/2,H/2,W,H)}<rect x="20" y="10" width="${W-35}" height="${H-25}" fill="none" stroke="#000" stroke-width=".7"/>`;
+ return s+qetStrips(W,H,v=>v,v=>v,0,'#000',3,.35);}
 function scaleBar(x,y,k,n){const C=[10,20,25,50,100,200,250,500,1000,2000,5000];let L=C.find(v=>v*k>=40)||5000;if(L*k>80)L=C[Math.max(0,C.indexOf(L)-1)];const len=L*k,sg=5,sw=len/sg;let s='';
  for(let i=0;i<sg;i++)s+=`<rect x="${x+i*sw}" y="${y}" width="${sw}" height="2.2" fill="${i%2?'#fff':'#000'}" stroke="#000" stroke-width=".25"/>`;
  const T=(xx,t)=>`<text x="${xx}" y="${y+6}" font-size="2.6" font-family="Arial" text-anchor="middle">${t}</text>`;
