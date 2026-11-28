@@ -344,7 +344,8 @@ body.libdrag #lyTabs{display:none!important}
  #sbar.qtop button{padding:4px 9px;font-size:12px}
  #fbBtn.qbot{top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom));left:12px}}
 #sbar [data-sb=sim]{background:#16a34a!important;color:#fff!important;border-color:#15803d!important;font-weight:800}
-#sbar [data-sb=sim].on{background:#f59e0b!important;color:#111!important;border-color:#d97706!important}
+#sbar [data-sb=sim].on{background:#dc2626!important;color:#fff!important;border-color:#b91c1c!important;animation:simblink 1s ease-in-out infinite}
+@keyframes simblink{50%{background:#7f1d1d;border-color:#7f1d1d;box-shadow:0 0 10px 2px rgba(220,38,38,.7)}}
 /* wide screens: the recent parts are a column down the left edge (body.favcol, set by layPos) */
 body.favcol{--toph3:0px!important;--favw:66px}
 body.favcol.favnames{--favw:184px}
