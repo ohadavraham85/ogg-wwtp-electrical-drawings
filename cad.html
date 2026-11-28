@@ -2810,7 +2810,7 @@ const SDEF={
     symbols sit on the motor's left side with their own connection points, for wiring to a thermistor relay / the control */
  smot:{layer:4,sld:true,edit:['tag','rating','desc','kl','ptc'],def:{tag:'M1',rating:'15kW',desc:'',kl:'0',ptc:'0'},lbl:{kl:'קליקסון (מגע תרמי בליפוף)',ptc:'טרמיסטור PTC בליפוף'},sel:{kl:[['0','בלי'],['1','כן — נקודות K1 K2']],ptc:[['0','בלי'],['1','כן — נקודות T1 T2']]},
   ratings:['0.75kW','1.5kW','2.2kW','4kW','5.5kW','7.5kW','11kW','15kW','22kW','30kW','37kW','45kW','55kW','75kW'],size:()=>({w:40,h:60}),
-  ext:o=>o.p.kl==='1'||o.p.ptc==='1'?{l:42,t:0,r:0,b:0}:null,
+  ext:o=>o.p.kl==='1'||o.p.ptc==='1'?{l:58,t:0,r:0,b:0}:null,
   terms:TOP,
   draw:o=>sL(0,-30,0,-14)+sC(0,2,16)+sT(0,-2,'M',12)+sT(0,9,'3~',7.5)+sLbl(o,40)},
  /* klixon, PTC thermistor and a thermistor protection relay as their own symbols */
@@ -2902,12 +2902,15 @@ MPT.forEach(k=>{const D=SDEF[k],d1=D.draw,t1=D.terms,s1=D.size;D.def=Object.assi
 /* klixon (K1 K2) and PTC thermistor (T1 T2) on the motor's left side, for every motor form: each has two
    connection points on the motor's left edge with a short lead, wired like any other terminal */
 {const D=SDEF.smot,t0=D.terms,d0=D.draw;
- const extra=o=>{const w=D.size(o).w/2,L=[];let y=-14;if(o.p.kl==='1'){L.push(['kl',y]);y+=26;}if(o.p.ptc==='1')L.push(['ptc',y]);return {w,L};};
- D.terms=o=>{const T=t0(o),{w,L}=extra(o);L.forEach(([k,y])=>{const a=k==='kl'?['K1','K2']:['T1','T2'];T.push([-w,y,a[0]],[-w,y+12,a[1]]);});return T;};
- D.draw=o=>{let s=d0(o);const {w,L}=extra(o);L.forEach(([k,y])=>{const x=-w-40;
-  s+=sR(x,y-4,30,20,'#fff',1.2)+sL(x+30,y,-w,y,1.4)+sL(x+30,y+12,-w,y+12,1.4)+txt(-w-2,y-3,k==='kl'?'K1':'T1',4.5,SK,700,'end')+txt(-w-2,y+9,k==='kl'?'K2':'T2',4.5,SK,700,'end');
-  if(k==='kl')s+=sL(x+24,y,x+18,y,1.4)+sL(x+24,y+12,x+18,y+12,1.4)+sL(x+18,y+12,x+21,y-1,1.4)+sL(x+18,y,x+22,y,1.4)+txt(x+8,y+6,'ϑ',9,SK,700);
-  else s+=sL(x+24,y,x+19,y,1.4)+sL(x+24,y+12,x+19,y+12,1.4)+sR(x+14,y-1,5,14,'#fff',1.2)+sL(x+12,y+12,x+21,y-1,1)+txt(x+6,y+6,'PTC',4.5,SK,700);});return s;};}SDEF.scoil.def.rating='230VAC';SDEF.scoil.ratings=['24VDC','24VAC','230VAC'];
+ // the box sits beside the motor at its centre (two boxes: one above, one below the centre), joined to the motor by a
+ // line; its two connection points are on the box's far left with short leads, so wires leave outward to the left
+ const extra=o=>{const w=D.size(o).w/2,K=[];if(o.p.kl==='1')K.push('kl');if(o.p.ptc==='1')K.push('ptc');const yc=2;return {w,L:K.map((k,i)=>[k,K.length===2?yc+(i?13:-13):yc])};};
+ const BX=34,BW=26,LD=10;
+ D.terms=o=>{const T=t0(o),{w,L}=extra(o);L.forEach(([k,y])=>{const a=k==='kl'?['K1','K2']:['T1','T2'],x=-w-BX-LD;T.push([x,y-4,a[0]],[x,y+4,a[1]]);});return T;};
+ D.draw=o=>{let s=d0(o);const {w,L}=extra(o);L.forEach(([k,y])=>{const x0=-w-BX,x1=x0+BW,xt=x0-LD;
+  s+=sL(x1,y,-w,y,1.2)+sR(x0,y-5.5,BW,11,'#fff',1.2)+sL(xt,y-4,x0,y-4,1.3)+sL(xt,y+4,x0,y+4,1.3)+txt(xt-1.5,y-4,k==='kl'?'K1':'T1',3.8,SK,700,'end')+txt(xt-1.5,y+4,k==='kl'?'K2':'T2',3.8,SK,700,'end');
+  if(k==='kl')s+=sL(x0+6,y-4,x0+11,y-4,1.1)+sL(x0+6,y+4,x0+11,y+4,1.1)+sL(x0+11,y+4,x0+14,y-5,1.1)+sL(x0+11,y-4,x0+15,y-4,1.1)+txt(x0+20,y,'ϑ',7,SK,700);
+  else s+=sL(x0+6,y-4,x0+9,y-4,1.1)+sL(x0+6,y+4,x0+9,y+4,1.1)+sR(x0+9,y-4.5,4,9,'#fff',1)+sL(x0+7,y+4.5,x0+15,y-4.5,.9)+txt(x0+20,y,'PTC',3.6,SK,700);});return s;};}SDEF.scoil.def.rating='230VAC';SDEF.scoil.ratings=['24VDC','24VAC','230VAC'];
 Object.assign(DEF,SDEF);
 /* ================= in the field: cables, trays, motors and pumps =================
    Drawn to scale like the rest of the panel (mm). */
@@ -5153,9 +5156,9 @@ function roomNameEdit(o,key){key=key||'rn';const old=document.getElementById('in
  const fin=keep=>{if(done)return;done=true;const v=inp.value.trim();inp.remove();if(keep&&v!==(o.p[key]||'')){o.p[key]=v;commit();renderNow();updateBar();}};
  inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();fin(true);}else if(ev.key==='Escape'){ev.preventDefault();fin(false);}});inp.addEventListener('blur',()=>fin(true));
  toast((key==='tag'?'הכיתוב על הלוח':'שם החדר')+' — Enter לשמירה, Esc לביטול');}
-function dblEdit(o,e){if(!o||o.locked||globalLock)return;
+let LSC_T=0;
+function dblEdit(o,e){if(!o||o.locked||globalLock||Date.now()-LSC_T<600)return;
  if(o.type==='nmap'&&e){nmapEdit(o,e.clientX,e.clientY);return;}
- if(e){const hit=document.elementsFromPoint(e.clientX,e.clientY).find(el=>el.dataset&&el.dataset.lsc);const q=hit&&get(hit.dataset.lsc);if(q){mvTagEdit(q,{k:'lsd',x:e.clientX,y:e.clientY});return;}}
  if(MVT.has(o.type)&&e){const hit=document.elementsFromPoint(e.clientX,e.clientY).find(el=>el.dataset&&el.dataset.mvsw);const M=hit?{k:hit.dataset.mvsw,x:e.clientX,y:e.clientY}:MVSW;if(M){mvTagEdit(o,M);return;}}
  if(RDIM&&DEF[o.type]&&(o.type==='troom'||DEF[o.type].ext)){ownDimEdit(o,RDIM);return;}
  if(o.type==='troom'){roomNameEdit(o);return;}
@@ -6513,6 +6516,8 @@ function fbExport(L){const open=L.filter(x=>!x.done),list=open.length?open:L;if(
   list.map((x,i)=>`<div class="it"><div class="t">${i+1}. ${E(x.text||'(בלי טקסט)')}</div><div class="m">${E(x.doc)}${x.page?' · '+E(x.page):''}${x.ver?' · גרסה '+E(x.ver):''} · ${E(fmtWhen(x.at))}${x.by?' · '+E(x.by):''}${x.done?' · טופל':''}</div>${x.img?`<img src="${x.img}" alt="צילום ${i+1}">`:''}</div>`).join('')+`</body></html>`;
  saveFile(`משובים-OhadCad-${ds}.html`,h);}
 $('fbBtn').onclick=()=>fbCapture();
+/* double-click on a DIN rail label-strip cell (even under a selection handle) → type that device's description */
+svg.addEventListener('dblclick',e=>{if(globalLock)return;const hit=document.elementsFromPoint(e.clientX,e.clientY).find(el=>el.dataset&&el.dataset.lsc);const q=hit&&get(hit.dataset.lsc);if(!q)return;LSC_T=Date.now();e.stopImmediatePropagation();e.preventDefault();mvTagEdit(q,{k:'lsd',x:e.clientX,y:e.clientY});},true);
 /* keep the feedback button just under whatever bars are showing at the top (toolbar, doc tabs, recent parts) */
 function fbPos(){const B=$('fbBtn');if(!B)return;let y=0;['top','docTabs','favBar','tabs'].forEach(id=>{const e=$(id);if(!e)return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||!r.height||r.top>innerHeight/2)return;y=Math.max(y,r.bottom);});
  B.style.top=Math.round(y+10)+'px';}
