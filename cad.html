@@ -3821,7 +3821,7 @@ function objSVG(o,isSel){const D=DEF[o.type];if(!D)return '';const {w,h}=sizeOf(
  let s=`<g data-id="${o.id}"${o.type==='mdim'?' data-t="mdim"':''} transform="translate(${o.x} ${o.y}) rotate(${o.rot})${o.mx?' scale(-1 1)':''}">`+(D.sld&&o.type!=='sframe'?`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="transparent"/>`:'')+(o.mx?unmirrorText(D.draw(o)):D.draw(o));
  if(o.locked)s+=`<circle cx="${w/2-2}" cy="${-h/2+2}" r="2.6" fill="#f59e0b" stroke="#000" stroke-width=".4"/>`;
  if(isSel)s+=`<rect x="${-w/2-2.5}" y="${-h/2-2.5}" width="${w+5}" height="${h+5}" rx="2" fill="rgba(59,130,246,.08)" stroke="#3b82f6" stroke-width="1.6" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>`;
- return s+'</g>'+(XRI?xrLabel(o):'')+(ABI?abMark(o):'')+(state.tab==='top'&&tdOn()?allDims(o):'')+(state.tab==='top'&&o.p&&o.p.el!=null&&o.p.el!==''?elevLabel(o):'');}
+ return s+'</g>'+(XRI?xrLabel(o):'')+(XZI?xzLabel(o):'')+(ABI?abMark(o):'')+(state.tab==='top'&&tdOn()?allDims(o):'')+(state.tab==='top'&&o.p&&o.p.el!=null&&o.p.el!==''?elevLabel(o):'');}
 /* height above the floor of a plan part (p.el, mm): an elevation mark ▽ with "+2.40" beside the part's top-right corner, printed too */
 const ELEV_T=['tcab','tequip','ttray','tsym','tfurn','twin','tfloor','tcol','tstair'];
 function elevLabel(o){const v=parseFloat(o.p.el);if(!isFinite(v))return '';const b=bbW(o),fs=Math.max(90,Math.min(160,(b.y1-b.y0)/5)),x=b.x1+fs*.4,y=b.y0-fs*.2,t=(v>=0?'+':'')+(v/1000).toFixed(2);
@@ -4002,7 +4002,7 @@ function patchWorld(items){const seen=new Map();for(const n of [...world.childre
   if(n.__s!==str){n.innerHTML=str;n.__s=str;}
   if(n!==cur)world.insertBefore(n,cur);else cur=cur.nextSibling;}
  while(cur){const nx=cur.nextSibling;cur.remove();cur=nx;}}
-function renderNow(){if(HOME_OPEN&&HOME_ST&&state!==HOME_ST)homeClose();docNamePush();ADIC=null;world.style.color=isLight()?'#1f2937':'#e5e7eb';XRI=state.xrShow?xrIndex():null;ABI=state.ab&&state.ab.on?abIndex():null;if(state.tab!=='sld')glandAuto();drawnS=view.s;try{wireLayout();}catch(e){WL=new Map();WG=new Map();}
+function renderNow(){if(HOME_OPEN&&HOME_ST&&state!==HOME_ST)homeClose();docNamePush();ADIC=null;world.style.color=isLight()?'#1f2937':'#e5e7eb';XRI=state.xrShow?xrIndex():null;try{auxSync();}catch(e){}XZI=xzIndex();ABI=state.ab&&state.ab.on?abIndex():null;if(state.tab!=='sld')glandAuto();drawnS=view.s;try{wireLayout();}catch(e){WL=new Map();WG=new Map();}
  const fast=state.tab!=='both'&&!(state.tab==='sld'&&sldDark);LODMIN=2.2/view.s;let s,P=null;
  try{if(fast){PIECES=[];content({sel:true});P=PIECES;}else s=layoutSVG()+axesSVG()+content({sel:true});}finally{PIECES=null;}
  const pre=fast?layoutSVG()+axesSVG():'';
@@ -4038,6 +4038,10 @@ function layoutSVG(){const R=layoutRect();if(!R)return '';const {W,H,n,x0,y0}=R,
  s+=`<rect x="${X(25)}" y="${Y(B-th)}" width="${(W-40)*n}" height="${th*n}" fill="${lt?'rgba(100,116,139,.18)':'rgba(148,163,184,.14)'}" stroke="${ln}" stroke-width="1.2" vector-effect="non-scaling-stroke"/>`;
  s+=txt(X(W/2),Y(B-th/2),'טבלת שרטוט',Math.min(th*n*.3,9*n),ln,700);
  {const lw=legColW(W);if(lw)s+=`<g transform="translate(${x0} ${y0}) scale(${n})" opacity=".92">${legendCol(W-15-lw,15,lw,B-th-15)}</g>`;}
+ // the zone grid of the printed frame (columns numbered from the right, rows A, B, C…), for coordinates
+ {const X0=20,Y0=10,X1=W-10,Y1=H-10,nc=Math.max(4,Math.round((X1-X0)/50)),nr=Math.max(3,Math.round((Y1-Y0)/50)),cw=(X1-X0)/nc,rh=(Y1-Y0)/nr,fz=3.2*n;
+  for(let i=0;i<nc;i++){const xm=X(X0+i*cw+cw/2);if(i)s+=`<line x1="${X(X0+i*cw)}" y1="${Y(Y0)}" x2="${X(X0+i*cw)}" y2="${Y(Y0+4)}" stroke="${ln}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;s+=txt(xm,Y(Y0+2.2),String(nc-i),fz,ln,700);}
+  for(let j=0;j<nr;j++){const ym=Y(Y0+j*rh+rh/2);if(j)s+=`<line x1="${X(X1-4)}" y1="${Y(Y0+j*rh)}" x2="${X(X1)}" y2="${Y(Y0+j*rh)}" stroke="${ln}" stroke-width="1" vector-effect="non-scaling-stroke"/>`;s+=txt(X(X1-2.2),ym,String.fromCharCode(65+j),fz,ln,700);}}
  s+=`<text x="${X(26)}" y="${Y(10)}" font-size="${4.2*n}" font-family="Arial" font-weight="700" fill="${ln}">${R.L.paper} ${R.L.orient==='P'?'לאורך':'לרוחב'} · 1:${n}</text></g>`;return s;}
 /* The sheet moved (its corner is the origin) so the drawing sits in the middle of
    the drawing frame, above the title block. */
@@ -6491,7 +6495,7 @@ function editDialog(){const o=sel&&get(sel);
    h+=`<div class="fld"><label>${FL[k]}</label><div style="display:flex;gap:6px;align-items:stretch"><input id="f_rating" value="${esc(v)}" style="flex:1;min-width:0"><select id="f_rating_l" title="בחר מהרשימה" style="flex:0 0 auto;width:auto;max-width:48%" onchange="if(this.value){const i=document.getElementById('f_rating');i.value=this.value;}"><option value="">▼ רשימה</option>${D.ratings.map(r=>`<option value="${esc(r)}" ${r===v?'selected':''}>${esc(r)}</option>`).join('')}</select></div></div>`;
   else{const num=['len','dw','mods','w','h','fs','brk','pw','pd'].includes(k)||(D.num&&D.num.includes(k));h+=`<div class="fld"><label>${(D.lbl&&D.lbl[k])||FL[k]||k}</label><input id="f_${k}" ${num?'type="number" inputmode="numeric"':''} value="${esc(v)}"></div>`;}});
  if(o.type==='underlay')h+=`<div class="row" style="display:flex;gap:6px;flex-wrap:wrap;margin:6px 0"><button class="wbtn pri" type="button" onclick="calStart('${o.id}')">📏 כיול קנה מידה</button><button class="wbtn" type="button" onclick="ulManager()">🖼 ניהול תמונות רקע</button></div><div class="hint">גודל: גוררים את הפינות. אחרי הכיול התמונה ננעלת.</div>`;
- h+=xrBlock(o);
+ h+=xrBlock(o)+auxBlock(o);
  const z3ok=state.tab!=='top'&&!isSldObj(o)&&!['mdim','underlay','sframe'].includes(o.type)&&!D.sld;
  if(z3ok)h+=`<details class="psec"${(+o.p.z3||+o.p.d3)?' open':''}><summary>תלת־ממד — עומק ועובי</summary><div class="fld"><label>תלת־ממד: מיקום בעומק Z (מ"מ) — חיובי = קדימה, שלילי = אחורה</label><input id="f_z3" type="number" inputmode="decimal" step="10" value="${+o.p.z3||0}"></div><div class="fld"><label>תלת־ממד: עובי (מ"מ) — ריק = אוטומטי</label><input id="f_d3" type="number" inputmode="decimal" step="10" placeholder="אוטומטי" value="${+o.p.d3||''}"></div></details>`;
  panelForm(o.p.name,h,()=>{if(z3ok&&$('f_z3')){const z=Math.round(+$('f_z3').value||0),d=Math.round(+$('f_d3').value||0);if(z)o.p.z3=z;else delete o.p.z3;if(d>0)o.p.d3=d;else delete o.p.d3;}const gh0=(o.type==='genset'||o.type==='lpole'||o.type==='pillar')?sizeOf(o).h:0,lp0=o.type==='lpole'?o.p.parm+o.p.phead:'',gb0=o.type==='gbx'?o.p.gn+o.p.gview:o.type==='gwx'?[o.p.gmt,o.p.m,o.p.d1,o.p.d2,o.p.d3,o.p.d4,o.p.d5,o.p.d6].join():'',wk0=o.p.wk,sd0=o.p.sd,fl0=o.p.fill,dl0=o.p.dlv,of0=+o.p.ofd||0,oh0=o.p.ofh,k0=o.p.kind,n0=o.p.n,ck0=o.p.ck,fk0=o.p.fk,vk0=o.p.vk,as0=o.p.acs;if(o.type==='floor')o._top=o.y-sizeOf(o).h/2;o.p.name=$('f_name').value||o.p.name;D.edit.forEach(k=>{const el=$('f_'+k);if(!el)return;let v=el.value;if(k==='orient'){const want=v==='v'?1:0;if((o.rot%180?1:0)!==want)o.rot=want?90:0;return;}if(k==='ang'){o.rot=(((Math.round(+v)||0)%360)+360)%360;return;}if(k==='lw'){o.p.lw=Math.max(.2,+v||2);return;}if(k==='fs'){o.p.fs=Math.max(1,+v||o.p.fs);return;}
@@ -6590,7 +6594,7 @@ function openDrawer(){const T=(ic,n,fn,tip,on)=>({ic,n,fn,tip:tip||n,on:!!on});
   {k:'home',t:'מסך הבית',it:[T('view','מסך הבית',homeOpen,'מסך הבית: השרטוט הפתוח, שרטוטים אחרונים, חדש / מתבנית / פתח'),T('save',isFavDoc(cloudId)?'הסר ממועדפים':'למועדפים',favCurrent,'מוסיף את השרטוט הפתוח לתיקיית המועדפים (מופיעה בראש מסך הבית)',isFavDoc(cloudId)),...(SH&&SH.setFolder?[T('open','העבר לתיקייה',()=>{if(!cloudId){toast('השרטוט עוד לא נשמר בתיקייה המשותפת');return;}foldPick(cloudId);},'מעביר את השרטוט הפתוח לתיקייה (משותפת לכולם)')]:[])]},
   {k:'out',t:'הדפסה וייצוא',it:[T('page','עבודה בדפים',toggleSheets,'הדף קבוע על המסך והשרטוט זז בתוכו (מה שרואים = מה שמודפס); בשורה התחתונה רק דפים ו-＋',SHL),T('page','ניהול דפים',layManager,'כל דפי הייצור: שיוך לחזית / היטל על / חד קווי, שם, גודל, קנה מידה, סדר ומחיקה'),T('table','מקרא בדף',toggleLegCol,'עמודת מקרא צרה בצד ימין של דף הייצור (סמל, תיאור וכמות — מתעדכנת לבד, גם ב-PDF). מקרא חופשי שמזיזים: בספרייה, שרטוט וסימון',!state.legOff),T('print','הדפסה',printPreview,'תצוגה לפני הדפסה (Ctrl+P)'),T('pdf','PDF',pdfDialog,'ייצוא PDF עם טבלת שרטוט'),T('png','תמונה',exportImage,'ייצוא תמונה (PNG)'),T('dxf','AutoCAD',dxfExport,'ייצוא DXF ל-AutoCAD'),
    T('bom','רשימת ציוד',bom,'רשימת ציוד (BOM)'),T('exp','הורד קובץ',()=>saveFile(safeName(state.name)+'.json',JSON.stringify(state)),'הורד קובץ פרויקט (JSON)'),T('imp','ייבוא קובץ',importJSON,'ייבוא קובץ פרויקט'),T('clip','העתק קובץ',copyJSON,'העתק את קובץ הפרויקט')]},
-  {k:'chk',t:'בדיקה וחיווט',it:[T('check','התאמת מסמכים',xcheckDialog,'בדיקת התאמה: חזית ↔ חד קווי'),T('sld','חד קווי מהלוח',sldFromPanel,'צור טיוטת חד קווי מרכיבי חזית הלוח (מחליף את החד קווי הנוכחי — אפשר לבטל)'),T('link','הפניות',toggleXR,'הצג / הסתר הפניות חזית ↔ חד קווי ליד כל רכיב',state.xrShow),T('cross','קשתות בהצטלבות',toggleHops,'חוטים שמצטלבים בלי חיבור: קשת קפיצה מעל החוט השני (כבוי = רווח קטן בחוט החוצה)',state.hops),
+  {k:'chk',t:'בדיקה וחיווט',it:[T('check','התאמת מסמכים',xcheckDialog,'בדיקת התאמה: חזית ↔ חד קווי'),T('sld','חד קווי מהלוח',sldFromPanel,'צור טיוטת חד קווי מרכיבי חזית הלוח (מחליף את החד קווי הנוכחי — אפשר לבטל)'),T('table','קואורדינטות',toggleXZ,'טבלת מגעים מתחת לכל סליל (מספרי מגעים + עמוד/משבצת), ומיקום הסליל ליד כל מגע — לפי רשת הדפים של החד קווי',state.xz!==0),T('link','הפניות',toggleXR,'הצג / הסתר הפניות חזית ↔ חד קווי ליד כל רכיב',state.xrShow),T('cross','קשתות בהצטלבות',toggleHops,'חוטים שמצטלבים בלי חיבור: קשת קפיצה מעל החוט השני (כבוי = רווח קטן בחוט החוצה)',state.hops),
    T('num','מספור חוטים',numberWires,'מספר חוטים לפי נקודות פוטנציאל'),T('tag','מספרי חוטים',toggleWN,'הצג / הסתר את מספרי החוטים',state.wnShow),T('table','טבלאות',()=>wireTables(),'טבלאות חוטים, מהדקים וכבלים'),T('labels','מדבקות',printLabels,'מדבקות מספרי חוטים'),
    T('cloudr','As-Built',abList,state.ab&&state.ab.on?'As-Built פעיל — רשימת שינויים / קבלה':'התחל As-Built: סימון שינויים בענן',state.ab&&state.ab.on)]},
   {k:'bg',t:'רקע לשרטוט',it:[T('png','ייבוא רקע',ulImport,'ייבוא תמונה / PDF / DXF כרקע'),T('layers','ניהול רקעים',ulManager,'תמונות רקע — נעילה, שקיפות, כיול')]},
@@ -6699,12 +6703,43 @@ function xrSheet(q,d){const ls=(state.lays||[]).filter(l=>l.d===d);if(!ls.length
   let [W,H]=PAPER[l.paper]||PAPER.A3;if(l.orient==='P')[W,H]=[H,W];const n=+l.scale||10;if(x>=org.x&&x<=org.x+W*n&&y<=org.y&&y>=org.y-H*n)return l.name;}
  return '';}
 let XRI=null;
+/* ================= coordinates and cross-references (single-line / control) =================
+   Every single-line page carries a grid (columns numbered from the right, rows A, B, C… — pageFrame). A coil
+   (scoil / stcoil / stcoiloff) shows under it a small table of the contacts that share its tag (NO / NC / C/O /
+   main contacts) with the place of each as page / zone (e.g. 2/B4); every such contact shows where its coil is
+   (↑ 1/C3). It follows the parts as they move and prints. Off with state.xz === 0 (drawer tile "קואורדינטות"). */
+let XZI=null;const XZ_COIL=new Set(['scoil','stcoil','stcoiloff']),XZ_CT=new Set(['sno','snc','sco','scont']);
+function sheetZone(x,y){const L=state.lays||[];for(let i=0;i<L.length;i++){const l=L[i];if(l.d!=='sld'||!l.org)continue;let [W,H]=PAPER[l.paper]||PAPER.A3;if(l.orient==='P')[W,H]=[H,W];const n=+l.scale||1,x0=l.org.x,y0=l.org.y-H*n,px=(x-x0)/n,py=(y-y0)/n;
+  if(px<0||py<0||px>W||py>H)continue;const X0=20,Y0=10,X1=W-10,Y1=H-10,nc=Math.max(4,Math.round((X1-X0)/50)),nr=Math.max(3,Math.round((Y1-Y0)/50)),c=Math.min(nc-1,Math.max(0,Math.floor((px-X0)/((X1-X0)/nc)))),r=Math.min(nr-1,Math.max(0,Math.floor((py-Y0)/((Y1-Y0)/nr))));
+  return `${i+1}/${String.fromCharCode(65+r)}${nc-c}`;}return '';}
+function xzIndex(){if(state.xz===0||state.tab!=='sld'||!(state.lays||[]).some(l=>l.d==='sld'))return null;const Z=new Map(),T=new Map();
+ state.objs.forEach(o=>{if(o.type==='wire'||!o.p||!o.p.tag||(!XZ_COIL.has(o.type)&&!XZ_CT.has(o.type)))return;Z.set(o.id,sheetZone(o.x,o.y)||'—');const g=T.get(o.p.tag)||{coils:[],cts:[]};(XZ_COIL.has(o.type)?g.coils:g.cts).push(o);T.set(o.p.tag,g);});return {Z,T};}
+function xzLabel(o){if(!XZI||!o.p||!o.p.tag)return '';const g=XZI.T.get(o.p.tag);if(!g)return '';const b=bbW(o),C='#7c3aed';
+ if(XZ_COIL.has(o.type)){if(!g.cts.length)return '';const rows=g.cts.slice().sort((a,b)=>(a.p.rating||a.p.cn||'').localeCompare(b.p.rating||b.p.cn||'')).map(c=>[c.type==='scont'?'1-2 3-4 5-6':c.type==='sco'?(c.p.cn||'11-12-14'):(c.p.rating||''),c.type==='sno'?'NO':c.type==='snc'?'NC':c.type==='sco'?'C/O':'⚡',XZI.Z.get(c.id)||'—']);
+  const x=(b.x0+b.x1)/2,y=b.y1+4,rh=5.2,w=46;let s=`<g pointer-events="none"><rect x="${x-w/2}" y="${y}" width="${w}" height="${rows.length*rh+1}" fill="none" stroke="${C}" stroke-width=".35"/>`;
+  rows.forEach((r,i)=>{const yy=y+i*rh+rh/2+.5;s+=txt(x-w/2+1.5,yy,r[0],3.2,C,700,'start')+txt(x+3,yy,r[1],3,C,700)+txt(x+w/2-1.5,yy,r[2],3.2,C,700,'end');});return s+'</g>';}
+ if(!g.coils.length)return '';return `<g pointer-events="none">${txt((b.x0+b.x1)/2,b.y1+3.6,'↑ '+(XZI.Z.get(g.coils[0].id)||'—'),3.4,C,700)}</g>`;}
+function toggleXZ(){state.xz=state.xz===0?1:0;commit();renderNow();toast(state.xz===0?'קואורדינטות והפניות מגעים — כבוי':'קואורדינטות: טבלת מגעים מתחת לכל סליל, ומיקום הסליל ליד כל מגע');}
 function xrIndex(){const m={panel:new Map(),sld:new Map()},{panel,sld}={panel:panelObjs(),sld:sldObjs()};
  panel.forEach(q=>{if(xrOk(q)){const t=String(q.p.tag).trim();if(!m.panel.has(t))m.panel.set(t,xrSheet(q,'panel'));}});
  sld.forEach(q=>{if(xrOk(q)){const t=String(q.p.tag).trim();if(!m.sld.has(t))m.sld.set(t,xrSheet(q,'sld'));}});return m;}
 function xrLabel(o){if(!xrOk(o)||(o.type==='label')||state.tab==='top')return '';const d=xrDocOf(o),od=d==='sld'?'panel':'sld',M=XRI[od],t=String(o.p.tag).trim();if(!M.has(t))return '';
  const b=bbW(o),sh=M.get(t),fs=d==='sld'?5:Math.max(6,Math.min(14,(b.x1-b.x0)*.1));
  return `<text x="${r2((b.x0+b.x1)/2)}" y="${r2(b.y1+fs*1.1)}" font-size="${fs}" fill="#7c3aed" font-weight="700" text-anchor="middle" font-family="Heebo,Arial" pointer-events="none">⇄ ${od==='sld'?'חד קווי':'חזית'}${sh?' · '+esc(sh):''}</text>`;}
+/* Auxiliary contacts linked to a contactor / motor breaker / overload relay / coil: added from its edit panel, each
+   is an ordinary NO / NC contact symbol (sno / snc) placed anywhere, carrying the parent's tag (kept in step by
+   auxSync) and the next free contact numbers; p.lk = the parent's id. Deleting the parent deletes its contacts. */
+const AUX_P=new Set(['scont','smpcb','sol','scoil','stcoil','stcoiloff']);
+function auxBlock(o){if(!AUX_P.has(o.type)||!o.p.tag)return '';const kids=state.objs.filter(q=>q.p&&q.p.lk===o.id);
+ return `<div class="psec" style="border:1px solid #7c3aed55;border-radius:10px;padding:8px;margin:8px 0"><div style="font-weight:700;color:#a78bfa;margin-bottom:6px">מגעי עזר של ${esc(o.p.tag)} (${kids.length})</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="wbtn" type="button" onclick="auxAdd('${o.id}','no')">＋ מגע פתוח NO</button><button class="wbtn" type="button" onclick="auxAdd('${o.id}','nc')">＋ מגע סגור NC</button>${o.type==='smpcb'||o.type==='sol'?`<button class="wbtn" type="button" onclick="auxAdd('${o.id}','fault')">＋ מגע תקלה 95-96</button>`:''}</div>
+  ${kids.length?`<div class="hint" style="margin:6px 0 0">${kids.map(k=>esc((k.type==='sno'?'NO ':'NC ')+(k.p.rating||''))).join(' · ')} — אפשר לגרור כל מגע לכל מקום בשרטוט</div>`:''}</div>`;}
+function auxAdd(pid,k){const o=get(pid);if(!o)return;const same=state.objs.filter(q=>q.p&&q.p.tag===o.p.tag&&(q.type==='sno'||q.type==='snc')).map(q=>q.p.rating);
+ let r;if(k==='fault')r=same.includes('95-96')?'97-98':'95-96';else{const used=new Set(same.map(x=>String(x||'')[0]));let i=1;while(used.has(String(i))&&i<9)i++;r=k==='no'?`${i}3-${i}4`:`${i}1-${i}2`;}
+ const t=k==='no'||(k==='fault'&&r==='97-98')?'sno':'snc',c=mkObj({t,p:{tag:o.p.tag,rating:r,desc:k==='fault'?'מגע תקלה':'מגע עזר',lk:o.id}}),n=state.objs.filter(q=>q.p&&q.p.lk===o.id).length;
+ // the first free spot to the right of the parent, on its line
+ c.y=o.y;c.x=r2(o.x+60);for(let i=0;i<60;i++){const z=sizeOf(c),hit=state.objs.some(q=>q.type!=='wire'&&Math.abs(q.x-c.x)<(sizeOf(q).w+z.w)/2+18&&Math.abs(q.y-c.y)<(sizeOf(q).h+z.h)/2-4);if(!hit)break;c.x=r2(c.x+20);}state.objs.push(c);commit();renderNow();toast(`נוסף מגע עזר ${o.p.tag} ${r} — גרור אותו למקום הרצוי`);editDialog();}
+function auxSync(){if(state.tab!=='sld'&&state.tab!=='both')return;let del=false;state.objs.forEach(q=>{if(!q.p||!q.p.lk)return;const pa=get(q.p.lk);if(!pa){q._del=1;del=true;return;}if(pa.p.tag&&q.p.tag!==pa.p.tag)q.p.tag=pa.p.tag;});if(del)state.objs=state.objs.filter(q=>!q._del);}
 function xrBlock(o){if(!xrOk(o)||state.tab==='top')return '';const L=xrOther(o),d=xrDocOf(o),od=d==='sld'?'panel':'sld',on=od==='sld'?'בחד קווי':'בחזית הלוח';
  if(!L.length)return `<div class="hint" style="margin:6px 0">⇄ אין רכיב עם התג ${esc(o.p.tag)} ${on}. ${d==='sld'?'אפשר להוסיף אותו מ"בדיקת התאמה" בתפריט.':''}</div>`;
  return `<div style="margin:8px 0;padding:8px;border:1px solid #7c3aed;border-radius:10px"><div style="font-size:13px;color:#a78bfa;margin-bottom:6px">⇄ מקושר ${on} (לפי התג — שינוי התג כאן משנה גם שם)</div>${L.map(q=>`<div style="display:flex;gap:8px;align-items:center"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"><b>${esc(q.p.tag)}</b> · ${esc(q.p.name||q.type)}${q.p.rating?' · '+esc(q.p.rating):''}${xrSheet(q,od)?' · '+esc(xrSheet(q,od)):''}</span><button class="wbtn" type="button" data-xr="${q.id}">עבור ←</button></div>`).join('')}</div>`;}
@@ -7373,7 +7408,7 @@ async function makePdf(t){toast('מכין תצוגה…');
   const need=Math.max(bw/aw,bh/ah);const STD=[1,2,2.5,5,10,15,20,25,50,75,100,200];let n=LY?LY.n:(STD.find(v=>v>=need)||Math.ceil(need));const k=1/n;
   const scaleLbl=n===1?'1:1':`1:${n}`;const tb2=tbSVG(tt,PW,PH,di+1,pages,scaleLbl);
   const ox=ax0+(aw-bw*k)/2,oy=ay0+20+(ah-bh*k)/2;
-  try{wireLayout();}catch(e){}EXPMIN=.3/k;const body=content({sel:false});EXPMIN=0;
+  try{wireLayout();}catch(e){}EXPMIN=.3/k;const xz0=XZI;XZI=xzIndex();const body=content({sel:false});XZI=xz0;EXPMIN=0;
   svgs.push(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${PW} ${PH}" width="${PW}mm" height="${PH}mm">${pageFrame(PW,PH,true)}<g transform="${LY?`translate(${-LY.x0*k} ${-LY.y0*k}) scale(${k})`:`translate(${ox} ${oy}) scale(${k}) translate(${-(b.x-pad)} ${-(b.y-pad)})`}">${body}${d==='panel'?pdfDims(k):''}</g>${scaleBar(32,tb2.y0-9,k,n)}${LCW?legendCol(PW-15-LCW,15,LCW,tb2.y0-15):''}${tb2.s}<text x="22" y="${PH-5}" font-size="2.2" font-family="Arial" fill="#777">OhadCad</text></svg>`);
   SZ.push([PW,PH]);if(!di)t.__scale=scaleLbl;})));
  renderNow();
