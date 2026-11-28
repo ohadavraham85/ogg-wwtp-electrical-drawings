@@ -3789,7 +3789,7 @@ function wireLayout(){WL=new Map();WG=new Map();WB=new Map();WX=new Map();
  const MVH=[],MVV=[],ovl=(a0,a1,b0,b1)=>Math.min(a1,b1)-Math.max(a0,b0)>1;
  const freeY=(y,x0,x1,st,fixed)=>{const a=Math.min(x0,x1),b=Math.max(x0,x1);if(!fixed)for(let i=0;i<40&&MVH.some(h=>Math.abs(h.y-y)<Math.abs(st)*.5&&ovl(a,b,h.a,h.b));i++)y+=st;MVH.push({y,a,b});return r2(y);};
  const freeX=(x,y0,y1,st,fixed)=>{const a=Math.min(y0,y1),b=Math.max(y0,y1);if(!fixed)for(let i=0;i<40&&MVV.some(v=>Math.abs(v.x-x)<Math.abs(st)*.5&&ovl(a,b,v.a,v.b));i++)x+=st;MVV.push({x,a,b});return r2(x);};
- const MVP=mvPlan(W);
+ const MVP=new Map(); // mvPlan(W) — off: the owner found it worse than the older per-cable layout (28/11)
  W.forEach(w=>{if(MVP.has(w.id)){WL.set(w.id,MVP.get(w.id).map(p=>({x:p.x,y:p.y})));return;}let q=wirePs(w).map(p=>({x:p.x,y:p.y}));
   if(w.p.auto&&w.pts.length===2&&w.pts[0].r&&w.pts[1].r){const a=resolve(w.pts[0]),b=resolve(w.pts[1]);
    if(a&&b){const sa=tSide(w.pts[0]),sb=tSide(w.pts[1]);
@@ -5352,11 +5352,9 @@ let LYSIG='';function buildLayTabs(){const B=$('lyTabs');if(!B)return;laysInit()
  const cd=curDoc();let h=SHL?[['panel','🗄','חזית לוח',()=>panelObjs()],['top','📐','היטל על',()=>topObjs()],['sld','⚡','חד קווי',()=>sldObjs()]].filter(([d,,,f])=>!state.lays.some(l=>l.d===d)&&f().length).map(([d,ic,l0])=>`<button data-ly="m:${d}" class="doc${cd===d&&!a?' on':''}" title="ל${l0} עוד אין דף — לחיצה מניחה עליו דף">${ic}<span class="lyl"> ${l0} ＋דף</span></button>`).join(''):[['panel','🗄','חזית לוח'],['top','📐','היטל על'],['sld','⚡','חד קווי'],['both','◧','משולב']].map(([d,ic,l0])=>`<button data-ly="m:${d}" class="doc${cd===d&&!a?' on':''}${cd===d&&a?' cur':''}" title="${{panel:'חזית לוח',sld:'חד קווי',top:'היטל על — תוכנית החדרים מלמעלה',both:'חזית וחד קווי יחד'}[d]} — השרטוט עצמו, בלי דף">${ic}<span class="lyl"> ${l0}</span></button>`).join('')+'<span class="lysep"></span>';
  state.lays.forEach((e,li)=>{h+=`<button data-ly="${e.id}" class="${a===e.id?'on':''}" title="${esc(e.name)} — ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל על':'חזית לוח'} · ${e.paper} 1:${e.scale}\nלחיצה כפולה: שם, הגדרות, מחיקה">${e.d==='sld'?'⚡':e.d==='top'?'📐':'🗄'} <b class="lyn" dir="ltr">${li+1}/${state.lays.length}</b> <bdi>${esc(e.name)}</bdi><small dir="ltr">${e.paper} 1:${e.scale}</small></button>`;});
  h+=`<button class="add" data-ly="add" title="דף ייצור חדש">＋</button><button class="add" data-ly="mgr" title="ניהול דפים — שיוך למסמך, שם, גודל, קנה מידה, סדר ומחיקה">📑</button>`;B.innerHTML=h;layPos();}
-function layPos(){const B=$('lyTabs'),sb=$('sbar');if(!B||!sb)return;const r=sb.getBoundingClientRect(),cs=getComputedStyle(sb),wb=$('wireBar');
- if(wb&&!wb.classList.contains('hidden')&&wb.getBoundingClientRect().height){B.style.left='max(26px,env(safe-area-inset-left))';B.style.bottom=Math.round(innerHeight-wb.getBoundingClientRect().top+8)+'px';B.style.height='';B.classList.remove('glued');B.style.maxWidth='calc(100vw - 120px)';return;}
- if(cs.display==='none'||!r.width){B.style.left='max(26px,env(safe-area-inset-left))';B.style.bottom=cs.bottom;B.style.height='';B.classList.remove('glued');}
- else{B.style.left=(r.right-1.5)+'px';B.style.bottom=cs.bottom;B.style.height=r.height+'px';B.classList.add('glued');}
- B.style.maxWidth=`calc(100vw - ${Math.round((r.width?r.right:26)+6+86)}px)`;}
+// the page tabs sit along the top of the drawing area (like QElectroTech), under the top bars and the ruler
+function layPos(){const B=$('lyTabs');if(!B)return;let y=0;['top','docTabs','favBar','tabs','rulX'].forEach(id=>{const e=$(id);if(!e)return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||!r.height||r.top>innerHeight/2)return;y=Math.max(y,r.bottom);});
+ B.style.top=Math.round(y+4)+'px';B.style.bottom='auto';B.style.left='auto';B.style.right='max(12px,env(safe-area-inset-right))';B.style.height='';B.classList.remove('glued');B.style.maxWidth='calc(100vw - 170px)';try{fbPos();}catch(e){}}
 addEventListener('resize',layPos);
 function railHint(){const r=$('rail');if(!r)return;const over=r.scrollWidth-r.clientWidth;r.classList.toggle('more',over>4&&Math.abs(r.scrollLeft)<over-4);}
 try{$('rail').addEventListener('scroll',railHint,{passive:true});addEventListener('resize',railHint);setTimeout(railHint,600);setTimeout(railHint,2000);}catch(e){}try{document.fonts.ready.then(layPos);}catch(e){}setTimeout(layPos,800);
@@ -5369,7 +5367,7 @@ try{$('rail').addEventListener('scroll',railHint,{passive:true});addEventListene
    the pages manager (📑) before printing. */
 let SHL=true;try{SHL=localStorage.getItem('ohadcad.sheets')!=='0';}catch(e){}
 function shActive(){return SHL&&state.tab!=='both'&&!!layoutRect();}
-function shRect(){const r=svg.getBoundingClientRect(),R=layoutRect();if(!R)return null;const top=topBottom()-r.top+14,bot=sheetTop()-r.top-58,left=34,right=r.width-20,aw=right-left,ah=bot-top;
+function shRect(){const r=svg.getBoundingClientRect(),R=layoutRect();if(!R)return null;const lt=$('lyTabs'),lb=lt&&lt.getBoundingClientRect(),top=Math.max(topBottom()-r.top+14,lb&&lb.height&&lb.top<innerHeight/2?lb.bottom-r.top+8:0),bot=sheetTop()-r.top-58,left=34,right=r.width-20,aw=right-left,ah=bot-top;
  const k=Math.min(aw/R.W,ah/R.H),w=R.W*k,h=R.H*k;return {x:left+(aw-w)/2,y:top+(ah-h)/2,w,h};}
 let SHT=0,SHRAF=0,SH_IN=false;
 function shSync(){if(SH_IN||!shActive())return shMask(null);const R=layoutRect(),S=shRect();if(!S)return;const L=state[LKEY()];
@@ -5383,7 +5381,7 @@ function shFit(){const R=layoutRect(),S=shRect();if(!R||!S)return false;const o=
 function shZoom(cx,cy,f){const R=layoutRect(),S=shRect();if(!R||!S)return false;const cur=R.n,L=LYSTD.slice().sort((a,b)=>a-b);let n=f>1?[...L].reverse().find(v=>v<cur-1e-6):L.find(v=>v>cur+1e-6);if(!n)return true;
  const r=svg.getBoundingClientRect(),wx=(cx-r.left-view.tx)/view.s,wy=(cy-r.top-view.ty)/view.s,s=S.w/(R.W*n);view.s=s;view.tx=cx-r.left-wx*s;view.ty=cy-r.top-wy*s;applyView();toast('קנה מידה 1:'+n);return true;}
 /* ＋ : a blank page right away, beside what is already drawn in this document */
-function layAddBlank(){laySync();let d=curDoc();if(d==='both')d='panel';if(curDoc()!==d)switchDoc(d);const [,lk,ok]=LAYDOC.find(x=>x[0]===d),prev=state[lk]||{paper:'A3',orient:'L',scale:SHDEFN[d]};
+function layAddBlank(d0){laySync();let d=d0||curDoc();if(d==='both')d='panel';if(curDoc()!==d)switchDoc(d);const [,lk,ok]=LAYDOC.find(x=>x[0]===d),prev=state[lk]||{paper:'A3',orient:'L',scale:SHDEFN[d]};
  const paper=prev.paper||'A3',orient=prev.orient||'L',scale=prev.scale||10;let [W,H]=PAPER[paper]||PAPER.A3;if(orient==='P')[W,H]=[H,W];
  let x=0,y=0;const e=drawExt();state.lays.filter(l=>l.d===d&&l.org).forEach(l=>{let [w2]=PAPER[l.paper]||PAPER.A3;if(l.orient==='P')w2=(PAPER[l.paper]||PAPER.A3)[1];x=Math.max(x,l.org.x+w2*l.scale);});if(e)x=Math.max(x,e.x1);x=r2(x+W*scale*.08);y=e?r2(e.y1):r2(H*scale);
  const first=!state.lays.some(l=>l.d===d)&&!!e,lay={id:uid(),d,name:'דף '+(state.lays.length+1),paper,orient,scale,org:{x,y}};state.lays.push(lay);state[lk]={on:1,paper,orient,scale,lid:lay.id};state[ok]={x,y};
@@ -5404,7 +5402,7 @@ let lyLast=null,lyT=0;
 $('lyTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ly]');if(!b)return;const k=b.dataset.ly,now=Date.now();
  if(k==='mgr'){layManager();return;}
  if(k===lyLast&&now-lyT<450&&k!=='add'&&!k.startsWith('m:')){lyLast=null;layEdit(k);return;}lyLast=k;lyT=now;
- if(k==='add'&&SHL){layAddBlank();return;}
+ if(k==='add'&&SHL){modal('דף חדש','<div class="hint">מה להוסיף?</div>',[{t:'⚡ חד קווי',cls:'pri',fn:()=>{setTimeout(()=>layAddBlank('sld'),30);}},{t:'📐 היטל על',fn:()=>{setTimeout(()=>layAddBlank('top'),30);}},{t:'🗄 חזית לוח',fn:()=>{setTimeout(()=>layAddBlank('panel'),30);}},{t:'ביטול'}]);return;}
  if(SHL&&k.startsWith('m:')){const d=k.slice(2);if(curDoc()!==d)switchDoc(d);layAddBlank();return;}
  if(k.startsWith('m:')){const d=k.slice(2);if(curDoc()!==d)switchDoc(d);layModel();}else if(k==='add'){const d=curDoc();if(d!=='both'){layAdd(d);return;}modal('דף ייצור חדש','<div class="hint">לאיזה מסמך?</div>',[{t:'🗄 חזית לוח',cls:'pri',fn:()=>{setTimeout(()=>layAdd('panel'),30);}},{t:'⚡ חד קווי',fn:()=>{setTimeout(()=>layAdd('sld'),30);}},{t:'📐 היטל על',fn:()=>{setTimeout(()=>layAdd('top'),30);}},{t:'ביטול'}]);}
  else layShow(k);});
@@ -6635,9 +6633,9 @@ $('fbBtn').onclick=()=>fbCapture();
 /* double-click on a DIN rail label-strip cell (even under a selection handle) → type that device's description */
 svg.addEventListener('dblclick',e=>{if(globalLock)return;const hit=document.elementsFromPoint(e.clientX,e.clientY).find(el=>el.dataset&&el.dataset.lsc);const q=hit&&get(hit.dataset.lsc);if(!q)return;LSC_T=Date.now();e.stopImmediatePropagation();e.preventDefault();mvTagEdit(q,{k:'lsd',x:e.clientX,y:e.clientY});},true);
 /* keep the feedback button just under whatever bars are showing at the top (toolbar, doc tabs, recent parts) */
-function fbPos(){const B=$('fbBtn');if(!B)return;let y=0;['top','docTabs','favBar','tabs'].forEach(id=>{const e=$(id);if(!e)return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||!r.height||r.top>innerHeight/2)return;y=Math.max(y,r.bottom);});
+function fbPos(){const B=$('fbBtn');if(!B)return;let y=0;['top','docTabs','favBar','tabs','lyTabs'].forEach(id=>{const e=$(id);if(!e)return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||!r.height||r.top>innerHeight/2)return;y=Math.max(y,r.bottom);});
  B.style.top=Math.round(y+10)+'px';}
-addEventListener('resize',fbPos);setTimeout(fbPos,300);setTimeout(fbPos,1500);setInterval(fbPos,2000);
+addEventListener('resize',fbPos);setTimeout(fbPos,300);setTimeout(fbPos,1500);setInterval(()=>{try{layPos();}catch(e){fbPos();}},2000);
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&(e.key==='F'||e.key==='f'||e.code==='KeyF')){e.preventDefault();fbCapture();}});
 function openDrawer(){const T=(ic,n,fn,tip,on)=>({ic,n,fn,tip:tip||n,on:!!on});
  const sh=SH&&SH.menu?SH.menu():[],shIc=t=>/משתמש/.test(t)?'users':/ייבוא/.test(t)?'imp':/ארכיון/.test(t)?'archive':/התנתק/.test(t)?'logout':'info',
@@ -7481,7 +7479,7 @@ function creditBadge(x,y,w,h){const sc=Math.min(w*.84/556,h*.4/100),aw=556*sc,ah
  `<g transform="translate(${x+(w-aw)/2} ${gy-ah/2}) scale(${sc})"><g transform="scale(${100/64})">${WM_ICON}</g><g transform="translate(115 0)" style="color:#F5A524">${WORDMARK_PATH}</g></g></g>`;}
 /* QElectroTech-style sheet: column numbers along the top (left to right, from 0) and row letters
    down the left, over the drawing area above the title block; coordinates are page-column-row. */
-function qetG(W,H){const th=W<230?34:30,L=25,T=15,R=W-15,B=H-15-th,nc=Math.max(4,Math.round((R-L)/40)),nr=Math.max(3,Math.round((B-T)/40));return {th,L,T,R,B,nc,nr,cw:(R-L)/nc,rh:(B-T)/nr};}
+function qetG(W,H){const th=W<230?34:30,L=25,T=15,R=W-15,B=H-15-th,nc=Math.max(6,Math.round((R-L)/22.5)),nr=Math.max(3,Math.round((B-T)/28));return {th,L,T,R,B,nc,nr,cw:(R-L)/nc,rh:(B-T)/nr};}
 function qetZone(W,H,px,py){const g=qetG(W,H),c=Math.min(g.nc-1,Math.max(0,Math.floor((px-g.L)/g.cw))),r=Math.min(g.nr-1,Math.max(0,Math.floor((py-g.T)/g.rh)));return c+String.fromCharCode(65+r);}
 function qetStrips(W,H,X,Y,k,ln,fz,sw){const g=qetG(W,H);let s='';const Ln=(a,b,c,d)=>`<line x1="${X(a)}" y1="${Y(b)}" x2="${X(c)}" y2="${Y(d)}" stroke="${ln}" stroke-width="${sw}"${k?' vector-effect="non-scaling-stroke"':''}/>`,
   Tz=(x,y,t)=>`<text x="${X(x)}" y="${Y(y)}" font-size="${fz}" font-family="Arial" font-weight="700" fill="${ln}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
