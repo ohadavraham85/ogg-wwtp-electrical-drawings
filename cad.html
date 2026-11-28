@@ -5111,6 +5111,8 @@ function wrapLabels(){document.querySelectorAll('#docTabs button,#sbar button').
    One drawn icon set (thin, rounded strokes in the text colour) for the document
    bar and the status bar, in place of emoji. */
 const IC={
+ play:'<path d="M7 4.5v15l12.5-7.5z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/>',
+ pause:'<rect x="6" y="4.5" width="4" height="15" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="4.5" width="4" height="15" rx="1" fill="currentColor" stroke="none"/>',
  note:'<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/>',
  view:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  newp:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9 14h6"/>',
@@ -5162,7 +5164,7 @@ function setIcons(){const M={bNewProj:'newp',bTemplates:'tpl',bOpenProj:'open',b
  document.querySelectorAll('.ddbtn [data-ic]').forEach(i=>{i.innerHTML=ico(i.dataset.ic);});
  Object.entries(M).forEach(([id,k])=>{const b=$(id);if(!b||b.dataset.ic)return;const L=SL[id]??lab(b);b.innerHTML=`<i class="ico">${ico(k)}</i>`+(L?`<span class="lbl">${esc(L)}</span>`:'');b.dataset.ic=1;if(L&&!b.title)b.title=L;});
  document.querySelectorAll('button[data-doc]').forEach(b=>{if(b.dataset.ic)return;const L={panel:'חזית לוח',sld:'חד קווי',top:'היטל על',both:'משולב'}[b.dataset.doc];b.innerHTML=`<i class="ico">${ico(b.dataset.doc)}</i><span class="lbl">${L}</span>`;b.title=L;b.dataset.ic=1;});
- const S={cross:['cross','סמן צלב'],axes:['axes','צירים'],terms:['dots','נקודות'],tdims:['ruler','מידות'],ortho:['axes','90°'],sim:['sld','סימולציה'],sheet:['page','דף']};document.querySelectorAll('#sbar [data-sb]').forEach(b=>{if(b.dataset.ic)return;const [k,L]=S[b.dataset.sb];b.innerHTML=`<i class="ico">${ico(k)}</i><span class="lbl">${L}</span>`;b.dataset.ic=1;});
+ const S={cross:['cross','סמן צלב'],axes:['axes','צירים'],terms:['dots','נקודות'],tdims:['ruler','מידות'],ortho:['axes','90°'],sim:['play','סימולציה'],sheet:['page','דף']};document.querySelectorAll('#sbar [data-sb]').forEach(b=>{if(b.dataset.ic)return;const [k,L]=S[b.dataset.sb];b.innerHTML=`<i class="ico">${ico(k)}</i><span class="lbl">${L}</span>`;b.dataset.ic=1;});
  const m=$('bMeas');if(m&&!m.dataset.ic){m.querySelector('svg').outerHTML=`<svg viewBox="0 0 24 24">${IC.ruler}</svg>`;m.dataset.ic=1;}
  const d=$('bDark');if(d)d.innerHTML=`<i class="ico">${ico(isLight()?'sun':'moon')}</i><span class="lbl">${isLight()?'רקע בהיר':'רקע כהה'}</span>`;}
 const UIFONTS=[['Heebo','Heebo (ברירת מחדל)'],['Rubik','Rubik — עגול ומודגש'],['Assistant','Assistant — דק ונקי'],['Alef','Alef — קלאסי'],['Varela Round','Varela Round — רך'],['Arial','Arial — מערכת']];
@@ -6843,7 +6845,7 @@ function simStart(){if(state.tab!=='sld'&&state.tab!=='both'){toast('הסימו�
  state.objs.forEach(o=>{if(SIM_TOG.has(o.type))SIM.st[o.id]={c:false};});sel=null;multi.clear();simSolve();renderNow();updateBar();simBtn();
  SIM.iv=setInterval(()=>{if(!SIM)return;if(SIM.ts.size){simSolve();render();}},200);toast('▶ סימולציה: לחץ על מפסקים, בוררים ולחצנים (לחצן — לחיצה ארוכה) · ■ לעצירה');}
 function simStop(){if(!SIM)return;clearInterval(SIM.iv);SIM=null;renderNow();simBtn();toast('■ הסימולציה נעצרה — השרטוט לא השתנה');}
-function simBtn(){const b=document.querySelector('#sbar [data-sb=sim]');if(b){b.classList.toggle('on',!!SIM);b.textContent=SIM?'⏸ עצור':'▶ סימולציה';}document.body.classList.toggle('simon',!!SIM);}
+function simBtn(){const b=document.querySelector('#sbar [data-sb=sim]');if(b){b.classList.toggle('on',!!SIM);b.innerHTML=`<i class="ico">${ico(SIM?'pause':'play')}</i><span class="lbl">${SIM?'עצור':'סימולציה'}</span>`;b.dataset.ic=1;}document.body.classList.toggle('simon',!!SIM);}
 svg.addEventListener('pointerdown',e=>{if(!SIM)return;const el=e.target.closest&&e.target.closest('[data-id]'),o=el&&get(el.dataset.id);if(!o||o.type==='wire')return;e.stopImmediatePropagation();e.preventDefault();
  if(SIM_TOG.has(o.type)){SIM.st[o.id]={c:!(SIM.st[o.id]&&SIM.st[o.id].c)};}else if(SIM_PB.has(o.type)){SIM.pressed.add(o.id);const up=()=>{SIM&&SIM.pressed.delete(o.id);if(SIM){simSolve();renderNow();}removeEventListener('pointerup',up);};addEventListener('pointerup',up);}else return;simSolve();renderNow();},true);
 function numberWires(){const {nets,rootName}=wireNets(state.objs);let n=1;
