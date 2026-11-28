@@ -3727,11 +3727,11 @@ function tDir(p){const o=get(p.r),t=o&&termsOf(o)[p.t];if(!t)return 1;const [,y0
 function tSide(p){const o=get(p.r),t=o&&termsOf(o)[p.t];if(!t||o.type==='sbusm')return 0;const {w,h}=sizeOf(o);if(Math.abs(t[0])<w/2-.6||Math.abs(t[1])>=h/2-.6)return 0;
  const [x0,y0]=fromLocal(o,t[0],t[1]),[x1,y1]=fromLocal(o,t[0]+Math.sign(t[0]),t[1]);if(Math.abs(y1-y0)>Math.abs(x1-x0))return 0;return x1<x0?-1:1;}
 /* medium-voltage cables, laid out together: every auto cable gets its own lane, at least MVSP(cable) apart
-   (150 mm or 9 cable widths), lanes ordered so as few cables as possible cross, and no auto vertical run
+   (200 mm or 12 cable widths), lanes ordered so as few cables as possible cross, and no auto vertical run
    lies on another cubicle's cable entry. Kinds: 'F' both ends point down (sm6 ↔ sm6, or an sm6 to a
    transformer standing beside it: down, across under the floor, up), 'A' a downward end above an upward
    one (straight down, across between the rows, down into it). A run the user dragged (ym / yt / xm) stays. */
-function mvSp(w){return Math.max(150,(SEC[w.p.sec]||14)*9);}
+function mvSp(w){return Math.max(200,(SEC[w.p.sec]||14)*12);}
 function mvPlan(W){const R=new Map(),r2_=v=>r2(v),C=[],ENT=[];
  W.forEach(w=>{if(!(w.p.auto&&w.pts.length===2&&w.pts[0].r&&w.pts[1].r&&mvEnds(w.pts)))return;if(tSide(w.pts[0])||tSide(w.pts[1]))return;
   const a=resolve(w.pts[0]),b=resolve(w.pts[1]);if(!a||!b)return;const da=tDir(w.pts[0]),db=tDir(w.pts[1]),S=mvSp(w);
@@ -3747,26 +3747,27 @@ function mvPlan(W){const R=new Map(),r2_=v=>r2(v),C=[],ENT=[];
  C.filter(c=>c.k==='B').sort((p,q)=>p.D.x-q.D.x).forEach(c=>{const st=c.left?-c.S:c.S;let x=c.w.p.xm!=null?c.w.p.xm:(c.left?c.bb.x0-200:c.bb.x1+200);
   if(c.w.p.xm==null)for(let i=0;i<40&&VV.some(v=>Math.abs(v.x-x)<c.S*.75&&v.b>c.U.y-300);i++)x+=st;
   VV.push({x,a:c.U.y-300,b:1e9});c.sx=r2_(x);c.v=[{x:c.D.x,d:-1},{x:c.sx,d:-1}];c.lo=Math.min(c.D.x,c.sx);c.hi=Math.max(c.D.x,c.sx);});
- // channels: cables of one kind whose spans overlap, at about the same height
- const L=C.filter(c=>c.k!=='B'||1),par=L.map((_,i)=>i),fd=i=>par[i]===i?i:(par[i]=fd(par[i]));
- const kk=c=>c.k==='A'?'A':'F';
- for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){const p=L[i],q=L[j];if(kk(p)!==kk(q))continue;
-  const ox=Math.min(p.hi,q.hi)-Math.max(p.lo,q.lo)>-300,oy=kk(p)==='A'?Math.min(p.bot,q.bot)>Math.max(p.top,q.top):Math.abs(p.base-q.base)<1500;if(ox&&oy)par[fd(i)]=fd(j);}
- const G=new Map();L.forEach((c,i)=>{const r=fd(i);if(!G.has(r))G.set(r,[]);G.get(r).push(c);});
- // crossings in an order: a vertical of i going up (d<0) crosses j's run when j lies above i, down when below
- const cross=(o,Y)=>{let n=0;for(let i=0;i<o.length;i++)for(let j=0;j<o.length;j++){if(i===j)continue;const p=o[i],q=o[j];
-   for(const v of p.v)if(v.x>q.lo+1&&v.x<q.hi-1&&(v.d<0?Y[j]<Y[i]:Y[j]>Y[i]))n++;}return n;};
- G.forEach(g=>{const auto=g.filter(c=>c.fix==null),fixed=g.filter(c=>c.fix!=null);fixed.forEach(c=>c.y=c.fix);if(!auto.length){g.forEach(c=>R.set(c.w.id,c));return;}
-  const S=Math.max(...auto.map(c=>c.S)),n=auto.length,A=kk(auto[0])==='A';let ys;
-  if(A){const top=Math.max(...g.map(c=>c.top)),bot=Math.min(...g.map(c=>c.bot)),mid=(top+bot)/2,s=n>1?Math.max(Math.min(S,(bot-top)/(n-1)),S*.5):S;ys=auto.map((_,i)=>mid+(i-(n-1)/2)*s);}
-  else{let base=Math.max(...g.map(c=>c.base));
-   // keep clear of runs the user placed
-   for(let t=0;t<30&&fixed.some(f=>auto.some((_,i)=>Math.abs(f.y-(base+i*S))<S*.75));t++)base+=S;ys=auto.map((_,i)=>base+i*S);}
-  const ev=o=>{const Y=o.map((_,i)=>ys[i]);return cross(o.concat(fixed),Y.concat(fixed.map(f=>f.y)));};
-  // a few starting orders, then swap any two lanes while that lowers the crossings
-  const len=c=>c.hi-c.lo,starts=[auto.slice().sort((p,q)=>len(p)-len(q)),auto.slice().sort((p,q)=>len(q)-len(p)),auto.slice().sort((p,q)=>p.lo-q.lo),auto.slice().sort((p,q)=>q.hi-p.hi)];
-  let best=null,bc=1e9;for(let o of starts){let c=ev(o),imp=true,k=0;while(imp&&k++<50){imp=false;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const t=o.slice();[t[i],t[j]]=[t[j],t[i]];const ct=ev(t);if(ct<c){o=t;c=ct;imp=true;}}}if(c<bc){bc=c;best=o;}}
-  best.forEach((c,i)=>c.y=r2_(ys[i]));g.forEach(c=>R.set(c.w.id,c));});
+ // every cable's lane has a range: under the floor (F / B) from below its ends down; between the rows (A)
+ // between the cubicle and the transformer. All cables whose spans and ranges meet share one channel, so
+ // cables of different kinds never get lanes on top of each other.
+ C.forEach(c=>{if(c.k==='A'){c.mn=c.top;c.mx=c.bot;}else{c.mn=c.base-70;c.mx=Infinity;}});
+ const par=C.map((_,i)=>i),fd=i=>par[i]===i?i:(par[i]=fd(par[i]));
+ for(let i=0;i<C.length;i++)for(let j=i+1;j<C.length;j++){const p=C[i],q=C[j],ox=Math.min(p.hi,q.hi)-Math.max(p.lo,q.lo)>-300,
+  pe=Math.min(p.mx,p.mn+3000),qe=Math.min(q.mx,q.mn+3000),oy=Math.min(pe,qe)>Math.max(p.mn,q.mn)-300;if(ox&&oy)par[fd(i)]=fd(j);}
+ const G=new Map();C.forEach((c,i)=>{const r=fd(i);if(!G.has(r))G.set(r,[]);G.get(r).push(c);});
+ // crossings: a vertical of i going up (d<0) crosses j's run when j lies above i, down when below
+ const cross=(o)=>{let n=0;for(let i=0;i<o.length;i++)for(let j=0;j<o.length;j++){if(i===j)continue;const p=o[i],q=o[j];
+   for(const v of p.v)if(v.x>q.lo+1&&v.x<q.hi-1&&(v.d<0?q.y<p.y:q.y>p.y))n++;}return n;};
+ G.forEach(g=>{const fixed=g.filter(c=>c.fix!=null).sort((p,q)=>p.fix-q.fix),auto=g.filter(c=>c.fix==null),S=Math.max(...g.map(c=>c.S));
+  // runs the user placed stay, only pushed apart from one another
+  fixed.forEach((c,i)=>{let y=c.fix;for(let k=0;k<i;k++){const f=fixed[k];if(Math.min(c.hi,f.hi)>Math.max(c.lo,f.lo)&&Math.abs(f.y-y)<S)y=f.y+S;}c.y=y;});
+  if(!auto.length)return;
+  const place=o=>{let y=-Infinity,pen=0;o.forEach(c=>{y=Math.max(y+S,c.mn);for(let t=0;t<40;t++){const f=fixed.find(f=>Math.min(c.hi,f.hi)>Math.max(c.lo,f.lo)-1&&Math.abs(f.y-y)<S);if(!f)break;y=f.y+S;}c.y=y;if(y>c.mx)pen+=1000;pen+=(y-c.mn)*1e-5;});return pen;};
+  const ev=o=>place(o)+cross(o.concat(fixed));
+  const n=auto.length,len=c=>c.hi-c.lo,starts=[auto.slice().sort((p,q)=>p.mn-q.mn||len(p)-len(q)),auto.slice().sort((p,q)=>len(p)-len(q)),auto.slice().sort((p,q)=>len(q)-len(p)),auto.slice().sort((p,q)=>p.lo-q.lo),auto.slice().sort((p,q)=>q.hi-p.hi)];
+  let best=null,bc=1e18;for(let o of starts){let c=ev(o),imp=true,k=0;while(imp&&k++<50){imp=false;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const t=o.slice();[t[i],t[j]]=[t[j],t[i]];const ct=ev(t);if(ct<c-1e-9){o=t;c=ct;imp=true;}}}if(c<bc){bc=c;best=o;}}
+  place(best);best.forEach(c=>c.y=r2_(c.y));});
+ C.forEach(c=>{if(c.k!=='B')R.set(c.w.id,c);});
  // the run above a transformer: its own height, apart from the others
  const HH=[];C.filter(c=>c.k==='B').forEach(c=>{let y=c.w.p.yt!=null?c.w.p.yt:c.U.y-200;const a0=Math.min(c.sx,c.U.x),a1=Math.max(c.sx,c.U.x);
   if(c.w.p.yt==null)for(let i=0;i<40&&HH.some(h=>Math.abs(h.y-y)<c.S*.75&&Math.min(a1,h.b)>Math.max(a0,h.a));i++)y-=c.S;HH.push({y,a:a0,b:a1});c.ty=r2_(y);R.set(c.w.id,c);});
