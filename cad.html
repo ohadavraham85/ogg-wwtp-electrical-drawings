@@ -745,7 +745,7 @@ body.homeon #fbBtn,body.v3on #fbBtn{display:none}
 
 <div id="rulX"></div><div id="rulY"></div><div id="xh"></div><div id="yh"></div>
 <div id="lyTabs"></div>
-<button id="fbBtn" title="משוב — צילום של השרטוט, סימון ומה לתקן (Ctrl+Shift+F)" aria-label="משוב"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg><span>משוב</span></button><div id="sbar"><button id="bDark" title="רקע השרטוט: כהה / בהיר"></button><span id="coord"></span><button data-sb="cross" title="סמן צלב X/Y שזז עם העכבר">✛ סמן צלב</button><button data-sb="axes" title="צירים וסרגלים">📏 צירים</button><button data-sb="tdims" title="הצג את כל המידות בהיטל — מרחקי הציוד מהקירות והדלתות מקצות הקיר (גם בהדפסה ובייצוא)">📐 מידות</button></div>
+<button id="fbBtn" title="משוב — צילום של השרטוט, סימון ומה לתקן (Ctrl+Shift+F)" aria-label="משוב"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg><span>משוב</span></button><div id="sbar"><button id="bDark" title="רקע השרטוט: כהה / בהיר"></button><span id="coord"></span><button data-sb="cross" title="סמן צלב X/Y שזז עם העכבר">✛ סמן צלב</button><button data-sb="axes" title="צירים וסרגלים">📏 צירים</button><button data-sb="ortho" title="90°: גרירה רק בקו ישר — אופקי או אנכי (F8)">⊾ 90°</button><button data-sb="tdims" title="הצג את כל המידות בהיטל — מרחקי הציוד מהקירות והדלתות מקצות הקיר (גם בהדפסה ובייצוא)">📐 מידות</button></div>
 <div id="docTabs"><button class="ddbtn" id="ddFile" data-dd="mFile" title="קובץ — פרויקט חדש, תבנית, פתח, שמור עותק"><i class="ico" data-ic="open"></i><span class="lbl">קובץ</span><span class="caret">▾</span></button><button class="ddbtn" id="ddExport" data-dd="mExport" title="ייצוא ודוחות — PDF, תמונה, DXF, רשימת ציוד"><i class="ico" data-ic="exp"></i><span class="lbl">ייצוא</span><span class="caret">▾</span></button><button class="ddbtn" id="ddView" data-dd="mView" title="תצוגה — חזית לוח / חד קווי / משולב, בהיר-כהה, דף ייצור"><i class="ico" data-ic="panel"></i><span class="lbl" id="ddViewLbl">חזית לוח</span><span class="caret">▾</span></button><span id="saveSt"></span></div>
 <div class="ddmenu hidden" id="mFile"><div class="ddt">קובץ</div><button id="bNewProj" title="פרויקט חדש">📄 פרויקט חדש</button><button id="bOpenProj" title="פתח פרויקט">📂 פתח</button><button id="bTemplates" title="פרויקט חדש מתבנית (דוגמאות)">🗂 תבנית</button><button id="bSaveCopy" title="שמור עותק בשם">📑 שמור עותק</button><div class="ddt">רקע לשרטוט</div><button id="bUlImp" title="ייבוא תמונה, עמוד PDF או קובץ DXF כרקע לשרטוט מעליו">🖼 ייבוא תמונה / PDF / DXF</button><button id="bUlMgr" title="נעילה, שקיפות, כיול ומחיקה של תמונות הרקע">🗂 תמונות רקע…</button></div>
 <div class="ddmenu hidden" id="mExport"><div class="ddt">ייצוא</div><button id="bPreview" title="תצוגה לפני הדפסה — רואים את הדפים לפני שמורידים או מדפיסים">👁 תצוגה לפני הדפסה</button><button id="bPdf" title="ייצוא PDF עם טבלת שרטוט">📄 PDF</button><button id="bPng" title="ייצוא תמונה (PNG)">🖼️ PNG</button><button id="bDxf" title="ייצוא DXF ל-AutoCAD — שם שומרים כ-DWG">📐 DXF</button><div class="ddt">דוחות</div><button id="bBom" title="רשימת ציוד (BOM)">📋 BOM</button><button id="bLegend" title="עמודת מקרא בצד ימין של דף הייצור — הצג / הסתר">▦ מקרא</button></div>
@@ -2046,9 +2046,16 @@ const DEF={
   draw:o=>{const L=o.p.len;let s=`<rect x="${-L/2}" y="-5" width="${L}" height="10" rx="1" fill="#c9853b" stroke="#8a5520" stroke-width=".6"/><rect x="${-L/2}" y="-4" width="${L}" height="1.6" fill="#e2a560"/>`;
    s+=`<rect x="${-L/2}" y="-6" width="9" height="12" rx="1" fill="${col(o,'orange')}"/>`+txt(-L/2+4.5,0,o.p.tag,3.4,'#fff',700);
    DEF.busbar.terms(o).forEach(([x])=>s+=`<circle cx="${x}" cy="0" r="2.2" fill="#6b3f12"/>`);return s;}},
- rail:{layer:2,resize:'len',minLen:40,edit:['len','orient'],def:{len:400},size:o=>({w:o.p.len,h:35}),
+ /* DIN rail; p.ls '1' adds a label strip above the devices on it (on the duct): one cell per device, exactly as wide
+    as the device, showing its tag (edit the device's tag to change it); p.lsy = the strip's distance above the rail centre (mm, empty = just above the tallest device) */
+ rail:{layer:2,resize:'len',minLen:40,edit:['len','orient','ls','lsy'],def:{len:400,ls:'0',lsy:''},lbl:{ls:'פס שילוט מעל הציוד',lsy:'גובה הפס מעל מרכז המסילה (מ"מ, ריק = אוטומטי)'},sel:{ls:[['0','בלי'],['1','כן — תא לכל רכיב לפי הרוחב שלו']]},
+  size:o=>({w:o.p.len,h:35}),ext:o=>o.p.ls==='1'?{l:0,t:railStripY(o)+8,r:0,b:0}:null,
   draw:o=>{const L=o.p.len;let s=`<rect x="${-L/2}" y="-17.5" width="${L}" height="35" fill="#c3c7cc" stroke="#7b8087" stroke-width=".6"/><rect x="${-L/2}" y="-12.5" width="${L}" height="25" fill="#aab0b7"/>`;
-   for(let u=-L/2+12.5;u<=L/2-7.5;u+=25)s+=`<rect x="${u-7.5}" y="-2.7" width="15" height="5.4" rx="2.7" fill="#5f656c"/>`;return s;}},
+   for(let u=-L/2+12.5;u<=L/2-7.5;u+=25)s+=`<rect x="${u-7.5}" y="-2.7" width="15" height="5.4" rx="2.7" fill="#5f656c"/>`;
+   if(o.p.ls==='1'){const y=-railStripY(o),sh=10,P=state.objs.filter(q=>q!==o&&onRail(q,o)).map(q=>{const [u]=toLocal(o,q.x,q.y),w=sizeOf(q).w;return [u-w/2,u+w/2,q.p.tag||''];}).sort((a,b)=>a[0]-b[0]);
+    s+=`<rect x="${-L/2}" y="${y-sh/2-1}" width="${L}" height="${sh+2}" fill="#e5e7eb" stroke="#6b7280" stroke-width=".4"/>`;
+    P.forEach(([a,b,t])=>{const w=b-a;s+=`<rect x="${r2(a+.3)}" y="${y-sh/2}" width="${r2(Math.max(.5,w-.6))}" height="${sh}" fill="#fff" stroke="#111" stroke-width=".35"/>`+(t?txt(r2((a+b)/2),y,t,Math.min(4.6,Math.max(1.6,(w-1.5)/Math.max(1,String(t).length*.62))),'#111',700):'');});}
+   return s;}},
  duct:{layer:1,resize:'len',minLen:30,edit:['len','dw','orient'],def:{len:400,dw:40},size:o=>({w:o.p.len,h:o.p.dw}),
   draw:o=>{const L=o.p.len,d=o.p.dw;let s=`<rect x="${-L/2}" y="${-d/2}" width="${L}" height="${d}" fill="#c9ccd1" stroke="#7b8087" stroke-width=".6"/><rect x="${-L/2}" y="${-d/2+7}" width="${L}" height="${d-14}" fill="#b6bbc1"/>`;
    for(let u=-L/2+3;u<L/2-4;u+=8)s+=`<rect x="${u}" y="${-d/2}" width="3.6" height="6.5" fill="#8d9298"/><rect x="${u}" y="${d/2-6.5}" width="3.6" height="6.5" fill="#8d9298"/>`;return s;}},
@@ -2503,6 +2510,8 @@ const sC=(x,y,r,fill='#fff',w=2)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${
 const sR=(x,y,w,h,fill='#fff',sw=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${SK}" stroke-width="${sw}"/>`;
 const sT=(x,y,s,size=9,w=700,anchor='middle')=>txt(x,y,s,size,SK,w,anchor);
 const IO=()=>[[0,-30,''],[0,30,'']],TOP=()=>[[0,-30,'']];
+const motKlixon=(x,y)=>`<g>${sL(x+14,y,x+8,y,1.4)}${sL(x+14,y+8,x+8,y+8,1.4)}${sL(x+8,y+8,x+11,y-1,1.4)}${sL(x+8,y,x+12,y,1.4)}${txt(x+1,y+4,'ϑ',6,SK,700)}</g>`;
+const motPtc=(x,y)=>`<g>${sL(x+14,y,x+10,y)}${sL(x+14,y+8,x+10,y+8)}${sR(x+3,y-2,7,12,'#fff',1.2)}${sL(x+1,y+10,x+12,y-2,1)}${txt(x-1,y+4,'t°',5,SK,700)}</g>`;
 function sLbl(o,w){const ls=[[o.p.tag,9,700],[o.p.rating,7.5,400],[o.p.desc,7.5,400]].filter(l=>l[0]);const x=w/2+5;return ls.map((l,i)=>txt(x,-10+i*10.5,l[0],l[1],SK,l[2],'start')).join('');}
 // A switching contact: the fixed contact's mark tells breaker / isolator / contactor / switch.
 function sSwitch(mark){let s=(mark==='bc'?sL(0,-30,0,-17):sL(0,-30,0,-12))+sL(0,12,0,30)+sL(0,12,-11,-13);
@@ -2796,8 +2805,23 @@ const SDEF={
   draw:o=>sL(0,-30,0,-11)+sC(0,0,11)+sT(0,0,'V',11)+sLbl(o,40)},
  scap:{layer:4,sld:true,edit:['tag','rating','desc'],def:{tag:'C1',rating:'100kVAr',desc:'סוללת קבלים'},size:()=>({w:40,h:60}),terms:TOP,
   draw:o=>sL(0,-30,0,-4)+sL(-13,-4,13,-4,2.6)+sL(-13,4,13,4,2.6)+sL(0,4,0,16)+sL(-8,16,8,16)+sL(-5,20,5,20)+sL(-2,24,2,24)+sLbl(o,40)},
- smot:{layer:4,sld:true,edit:['tag','rating','desc'],def:{tag:'M1',rating:'15kW',desc:''},ratings:['0.75kW','1.5kW','2.2kW','4kW','5.5kW','7.5kW','11kW','15kW','22kW','30kW','37kW','45kW','55kW','75kW'],size:()=>({w:40,h:60}),terms:TOP,
-  draw:o=>sL(0,-30,0,-14)+sC(0,2,16)+sT(0,-2,'M',12)+sT(0,9,'3~',7.5)+sLbl(o,40)},
+ /* motor; p.kl '1' = klixon (thermal contact in the winding, K1-K2), p.ptc '1' = PTC thermistors (T1-T2): their
+    symbols sit on the motor's left side with their own connection points, for wiring to a thermistor relay / the control */
+ smot:{layer:4,sld:true,edit:['tag','rating','desc','kl','ptc'],def:{tag:'M1',rating:'15kW',desc:'',kl:'0',ptc:'0'},lbl:{kl:'קליקסון (מגע תרמי בליפוף)',ptc:'טרמיסטור PTC בליפוף'},sel:{kl:[['0','בלי'],['1','כן — נקודות K1 K2']],ptc:[['0','בלי'],['1','כן — נקודות T1 T2']]},
+  ratings:['0.75kW','1.5kW','2.2kW','4kW','5.5kW','7.5kW','11kW','15kW','22kW','30kW','37kW','45kW','55kW','75kW'],size:()=>({w:40,h:60}),
+  ext:o=>o.p.kl==='1'||o.p.ptc==='1'?{l:30,t:0,r:0,b:0}:null,
+  terms:o=>{const T=[[0,-30,'']];let y=-8;if(o.p.kl==='1'){T.push([-20,y,'K1'],[-20,y+8,'K2']);y+=17;}if(o.p.ptc==='1'){T.push([-20,y,'T1'],[-20,y+8,'T2']);}return T;},
+  draw:o=>{let s=sL(0,-30,0,-14)+sC(0,2,16)+sT(0,-2,'M',12)+sT(0,9,'3~',7.5)+sLbl(o,40);let y=-8;
+   if(o.p.kl==='1'){s+=motKlixon(-34,y);y+=17;}if(o.p.ptc==='1')s+=motPtc(-34,y);return s;}},
+ /* klixon, PTC thermistor and a thermistor protection relay as their own symbols */
+ skl:{layer:4,sld:true,edit:['tag','desc'],def:{tag:'',desc:'קליקסון'},size:()=>({w:30,h:40}),terms:()=>[[0,-20,'1'],[0,20,'2']],
+  draw:o=>sL(0,-20,0,-8)+sL(0,8,0,20)+sL(0,8,6,-10)+sL(0,-8,8,-8)+txt(-8,0,'ϑ',9,SK,700)+sLbl(o,30)},
+ sptc:{layer:4,sld:true,edit:['tag','desc'],def:{tag:'',desc:'טרמיסטור PTC'},size:()=>({w:30,h:40}),terms:()=>[[0,-20,'T1'],[0,20,'T2']],
+  draw:o=>sL(0,-20,0,-10)+sL(0,10,0,20)+sR(-5,-10,10,20)+sL(-9,10,9,-10,1.4)+sL(9,-10,13,-10,1.4)+txt(11,8,'+t°',5,SK,700,'start')+sLbl(o,30)},
+ sptcr:{layer:4,sld:true,edit:['tag','rating','desc'],def:{tag:'K',rating:'',desc:'ממסר טרמיסטור'},size:()=>({w:70,h:60}),
+  terms:()=>[[-25,-30,'A1'],[-12,-30,'A2'],[-25,30,'T1'],[-12,30,'T2'],[6,30,'95'],[19,30,'96'],[30,30,'98']],
+  draw:o=>{let s=sR(-35,-20,70,40);[[-25,-30],[-12,-30]].forEach(([x,y])=>s+=sL(x,y,x,-20));[-25,-12,6,19,30].forEach(x=>s+=sL(x,20,x,30));
+   s+=sT(-25,-14,'A1',5)+sT(-12,-14,'A2',5)+sT(-25,15,'T1',5)+sT(-12,15,'T2',5)+sT(6,15,'95',5)+sT(19,15,'96',5)+sT(30,15,'98',5)+sR(-30,-6,22,10,'#fff',1.2)+sL(-26,4,-12,-6,1.2)+sT(-19,9,'ϑ',5)+sT(16,0,'PTC',6.5);return s+sLbl(o,70);}},
  slight:{layer:4,sld:true,edit:['tag','rating','desc'],def:{tag:'',rating:'',desc:'תאורה'},size:()=>({w:40,h:60}),terms:TOP,
   draw:o=>sL(0,-30,0,-10)+sC(0,0,10)+sL(-7,-7,7,7)+sL(-7,7,7,-7)+sLbl(o,40)},
  ssock:{layer:4,sld:true,edit:['tag','rating','desc'],def:{tag:'',rating:'16A',desc:'שקעים'},size:()=>({w:40,h:60}),terms:TOP,
@@ -2806,9 +2830,9 @@ const SDEF={
   draw:o=>sL(0,-30,0,-12)+sR(-7,-12,14,26)+sL(-7,-4,7,-4,1.2)+sL(-7,2,7,2,1.2)+sL(-7,8,7,8,1.2)+sLbl(o,40)},
  sload:{layer:4,sld:true,edit:['tag','rating','desc'],def:{tag:'',rating:'',desc:'לוח משנה'},size:o=>({w:Math.max(50,Math.round(String(o.p.desc||'עומס').length*4.7+14)),h:60}),terms:TOP,
   draw:o=>{const w=DEF.sload.size(o).w;return sL(0,-30,0,-12)+sR(-w/2+1,-12,w-2,26)+sT(0,1,o.p.desc||'עומס',8)+sLbl(Object.assign({},o,{p:Object.assign({},o.p,{desc:''})}),w);}},
- scable:{layer:3,sld:true,resize:'len',minLen:20,edit:['tag','rating','len','orient'],def:{tag:'W1',rating:'NYY 4×16',len:60},size:o=>({w:o.p.len,h:10}),
+ scable:{layer:3,sld:true,resize:'len',minLen:20,edit:['tag','rating','len','orient','tm'],def:{tag:'W1',rating:'NYY 4×16',len:60,tm:''},lbl:{tm:'סימון פאזות'},sel:{tm:[['','/// (ברירת מחדל)'],['3','///'],['4','////'],['5','/////']]},size:o=>({w:o.p.len,h:10}),
   terms:o=>[[-o.p.len/2,0,''],[o.p.len/2,0,'']],
-  draw:o=>{const L=o.p.len;return sL(-L/2,0,L/2,0)+sL(-4,5,4,-5,1.4)+sL(0,5,8,-5,1.4)+sL(-8,5,0,-5,1.4)+`<g transform="rotate(${-o.rot})">${txt(9,0,[o.p.tag,o.p.rating].filter(Boolean).join('  '),7.5,SK,700,'start')}</g>`;}},
+  draw:o=>{const L=o.p.len;return sL(-L/2,0,L/2,0)+phTicks(0,0,0,+o.p.tm>=2?+o.p.tm:3,6.5)+`<g transform="rotate(${-o.rot})">${txt(5+(+o.p.tm>=2?+o.p.tm:3)*3.2,0,[o.p.tag,o.p.rating].filter(Boolean).join('  '),7.5,SK,700,'start')}</g>`;}},
  /* a busbar of 3, 4 or 5 bold lines (L1 L2 L3, + N, + PE), 10 mm apart, named at both ends; a tap every 10 mm on each line */
  sbusm:{layer:3,sld:true,resize:'len',minLen:60,edit:['tag','rating','nl','len'],def:{tag:'',rating:'3×400/230V 50Hz',len:400,nl:'3'},size:o=>{const n=busN(o).length;return {w:o.p.len,h:(n-1)*10+8};},
   terms:o=>{const L=o.p.len,N=busN(o),t=[];N.forEach((l,i)=>{const y=-(N.length-1)*5+i*10;for(let u=-L/2+20;u<=L/2-20+.01;u+=10)t.push([r2(u),y,'']);});return t;},
@@ -2816,9 +2840,9 @@ const SDEF={
     const BC={L1:['#8b5a2b'],L2:['#8b5a2b','#f97316'],L3:['#8b5a2b','#1d1d1d'],N:['#2563eb'],PE:['#f2c94c','#16a34a']}[l]||[SK],d=`M${-L/2+12} ${y}H${L/2-12}`,bw=nn||pe?3:3.6;
     s+=`<path d="${d}" stroke="${BC[0]}" stroke-width="${bw}"/>`+(BC[1]?`<path d="${d}" stroke="${BC[1]}" stroke-width="${bw}" stroke-dasharray="7 7"/>`:'')+txt(-L/2+9,y,l,5.5,SK,800,'end')+txt(L/2-9,y,l,5.5,SK,800,'start');});
    const top=-(N.length-1)*5-9;return s+txt(-L/2+12,top,[o.p.tag,o.p.rating].filter(Boolean).join(' · '),8,SK,700,'start');}},
- sbus:{layer:3,sld:true,resize:'len',minLen:40,edit:['tag','rating','len'],def:{tag:'',rating:'3×400/230V 50Hz',len:300},size:o=>({w:o.p.len,h:6}),
+ sbus:{layer:3,sld:true,resize:'len',minLen:40,edit:['tag','rating','len','tm'],def:{tag:'',rating:'3×400/230V 50Hz',len:300,tm:''},lbl:{tm:'סימון פאזות'},sel:{tm:[['','בלי'],['3','/// תלת-פאזי'],['4','//// + אפס'],['5','///// + אפס + הארקה']]},size:o=>({w:o.p.len,h:6}),
   terms:o=>{const L=o.p.len,t=[];for(let u=-L/2+10;u<=L/2-10+.01;u+=10)t.push([r2(u),0,'']);return t;},
-  draw:o=>{const L=o.p.len;return `<rect x="${-L/2}" y="-3" width="${L}" height="6" fill="${SK}"/>`+txt(-L/2,-11,[o.p.tag,o.p.rating].filter(Boolean).join(' · '),8,SK,700,'start');}},
+  draw:o=>{const L=o.p.len;return `<rect x="${-L/2}" y="-3" width="${L}" height="6" fill="${SK}"/>`+txt(-L/2,-11,[o.p.tag,o.p.rating].filter(Boolean).join(' · '),8,SK,700,'start')+(+o.p.tm>=2?phTicks(L/2-20,0,0,+o.p.tm,8,1.8):'');}},
  stb:{layer:4,sld:true,edit:['tag','set','desc'],def:{set:'5P',tag:'X1',desc:''},size:o=>({w:TBSET(o).length*20+20,h:40}),
   terms:o=>{const L=TBSET(o),w=L.length*20+20;return [...L.map((l,i)=>[-w/2+20+i*20,-20,l]),...L.map((l,i)=>[-w/2+20+i*20,20,''])];},
   draw:o=>{const L=TBSET(o),w=L.length*20+20;let s='';L.forEach((l,i)=>{const x=-w/2+20+i*20;s+=sL(x,-20,x,-4.5,1.6)+sL(x,4.5,x,20,1.6)+sC(x,0,4.5,'#fff',1.6)+sL(x-4.6,4.6,x+4.6,-4.6,1.4)+(l?txt(x+2.5,-14,l,5.5,SK,700,'start'):'');});
@@ -3420,7 +3444,7 @@ const LIB=[
  {tab:'הגנה ומיתוג',sld:true,groups:[
   {g:'מפסקים',items:[{t:'sbrk',n:'מפסק זרם (MCCB / ACB)'},{t:'sacb',n:'מפסק אוויר ACB (נשלף)'},{t:'sacb',n:'מפסק אוויר ACB (קבוע)',p:{acv:'f',rating:'MTZ2 1600A'}},{t:'sbrk',n:'מאמ"ת (MCB)',p:{tag:'Q2',rating:'MCB C16'}},{t:'srcd',n:'מפסק פחת / RCBO'},{t:'smpcb',n:'מגן מנוע (MPCB)'},{t:'siso',n:'מנתק בעומס — מפסק ראשי'},{t:'sdisc',n:'מנתק (ללא עומס)'},{t:'slbs',n:'מפסק עומס (לא מנתק)'}]},
   {g:'נתיכים',items:[{t:'sfuse',n:'נתיך'},{t:'sfsd',n:'מנתק נתיכים'}]},
-  {g:'תלת-פאזי (3 קטבים, ברוחב המהדקים)',items:[{t:'sbrk',n:'מפסק זרם 3P',p:{poles:3}},{t:'sacb',n:'מפסק אוויר ACB 3P',p:{poles:3}},{t:'sbrk',n:'מאמ"ת 3P',p:{poles:3,tag:'Q2',rating:'MCB C16'}},{t:'siso',n:'מנתק בעומס 3P — מפסק ראשי',p:{poles:3}},{t:'sdisc',n:'מנתק 3P (ללא עומס)',p:{poles:3}},{t:'srcd',n:'מפסק פחת 4P',p:{poles:4}},{t:'smpcb',n:'מגן מנוע 3P',p:{poles:3}},{t:'scont',n:'מגען 3P',p:{poles:3}},{t:'sol',n:'ממסר טרמי 3P',p:{poles:3}},{t:'sfuse',n:'נתיכים 3P',p:{poles:3}},{t:'smot',n:'מנוע (U V W)',p:{poles:3}}]},
+  {g:'תלת-פאזי (3 קטבים, ברוחב המהדקים)',items:[{t:'sbrk',n:'מפסק זרם 3P',p:{poles:3}},{t:'sacb',n:'מפסק אוויר ACB 3P',p:{poles:3}},{t:'sbrk',n:'מאמ"ת 3P',p:{poles:3,tag:'Q2',rating:'MCB C16'}},{t:'siso',n:'מנתק בעומס 3P — מפסק ראשי',p:{poles:3}},{t:'sdisc',n:'מנתק 3P (ללא עומס)',p:{poles:3}},{t:'srcd',n:'מפסק פחת 4P',p:{poles:4}},{t:'smpcb',n:'מגן מנוע 3P',p:{poles:3}},{t:'scont',n:'מגען 3P',p:{poles:3}},{t:'sol',n:'ממסר טרמי 3P',p:{poles:3}},{t:'sfuse',n:'נתיכים 3P',p:{poles:3}},{t:'smot',n:'מנוע (U V W)',p:{poles:3}},{t:'smot',n:'מנוע עם קליקסון',p:{kl:'1'}},{t:'smot',n:'מנוע עם טרמיסטור PTC',p:{ptc:'1'}},{t:'skl',n:'קליקסון (מגע תרמי)'},{t:'sptc',n:'טרמיסטור PTC'},{t:'sptcr',n:'ממסר טרמיסטור'}]},
   {g:'מעגל מנוע קומפלט — בלוק מוכן לפי הסדר (נכנס כרכיבים מחוברים, כל אחד ניתן לעריכה)',items:[...Object.entries(MBLK).flatMap(([k,B])=>[{t:'mblk',n:'חד-קווי — '+B.n,p:{kind:k,lines:1}},{t:'mblk',n:'תלת-קווי — '+B.n,p:{kind:k,lines:3}}]),{t:'mblk',n:'תלת-קווי — מתנע רך ATS480: מגען קו, מגען עקיפה, מהדקים, מנוע ומהדקי פיקוד',p:{kind:'ss',lines:3,ats:1}},{t:'mblk',n:'תלת-קווי — ווסת ATV630: מפסק, מגען קו, ווסת, מהדקים, מנוע ומהדקי פיקוד',p:{kind:'vfd',lines:3,vfd630:1}}]},
   {g:'מתנע רך Altistart ATS480 — סמלים',items:[{t:'sats480',n:'ATS480 תלת-פאזי עם הדקי עקיפה A2 B2 C2'},{t:'svfdc',n:'ATS480 — מהדקי פיקוד',p:{mdl:'ats480',tag:'U1'}}]},
   {g:'מיתוג והתנעה',items:[{t:'scont',n:'מגען'},{t:'srev',n:'זוג מגענים מחוגרים (היפוך)'},{t:'sol',n:'ממסר טרמי'},{t:'svfd',n:'ווסת מהירות (VFD)'},{t:'svfd3',n:'ווסת מהירות תלת-פאזי (L1 L2 L3 → U V W)'},{t:'sss',n:'מתנע רך'},{t:'sats',n:'מחליף אוטומטי (ATS)'},{t:'satsc',n:'מחלף הזנות אמדר AM530D — סמל'},{t:'am530t',n:'מחלף הזנות אמדר AM530D — כל ההדקים'}]},
@@ -3745,7 +3769,12 @@ function hopPath(ps,hops,gaps,sw){const R=Math.max(5,(sw||0)*1.6),GP=Math.max(3.
    H.forEach(h=>{d+='L'+r2(h.x-dir*R)+' '+r2(a.y)+'A'+R+' '+R+' 0 0 '+(dir>0?1:0)+' '+r2(h.x+dir*R)+' '+r2(a.y);});}
   d+='L'+r2(b.x)+' '+r2(b.y);}
  return d;}
-function drawWire(w,isSel){const s=drawWire0(w,isSel),l=s?wnLabel(w)+(ABI?abMark(w):''):'';return (DMS&&!isSel&&s&&!(state.tab==='sld'||isSldObj(w))?s.replace('<g data-id=','<g mask="url(#dM)" data-id='):s)+l;}
+/* single-line phase marks: n short slashes across a line (3 = three-phase, 4 = + N, 5 = + PE) */
+function phTicks(x,y,ang,n,sz=5,w=1.4){let s='';const c=Math.cos(ang),si=Math.sin(ang),g=sz*.75;for(let i=0;i<n;i++){const t=(i-(n-1)/2)*g,cx=x+c*t,cy=y+si*t,a=ang-Math.PI/3,dx=Math.cos(a)*sz,dy=Math.sin(a)*sz;s+=`<line x1="${r2(cx-dx)}" y1="${r2(cy-dy)}" x2="${r2(cx+dx)}" y2="${r2(cy+dy)}" stroke="${SK}" stroke-width="${w}" stroke-linecap="round"/>`;}return `<g pointer-events="none">${s}</g>`;}
+function wireTicks(w){const n=+w.p.tm;if(!(n>=2))return '';const LP=WL.get(w.id),ps=LP&&LP.length>1?LP:wirePs(w);if(!ps||ps.length<2)return '';let b=null;
+ const A=q=>Array.isArray(q)?q:[q.x,q.y];for(let i=1;i<ps.length;i++){const [x1,y1]=A(ps[i-1]),[x2,y2]=A(ps[i]),L=Math.hypot(x2-x1,y2-y1);if(!b||L>b.L)b={L,x:(x1+x2)/2,y:(y1+y2)/2,a:Math.atan2(y2-y1,x2-x1)};}
+ return b&&b.L>14?phTicks(b.x,b.y,b.a,n):'';}
+function drawWire(w,isSel){const s=drawWire0(w,isSel),l=s?wnLabel(w)+(ABI?abMark(w):'')+wireTicks(w):'';return (DMS&&!isSel&&s&&!(state.tab==='sld'||isSldObj(w))?s.replace('<g data-id=','<g mask="url(#dM)" data-id='):s)+l;}
 /* direction arrows on a medium-voltage cable: one in the middle of each long enough run, pointing from its first end to its second */
 /* the text box on a cable: its tag and its specification (p.cspec), on the middle of its longest horizontal run
    (or longest run); sized to the cable; shown when either is filled and p.cbx isn't '0' */
@@ -4038,7 +4067,10 @@ svg.addEventListener('pointermove',e=>{if(!showAxes)return;curW=toWorld(e.client
    the bottom holds the coordinate readout and on/off switches for it, the
    axes & rulers and the connection-point marks. */
 let showCross=true;try{showCross=localStorage.getItem('ohadcad.cross')!=='0';}catch(e){}
-function sbSync(){const S={cross:showCross,axes:showAxes,terms:showTerms,tdims:tdOn()};document.querySelectorAll('#sbar [data-sb]').forEach(b=>b.classList.toggle('on',!!S[b.dataset.sb]));const bt=$('bTerms');if(bt)bt.classList.toggle('on',showTerms);svg.style.cursor=showCross?'crosshair':'';if(!showCross)xhHide();requestAnimationFrame(()=>{try{layPos();}catch(e){}});}
+let ORTHO=false;try{ORTHO=localStorage.getItem('ohadcad.ortho')==='1';}catch(e){}
+function toggleOrtho(){ORTHO=!ORTHO;try{localStorage.setItem('ohadcad.ortho',ORTHO?'1':'0');}catch(e){}sbSync();toast(ORTHO?'90° דולק — גרירה רק בקו ישר (F8 לכיבוי)':'90° כבוי — גרירה חופשית');}
+document.addEventListener('keydown',e=>{if(e.key==='F8'){e.preventDefault();toggleOrtho();}});
+function sbSync(){const S={cross:showCross,axes:showAxes,terms:showTerms,tdims:tdOn(),ortho:ORTHO};document.querySelectorAll('#sbar [data-sb]').forEach(b=>b.classList.toggle('on',!!S[b.dataset.sb]));const bt=$('bTerms');if(bt)bt.classList.toggle('on',showTerms);svg.style.cursor=showCross?'crosshair':'';if(!showCross)xhHide();requestAnimationFrame(()=>{try{layPos();}catch(e){}});}
 function xhHide(){$('xh').style.display=$('yh').style.display='none';}
 function toggleCross(){showCross=!showCross;try{localStorage.setItem('ohadcad.cross',showCross?'1':'0');}catch(e){}sbSync();toast(showCross?'סמן צלב פעיל':'סמן צלב כבוי');}
 // over a part that can be moved, the crosshair turns into a hand (grabbing while it is dragged)
@@ -4049,7 +4081,7 @@ svg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'){xhHide();retu
 svg.addEventListener('pointerleave',xhHide);
 $('bPaper').onclick=togglePaper;
 $('bTerms').onclick=()=>{toggleTerms();sbSync();};
-$('sbar').addEventListener('click',e=>{const b=e.target.closest('[data-sb]');if(!b)return;({cross:toggleCross,axes:toggleAxes,terms:toggleTerms,tdims:toggleTDims})[b.dataset.sb]();sbSync();});
+$('sbar').addEventListener('click',e=>{const b=e.target.closest('[data-sb]');if(!b)return;({cross:toggleCross,axes:toggleAxes,terms:toggleTerms,tdims:toggleTDims,ortho:toggleOrtho})[b.dataset.sb]();sbSync();});
 sbSync();
 
 svg.addEventListener('pointerleave',()=>{curW=null;if(showAxes)drawRulers();});
@@ -4074,6 +4106,7 @@ if(forThumb&&THUMBP[e.t])Object.assign(p,THUMBP[e.t]);
 
 /* ================= snapping & placement ================= */
 function railsFor(o){return state.objs.filter(r=>r.type==='rail'&&r.id!==o.id);}
+function railStripY(r){if(r.p.lsy!==''&&r.p.lsy!=null&&isFinite(+r.p.lsy))return +r.p.lsy;let h=35;state.objs.forEach(q=>{if(q!==r&&onRail(q,r))h=Math.max(h,sizeOf(q).h);});return r2(h/2+9);}
 function onRail(q,r){if(!DEF[q.type]?.rail||(q.rot%180)!==(r.rot%180))return false;const [u,v]=toLocal(r,q.x,q.y);return Math.abs(v)<.6&&Math.abs(u)<=r.p.len/2+1;}
 function snapPos(o,x,y){const D=DEF[o.type];
  if(D.plc){const rt=D.plc==='m340'?'m340rack':'clxrack',ps=PLCM[D.plc][o.p.model]?.[0]==='ps';let best=null;
@@ -4166,7 +4199,7 @@ function inCab(c,x,y){const g=cabG(c);return x>g.x0&&x<g.x0+g.W&&y>g.y0&&y<g.y0+
 /* Designations by IEC 81346 letter, numbered as parts are added: the next free
    number for that letter in this document (H1, H2… lamps; Q1, Q2… breakers…). A
    designation typed by hand stays as it is. */
-const SERIAL={ab800f:'S',ab194l:'S',anm:'P',pl22m:'H',spl22m:'H',ctmini:'CT',satec:'P',ssatec:'P',ctr:'CT',sct2:'CT',sats480:'U',ats480:'U',svfdc:'U',snvr:'KA',sco:'K',xck:'S',pillar:'P',lc1k:'K',lc2k:'K',pbdbl:'S',hmis:'HMI',flood:'E',hbay:'E',batten:'E',shead:'E',lpole:'LP',sgencat:'G',genset:'G',smem:'Q',am530t:'A',satsc:'A',atsw:'Q',dsec:'A',acb:'Q',sacb:'Q',svfd3:'U',xbox:'S',nrack:'RK',lc2d:'K',srev:'K',prox:'B',sprox:'B',mvalve:'MV',svalve:'SV',smv:'MV',ssv:'SV',subpit:'P',ssubp:'P',kflow:'FE',kconv:'FIT',sfe:'FE',sfit:'FIT',lfloat:'LS',ptx:'PT',pgauge:'PI',spt:'PT',spi:'PI',lvlh:'LT',ultra4:'LIC',udb:'LE',slvlh:'LT',sultra:'LIC',sudb:'LE',smaglock:'Y',scardr:'B',nsx:'Q',nsxm:'Q',spbno:'S',spbnc:'S',sestop:'S',ssel:'S',skeysw:'S',slimit:'B',sfloat:'B',spress:'B',sthermo:'B',scoil:'K',stcoil:'KT',stcoiloff:'KT',sclock:'KT',slamp:'H',shorn:'H',splc:'A',wsock:'XS',wcee:'XS',wsbox:'XS',wsw:'S',wiso:'Q',wjb:'X',wmag:'Y',wcard:'B',mcb:'Q',iso:'Q',mpcb:'Q',gv2:'Q',rcd:'F',spd:'F',lrd:'F',cont:'K',lc1d:'K',relay:'K',rxm:'K',rm22:'K',timer:'KT',lamp:'H',pl22:'H',buzzer:'H',pb:'S',pbl:'S',sel2:'S',sel3:'S',key:'S',estop:'S',pot:'R',psu:'G',meter:'P',atv630:'U',vsd:'U',emotor:'M',cable:'W',tbg:'X',
+const SERIAL={sptcr:'K',ab800f:'S',ab194l:'S',anm:'P',pl22m:'H',spl22m:'H',ctmini:'CT',satec:'P',ssatec:'P',ctr:'CT',sct2:'CT',sats480:'U',ats480:'U',svfdc:'U',snvr:'KA',sco:'K',xck:'S',pillar:'P',lc1k:'K',lc2k:'K',pbdbl:'S',hmis:'HMI',flood:'E',hbay:'E',batten:'E',shead:'E',lpole:'LP',sgencat:'G',genset:'G',smem:'Q',am530t:'A',satsc:'A',atsw:'Q',dsec:'A',acb:'Q',sacb:'Q',svfd3:'U',xbox:'S',nrack:'RK',lc2d:'K',srev:'K',prox:'B',sprox:'B',mvalve:'MV',svalve:'SV',smv:'MV',ssv:'SV',subpit:'P',ssubp:'P',kflow:'FE',kconv:'FIT',sfe:'FE',sfit:'FIT',lfloat:'LS',ptx:'PT',pgauge:'PI',spt:'PT',spi:'PI',lvlh:'LT',ultra4:'LIC',udb:'LE',slvlh:'LT',sultra:'LIC',sudb:'LE',smaglock:'Y',scardr:'B',nsx:'Q',nsxm:'Q',spbno:'S',spbnc:'S',sestop:'S',ssel:'S',skeysw:'S',slimit:'B',sfloat:'B',spress:'B',sthermo:'B',scoil:'K',stcoil:'KT',stcoiloff:'KT',sclock:'KT',slamp:'H',shorn:'H',splc:'A',wsock:'XS',wcee:'XS',wsbox:'XS',wsw:'S',wiso:'Q',wjb:'X',wmag:'Y',wcard:'B',mcb:'Q',iso:'Q',mpcb:'Q',gv2:'Q',rcd:'F',spd:'F',lrd:'F',cont:'K',lc1d:'K',relay:'K',rxm:'K',rm22:'K',timer:'KT',lamp:'H',pl22:'H',buzzer:'H',pb:'S',pbl:'S',sel2:'S',sel3:'S',key:'S',estop:'S',pot:'R',psu:'G',meter:'P',atv630:'U',vsd:'U',emotor:'M',cable:'W',tbg:'X',
  sbrk:'Q',smpcb:'Q',siso:'Q',sdisc:'Q',slbs:'Q',sfsd:'Q',sats:'Q',srcd:'F',sfuse:'F',sol:'F',sspd:'F',scont:'K',svfd:'U',sss:'U',sups:'U',sgen:'G',sbatt:'G',strafo:'T',sct:'T',svt:'T',skwh:'P',spm:'P',samm:'P',svm:'P',scap:'C',smot:'M',stb:'X',scable:'W'};
 function autoTag(o){const pre=SERIAL[o.type];if(!pre||!o.p||!DEF[o.type].edit?.includes('tag'))return;const re=new RegExp('^'+pre+'(\\d+)$');if(o.p.tag&&!re.test(o.p.tag))return;
  const mine=isSldObj(o),used=new Set();state.objs.forEach(q=>{if(q===o||isSldObj(q)!==mine)return;const m=re.exec(q.p?.tag||'');if(m)used.add(+m[1]);});let n=1;while(used.has(n))n++;o.p.tag=pre+n;}
@@ -5010,7 +5043,7 @@ function setIcons(){const M={bNewProj:'newp',bTemplates:'tpl',bOpenProj:'open',b
  document.querySelectorAll('.ddbtn [data-ic]').forEach(i=>{i.innerHTML=ico(i.dataset.ic);});
  Object.entries(M).forEach(([id,k])=>{const b=$(id);if(!b||b.dataset.ic)return;const L=SL[id]??lab(b);b.innerHTML=`<i class="ico">${ico(k)}</i>`+(L?`<span class="lbl">${esc(L)}</span>`:'');b.dataset.ic=1;if(L&&!b.title)b.title=L;});
  document.querySelectorAll('button[data-doc]').forEach(b=>{if(b.dataset.ic)return;const L={panel:'חזית לוח',sld:'חד קווי',top:'היטל על',both:'משולב'}[b.dataset.doc];b.innerHTML=`<i class="ico">${ico(b.dataset.doc)}</i><span class="lbl">${L}</span>`;b.title=L;b.dataset.ic=1;});
- const S={cross:['cross','סמן צלב'],axes:['axes','צירים'],terms:['dots','נקודות'],tdims:['ruler','מידות']};document.querySelectorAll('#sbar [data-sb]').forEach(b=>{if(b.dataset.ic)return;const [k,L]=S[b.dataset.sb];b.innerHTML=`<i class="ico">${ico(k)}</i><span class="lbl">${L}</span>`;b.dataset.ic=1;});
+ const S={cross:['cross','סמן צלב'],axes:['axes','צירים'],terms:['dots','נקודות'],tdims:['ruler','מידות'],ortho:['axes','90°']};document.querySelectorAll('#sbar [data-sb]').forEach(b=>{if(b.dataset.ic)return;const [k,L]=S[b.dataset.sb];b.innerHTML=`<i class="ico">${ico(k)}</i><span class="lbl">${L}</span>`;b.dataset.ic=1;});
  const m=$('bMeas');if(m&&!m.dataset.ic){m.querySelector('svg').outerHTML=`<svg viewBox="0 0 24 24">${IC.ruler}</svg>`;m.dataset.ic=1;}
  const d=$('bDark');if(d)d.innerHTML=`<i class="ico">${ico(isLight()?'sun':'moon')}</i><span class="lbl">${isLight()?'רקע בהיר':'רקע כהה'}</span>`;}
 const UIFONTS=[['Heebo','Heebo (ברירת מחדל)'],['Rubik','Rubik — עגול ומודגש'],['Assistant','Assistant — דק ונקי'],['Alef','Alef — קלאסי'],['Varela Round','Varela Round — רך'],['Arial','Arial — מערכת']];
@@ -5754,7 +5787,7 @@ svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)&&measMode&&e.point
   if(nb.length===2){const a=R[i-1],b=R[i+1],ax=Math.abs(a.x-lx)<.01||Math.abs(a.y-ly)<.01,bx=Math.abs(b.x-lx)<.01||Math.abs(b.y-ly)<.01;
    if(ax&&bx&&!(Math.abs(a.x-b.x)<.01||Math.abs(a.y-b.y)<.01)){const k=8/view.s,ua=[Math.sign(a.x-lx),Math.sign(a.y-ly)],ub=[Math.sign(b.x-lx),Math.sign(b.y-ly)];const p1=W(lx+ua[0]*k,ly+ua[1]*k),p2=W(lx+(ua[0]+ub[0])*k,ly+(ua[1]+ub[1])*k),p3=W(lx+ub[0]*k,ly+ub[1]*k);CGUIDE.push({corner:`M${p1[0]} ${p1[1]}L${p2[0]} ${p2[1]}L${p3[0]} ${p3[1]}`});}}
   render();}
- else{const [wx,wy]=toWorld(e.clientX,e.clientY);const o=G.o;DROPR=null;DROPFULL=false;const [sx,sy]=snapPos(o,G.ox+wx-G.w0[0],G.oy+wy-G.w0[1]);o.x=sx;o.y=sy;const onR=DEF[o.type].rail&&state.objs.some(r=>r.type==='rail'&&onRail(o,r));alignSnap(o,G.kids,!onR&&!HYD(o));if(state.tab==='top'){WFG=null;if(o.type==='tdoor'||o.type==='twin')wallFit(o);else roomSnap(o,G.kids);DDIMS=dragDims(o);}portMagnet(o);if(o.type==='shrect'||o.type==='shellipse'||o.type==='wall')edgeSnap(o,G.kids);if(DEF[o.type]?.sld||isSldObj(o))termMagnet(o,G.kids);const nx=o.x,ny=o.y;
+ else{const [wx,wy]=toWorld(e.clientX,e.clientY);const o=G.o;DROPR=null;DROPFULL=false;let mdx=wx-G.w0[0],mdy=wy-G.w0[1],oax=null;if(ORTHO){oax=Math.abs(mdx)>=Math.abs(mdy)?'x':'y';if(oax==='x')mdy=0;else mdx=0;}const [sx,sy]=snapPos(o,G.ox+mdx,G.oy+mdy);o.x=sx;o.y=sy;const onR=DEF[o.type].rail&&state.objs.some(r=>r.type==='rail'&&onRail(o,r));alignSnap(o,G.kids,!onR&&!HYD(o));if(state.tab==='top'){WFG=null;if(o.type==='tdoor'||o.type==='twin')wallFit(o);else roomSnap(o,G.kids);DDIMS=dragDims(o);}portMagnet(o);if(o.type==='shrect'||o.type==='shellipse'||o.type==='wall')edgeSnap(o,G.kids);if(DEF[o.type]?.sld||isSldObj(o))termMagnet(o,G.kids);if(oax==='x')o.y=G.oy;else if(oax==='y')o.x=G.ox;const nx=o.x,ny=o.y;
   const ddx=nx-G.ox,ddy=ny-G.oy;G.kids.forEach(k=>{if(k.q.type==='mdim'){if(!k.e)k.e=[k.q.p.a,k.q.p.b].map(p=>[p,p.x,p.y]);k.e.forEach(([p,x,y])=>{if(!p.of||!get(p.of)){p.x=r2(x+ddx);p.y=r2(y+ddy);}});return;}k.q.x=r2(k.x+ddx);k.q.y=r2(k.y+ddy);});render();}});
 let GUIDES=[];
 /* Walls and shapes: while one is dragged, its edges — the outline and, for a
@@ -6012,6 +6045,20 @@ function dupMany(ids){const S=new Set(ids),src=ids.map(get).filter(o=>o&&o.type!
  state.objs.forEach(w=>{if(w.type!=='wire'||!w.pts.every(p=>!p.r||S.has(p.r)))return;if(!w.pts.some(p=>p.r))return;const c=JSON.parse(JSON.stringify(w));c.id=uid();c.locked=false;c.pts=c.pts.map(p=>p.r?{r:map[p.r],t:p.t}:{x:r2(p.x+dx),y:p.y});delete c.p.wn;out.push(c);});
  const bm={};out.forEach(c=>{if(c.blk)c.blk=bm[c.blk]||(bm[c.blk]='b'+uid());});state.objs.push(...out);multi.clear();out.forEach(c=>multi.add(c.id));sel=out[0].id;commit();renderNow();updateBar();toast(`שוכפלו ${src.length} רכיבים`);}
 $('bHome').onclick=()=>homeOpen();
+/* Copy that sticks to the mouse: after duplicating (mouse / pen with hover), the copies follow the pointer until a
+   click puts them down — then the next copy follows, until Esc (which drops the copy still following). On touch the
+   copies are placed beside the originals as before. */
+let CARRY=null;
+function carryStart(){const ids=selIds().filter(i=>get(i));if(!ids.length)return;const S=new Set(ids),P=ids.map(get).filter(o=>o.type!=='wire');if(!P.length)return;
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;P.forEach(o=>{const b=bbW(o);x0=Math.min(x0,b.x0);x1=Math.max(x1,b.x1);y0=Math.min(y0,b.y0);y1=Math.max(y1,b.y1);});
+ CARRY={ids,c:[(x0+x1)/2,(y0+y1)/2],n:0};toast('העתקה: הזז את העכבר ולחץ במקום הרצוי · Esc לסיום');}
+function carryShift(dx,dy){if(!CARRY||(!dx&&!dy))return;const S=new Set(CARRY.ids);state.objs.forEach(q=>{if(!S.has(q.id))return;if(q.type==='wire'){if(q.pts)q.pts=q.pts.map(p=>p.r?p:{...p,x:r2(p.x+dx),y:r2(p.y+dy)});return;}q.x=r2(q.x+dx);q.y=r2(q.y+dy);});CARRY.c=[CARRY.c[0]+dx,CARRY.c[1]+dy];}
+function carryEnd(cancel){if(!CARRY)return;const C=CARRY;CARRY=null;if(cancel){const S=new Set(C.ids);state.objs=state.objs.filter(q=>!S.has(q.id));sel=null;multi.clear();commit();renderNow();updateBar();toast(C.n?`הונחו ${C.n} עותקים`:'ההעתקה בוטלה');}}
+svg.addEventListener('pointermove',e=>{if(!CARRY||e.pointerType==='touch')return;const [wx,wy]=toWorld(e.clientX,e.clientY),g=v=>gs?gs(v):v;let dx=g(wx-CARRY.c[0]),dy=g(wy-CARRY.c[1]);if(ORTHO){if(Math.abs(dx)>=Math.abs(dy))dy=0;else dx=0;}carryShift(dx,dy);render();},true);
+svg.addEventListener('pointerdown',e=>{if(!CARRY)return;e.stopImmediatePropagation();e.preventDefault();if(e.button===2){carryEnd(true);return;}const n=CARRY.n+1;CARRY=null;commit();renderNow();
+ $('bDup').__raw();if(CARRY)CARRY.n=n;},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&CARRY){e.preventDefault();carryEnd(true);}});
+setTimeout(()=>{const raw=$('bDup').onclick;if(!raw)return;$('bDup').__raw=()=>{raw();if(matchMedia('(hover:hover)').matches)carryStart();};$('bDup').onclick=$('bDup').__raw;},0);
 try{if(SH&&SH.topNav)document.body.classList.add('shnav');}catch(e){}
 $('bBlk').onclick=blkMake;$('bUnblk').onclick=blkBreak;
 $('bDup').onclick=()=>{const ids=selIds();if(ids.length>1){dupMany(ids);return;}const o=sel&&get(sel);if(!o)return;const c=JSON.parse(JSON.stringify(o));c.id=uid();c.locked=false;if(c.type==='label')delete c.p.of;
@@ -6206,8 +6253,8 @@ function editDialog(){const o=sel&&get(sel);
 <div class="hint">${pin?'המידה מחוברת לרכיב שנמדד וזזה איתו. ':''}כדי להרחיק או לקרב את קו המידה — גרור אותו.</div>`,
   ()=>{o.p.mode=$('f_mm').value;o.p.txt=$('f_mt').value;o.p.fs=+$('f_mfs').value||o.p.fs;o.p.off=+$('f_moff').value||0;o.p.color=$('f_color').value;const nl=parseFloat($('f_mlen').value);if(nl>0&&Math.abs(nl-mdGeom(o).len)>.05)mdSetLen(o,nl);commit();renderNow();updateBar();});
   $('f_mdel').onclick=()=>{state.objs=state.objs.filter(q=>q!==o);sel=null;closePanel();commit();renderNow();updateBar();toast('המידה נמחקה');};return;}
- if(o.type==='wire'){panelForm('חוט',`<div class="fld"><label>צבע</label><select id="f_wc">${Object.keys(WCOL).map(c=>`<option value="${c}" ${c===o.p.color?'selected':''}>${WCOL[c].n}</option>`).join('')}</select></div><div class="fld"><label>חתך (ממ"ר)</label><select id="f_sec">${SECK.map(s=>`<option ${s===o.p.sec?'selected':''}>${s}</option>`).join('')}</select></div><div class="fld"><label>פאזות</label><select id="f_wph"><option value="1" ${o.p.ph!=='3'?'selected':''}>קו אחד (בצבע שנבחר)</option><option value="3" ${o.p.ph==='3'?'selected':''}>תלת-פאזי — 3 קווים: חום, כתום, שחור</option></select></div><div class="fld"><label>סימון / תג (למשל W1)</label><input id="f_wtag" value="${esc(o.p.tag||'')}"></div><div class="fld"><label>מאפייני כבל (סוג, חתך, מתח — למשל 3×1×240 N2XSY 18/30kV)</label><input id="f_cspec" value="${esc(o.p.cspec||'')}"></div><div class="fld"><label>תיבת טקסט על הכבל</label><select id="f_cbx"><option value="1" ${o.p.cbx!=='0'?'selected':''}>הצג תג ומאפיינים</option><option value="0" ${o.p.cbx==='0'?'selected':''}>בלי</option></select></div><div class="fld"><label>מספר חוט (מתמלא ב"מספר חוטים", אפשר לשנות)</label><input id="f_wn" value="${esc(o.p.wn||'')}"></div><div class="hint">אורך משוער: ${(wireLen(o)/1000).toFixed(2)} מ'</div>`,
-  ()=>{o.p.color=$('f_wc').value;o.p.sec=$('f_sec').value;o.p.ph=$('f_wph').value;o.p.tag=$('f_wtag').value;o.p.cspec=$('f_cspec').value.trim();if(!o.p.cspec)delete o.p.cspec;o.p.cbx=$('f_cbx').value;if(o.p.cbx==='1')delete o.p.cbx;if($('f_wn')){const v=$('f_wn').value.trim();if(v)o.p.wn=v;else delete o.p.wn;}commit();renderNow();updateBar();});return;}
+ if(o.type==='wire'){panelForm('חוט',`<div class="fld"><label>צבע</label><select id="f_wc">${Object.keys(WCOL).map(c=>`<option value="${c}" ${c===o.p.color?'selected':''}>${WCOL[c].n}</option>`).join('')}</select></div><div class="fld"><label>חתך (ממ"ר)</label><select id="f_sec">${SECK.map(s=>`<option ${s===o.p.sec?'selected':''}>${s}</option>`).join('')}</select></div><div class="fld"><label>פאזות</label><select id="f_wph"><option value="1" ${o.p.ph!=='3'?'selected':''}>קו אחד (בצבע שנבחר)</option><option value="3" ${o.p.ph==='3'?'selected':''}>תלת-פאזי — 3 קווים: חום, כתום, שחור</option></select></div><div class="fld"><label>סימון פאזות בחד קווי (קווים קטנים על החוט)</label><select id="f_wtm">${[['','בלי'],['3','/// תלת-פאזי'],['4','//// תלת-פאזי + אפס'],['5','///// + אפס + הארקה']].map(([a,b])=>`<option value="${a}" ${String(o.p.tm||'')===a?'selected':''}>${b}</option>`).join('')}</select></div><div class="fld"><label>סימון / תג (למשל W1)</label><input id="f_wtag" value="${esc(o.p.tag||'')}"></div><div class="fld"><label>מאפייני כבל (סוג, חתך, מתח — למשל 3×1×240 N2XSY 18/30kV)</label><input id="f_cspec" value="${esc(o.p.cspec||'')}"></div><div class="fld"><label>תיבת טקסט על הכבל</label><select id="f_cbx"><option value="1" ${o.p.cbx!=='0'?'selected':''}>הצג תג ומאפיינים</option><option value="0" ${o.p.cbx==='0'?'selected':''}>בלי</option></select></div><div class="fld"><label>מספר חוט (מתמלא ב"מספר חוטים", אפשר לשנות)</label><input id="f_wn" value="${esc(o.p.wn||'')}"></div><div class="hint">אורך משוער: ${(wireLen(o)/1000).toFixed(2)} מ'</div>`,
+  ()=>{o.p.color=$('f_wc').value;o.p.sec=$('f_sec').value;o.p.ph=$('f_wph').value;if($('f_wtm')){o.p.tm=$('f_wtm').value;if(!o.p.tm)delete o.p.tm;}o.p.tag=$('f_wtag').value;o.p.cspec=$('f_cspec').value.trim();if(!o.p.cspec)delete o.p.cspec;o.p.cbx=$('f_cbx').value;if(o.p.cbx==='1')delete o.p.cbx;if($('f_wn')){const v=$('f_wn').value.trim();if(v)o.p.wn=v;else delete o.p.wn;}commit();renderNow();updateBar();});return;}
  const D=DEF[o.type];let h=`<div class="fld"><label>שם הרכיב</label><input id="f_name" value="${esc(o.p.name)}"></div>`;
  D.edit.forEach(k=>{const v=o.p[k]??'';
   if(D.sel&&D.sel[k])h+=`<div class="fld"><label>${(D.lbl&&D.lbl[k])||FL[k]||k}</label><select id="f_${k}">${D.sel[k].map(([a,b])=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${b}</option>`).join('')}</select></div>`;
