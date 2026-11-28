@@ -336,6 +336,15 @@ body.libdrag #lyTabs{display:none!important}
 #lyTabs.qtop button.on small{opacity:.6}
 #lyTabs.qtop .add{border:0;background:transparent;font-size:16px}
 #lyTabs.qtop .lysep{display:none}
+/* the page tabs and the view switches share one strip along the top (tabs from the left, switches on the right); no mm rulers or X / Y readout — the sheet's own columns / rows are the coordinates */
+#rulX,#rulY,#coord{display:none!important}
+#lyTabs.qtop{direction:ltr}#lyTabs.qtop button{direction:rtl}
+@media not ((max-width:600px) and (min-height:501px)){
+ #sbar.qtop,body.pro #sbar.qtop,body.noaxes #sbar.qtop,body.pro.noaxes #sbar.qtop{left:auto!important;right:10px!important;bottom:auto!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;z-index:5;max-width:55vw;backdrop-filter:none}
+ #sbar.qtop button{padding:4px 9px;font-size:12px}
+ #fbBtn.qbot{top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom));left:12px}}
+#sbar [data-sb=sim]{background:#16a34a!important;color:#fff!important;border-color:#15803d!important;font-weight:800}
+#sbar [data-sb=sim].on{background:#f59e0b!important;color:#111!important;border-color:#d97706!important}
 #lyTabs .lyn{font:700 11px "JetBrains Mono",monospace;opacity:.8;margin:0 2px}
 @media (max-width:600px){#sbar button{padding:5px 7px;font-size:12px}#sbar #coord{font-size:11px;padding:3px 6px}}
 @media (pointer:coarse){#sbar [data-sb=cross]{display:none}#sbar #coord{display:none}}
@@ -5362,7 +5371,8 @@ let LYSIG='';function buildLayTabs(){const B=$('lyTabs');if(!B)return;laysInit()
  h+=`<button class="add" data-ly="add" title="דף ייצור חדש">＋</button><button class="add" data-ly="mgr" title="ניהול דפים — שיוך למסמך, שם, גודל, קנה מידה, סדר ומחיקה">📑</button>`;B.innerHTML=h;layPos();}
 // the page tabs sit along the top of the drawing area (like QElectroTech), under the top bars and the ruler
 function layPos(){const B=$('lyTabs');if(!B)return;let y=0;['top','docTabs','favBar','tabs','rulX'].forEach(id=>{const e=$(id);if(!e)return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||!r.height||r.top>innerHeight/2)return;y=Math.max(y,r.bottom);});
- B.style.top=Math.round(y)+'px';B.style.bottom='auto';B.style.left='0';B.style.right='0';B.style.height='';B.classList.remove('glued');B.classList.add('qtop');B.style.maxWidth='none';try{fbPos();}catch(e){}}
+ B.style.top=Math.round(y)+'px';B.style.bottom='auto';B.style.left='0';B.style.right='0';B.style.height='';B.classList.remove('glued');B.classList.add('qtop');B.style.maxWidth='none';const sb=$('sbar'),ph=PHONE_MQ.matches;if(sb){sb.classList.toggle('qtop',!ph);if(!ph){const bh=B.offsetHeight||34,sh=sb.offsetHeight||30;sb.style.top=Math.round(y+(bh-sh)/2)+'px';B.style.paddingRight=(sb.getBoundingClientRect().width+20)+'px';}else{sb.style.top='';B.style.paddingRight='';}}
+ const fb=$('fbBtn');if(fb)fb.classList.toggle('qbot',!ph);try{fbPos();}catch(e){}}
 addEventListener('resize',layPos);
 function railHint(){const r=$('rail');if(!r)return;const over=r.scrollWidth-r.clientWidth;r.classList.toggle('more',over>4&&Math.abs(r.scrollLeft)<over-4);}
 try{$('rail').addEventListener('scroll',railHint,{passive:true});addEventListener('resize',railHint);setTimeout(railHint,600);setTimeout(railHint,2000);}catch(e){}try{document.fonts.ready.then(layPos);}catch(e){}setTimeout(layPos,800);
@@ -5375,8 +5385,8 @@ try{$('rail').addEventListener('scroll',railHint,{passive:true});addEventListene
    the pages manager (📑) before printing. */
 let SHL=true;try{SHL=localStorage.getItem('ohadcad.sheets')!=='0';}catch(e){}
 function shActive(){return SHL&&state.tab!=='both'&&!!layoutRect();}
-function shRect(){const r=svg.getBoundingClientRect(),R=layoutRect();if(!R)return null;const lt=$('lyTabs'),lb=lt&&lt.getBoundingClientRect(),top=Math.max(topBottom()-r.top+14,lb&&lb.height&&lb.top<innerHeight/2?lb.bottom-r.top+8:0),bot=sheetTop()-r.top-58,left=34,right=r.width-20,aw=right-left,ah=bot-top;
- const k=Math.min(aw/R.W,ah/R.H),w=R.W*k,h=R.H*k;return {x:left+(aw-w)/2,y:top+(ah-h)/2,w,h};}
+function shRect(){const r=svg.getBoundingClientRect(),R=layoutRect();if(!R)return null;const lt=$('lyTabs'),lb=lt&&lt.getBoundingClientRect(),top=Math.max(topBottom()-r.top+14,lb&&lb.height&&lb.top<innerHeight/2?lb.bottom-r.top+8:0),bot=sheetTop()-r.top-54,left=PHONE_MQ.matches?8:12,right=r.width-16,aw=right-left,ah=bot-top;
+ const k=Math.min(aw/R.W,ah/R.H),w=R.W*k,h=R.H*k;return {x:left,y:top+(ah-h)/2,w,h};}
 let SHT=0,SHRAF=0,SH_IN=false;
 function shSync(){if(SH_IN||!shActive())return shMask(null);const R=layoutRect(),S=shRect();if(!S)return;const L=state[LKEY()];
  const n=+(S.w/(R.W*view.s)).toPrecision(4);L.scale=n;state[OKEY()]={x:r2((S.x-view.tx)/view.s),y:r2((S.y+S.h-view.ty)/view.s)};shMask(S);
@@ -6641,7 +6651,7 @@ $('fbBtn').onclick=()=>fbCapture();
 /* double-click on a DIN rail label-strip cell (even under a selection handle) → type that device's description */
 svg.addEventListener('dblclick',e=>{if(globalLock)return;const hit=document.elementsFromPoint(e.clientX,e.clientY).find(el=>el.dataset&&el.dataset.lsc);const q=hit&&get(hit.dataset.lsc);if(!q)return;LSC_T=Date.now();e.stopImmediatePropagation();e.preventDefault();mvTagEdit(q,{k:'lsd',x:e.clientX,y:e.clientY});},true);
 /* keep the feedback button just under whatever bars are showing at the top (toolbar, doc tabs, recent parts) */
-function fbPos(){const B=$('fbBtn');if(!B)return;let y=0;['top','docTabs','favBar','tabs','lyTabs'].forEach(id=>{const e=$(id);if(!e)return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||!r.height||r.top>innerHeight/2)return;y=Math.max(y,r.bottom);});
+function fbPos(){const B=$('fbBtn');if(!B)return;if(B.classList.contains('qbot')){B.style.top='';return;}let y=0;['top','docTabs','favBar','tabs','lyTabs'].forEach(id=>{const e=$(id);if(!e)return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||!r.height||r.top>innerHeight/2)return;y=Math.max(y,r.bottom);});
  B.style.top=Math.round(y+10)+'px';}
 addEventListener('resize',fbPos);setTimeout(fbPos,300);setTimeout(fbPos,1500);setInterval(()=>{try{layPos();}catch(e){fbPos();}},2000);
 document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.shiftKey&&(e.key==='F'||e.key==='f'||e.code==='KeyF')){e.preventDefault();fbCapture();}});
@@ -6808,7 +6818,7 @@ function simStart(){if(state.tab!=='sld'&&state.tab!=='both'){toast('הסימו�
  state.objs.forEach(o=>{if(SIM_TOG.has(o.type))SIM.st[o.id]={c:false};});sel=null;multi.clear();simSolve();renderNow();updateBar();simBtn();
  SIM.iv=setInterval(()=>{if(!SIM)return;if(SIM.ts.size){simSolve();render();}},200);toast('▶ סימולציה: לחץ על מפסקים, בוררים ולחצנים (לחצן — לחיצה ארוכה) · ■ לעצירה');}
 function simStop(){if(!SIM)return;clearInterval(SIM.iv);SIM=null;renderNow();simBtn();toast('■ הסימולציה נעצרה — השרטוט לא השתנה');}
-function simBtn(){const b=document.querySelector('#sbar [data-sb=sim]');if(b){b.classList.toggle('on',!!SIM);b.textContent=SIM?'■ עצור':'▶ סימולציה';}document.body.classList.toggle('simon',!!SIM);}
+function simBtn(){const b=document.querySelector('#sbar [data-sb=sim]');if(b){b.classList.toggle('on',!!SIM);b.textContent=SIM?'⏸ עצור':'▶ סימולציה';}document.body.classList.toggle('simon',!!SIM);}
 svg.addEventListener('pointerdown',e=>{if(!SIM)return;const el=e.target.closest&&e.target.closest('[data-id]'),o=el&&get(el.dataset.id);if(!o||o.type==='wire')return;e.stopImmediatePropagation();e.preventDefault();
  if(SIM_TOG.has(o.type)){SIM.st[o.id]={c:!(SIM.st[o.id]&&SIM.st[o.id].c)};}else if(SIM_PB.has(o.type)){SIM.pressed.add(o.id);const up=()=>{SIM&&SIM.pressed.delete(o.id);if(SIM){simSolve();renderNow();}removeEventListener('pointerup',up);};addEventListener('pointerup',up);}else return;simSolve();renderNow();},true);
 function numberWires(){const {nets,rootName}=wireNets(state.objs);let n=1;
