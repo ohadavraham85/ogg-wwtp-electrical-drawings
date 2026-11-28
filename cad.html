@@ -2052,9 +2052,10 @@ const DEF={
   size:o=>({w:o.p.len,h:35}),ext:o=>o.p.ls==='1'?{l:0,t:railStripY(o)+8,r:0,b:0}:null,
   draw:o=>{const L=o.p.len;let s=`<rect x="${-L/2}" y="-17.5" width="${L}" height="35" fill="#c3c7cc" stroke="#7b8087" stroke-width=".6"/><rect x="${-L/2}" y="-12.5" width="${L}" height="25" fill="#aab0b7"/>`;
    for(let u=-L/2+12.5;u<=L/2-7.5;u+=25)s+=`<rect x="${u-7.5}" y="-2.7" width="15" height="5.4" rx="2.7" fill="#5f656c"/>`;
-   if(o.p.ls==='1'){const y=-railStripY(o),sh=10,P=state.objs.filter(q=>q!==o&&onRail(q,o)).map(q=>{const [u]=toLocal(o,q.x,q.y),w=sizeOf(q).w;return [u-w/2,u+w/2,q.p.tag||''];}).sort((a,b)=>a[0]-b[0]);
+   if(o.p.ls==='1'){const P=state.objs.filter(q=>q!==o&&onRail(q,o)).map(q=>{const [u]=toLocal(o,q.x,q.y),w=sizeOf(q).w;return [u-w/2,u+w/2,q.p.tag||'',q.p.lsd||'',q.id];}).sort((a,b)=>a[0]-b[0]),sh=P.some(c=>c[3])?15:10,y=-railStripY(o)-(sh-10)/2;
     s+=`<rect x="${-L/2}" y="${y-sh/2-1}" width="${L}" height="${sh+2}" fill="#e5e7eb" stroke="#6b7280" stroke-width=".4"/>`;
-    P.forEach(([a,b,t])=>{const w=b-a;s+=`<rect x="${r2(a+.3)}" y="${y-sh/2}" width="${r2(Math.max(.5,w-.6))}" height="${sh}" fill="#fff" stroke="#111" stroke-width=".35"/>`+(t?txt(r2((a+b)/2),y,t,Math.min(4.6,Math.max(1.6,(w-1.5)/Math.max(1,String(t).length*.62))),'#111',700):'');});}
+    P.forEach(([a,b,t,d,id])=>{const w=b-a,f=(x,mx)=>Math.min(mx,Math.max(1.4,(w-1.5)/Math.max(1,String(x).length*.62)));s+=`<rect data-lsc="${id}" x="${r2(a+.3)}" y="${y-sh/2}" width="${r2(Math.max(.5,w-.6))}" height="${sh}" fill="#fff" stroke="#111" stroke-width=".35"><title>לחיצה כפולה — תיאור</title></rect>`;
+     if(d)s+=(t?txt(r2((a+b)/2),y-3.4,t,f(t,4),'#111',700):'')+txt(r2((a+b)/2),y+3,d,f(d,3.4),'#111',400).replace('<text ','<text unicode-bidi="plaintext" ');else if(t)s+=txt(r2((a+b)/2),y,t,f(t,4.6),'#111',700);});}
    return s;}},
  duct:{layer:1,resize:'len',minLen:30,edit:['len','dw','orient'],def:{len:400,dw:40},size:o=>({w:o.p.len,h:o.p.dw}),
   draw:o=>{const L=o.p.len,d=o.p.dw;let s=`<rect x="${-L/2}" y="${-d/2}" width="${L}" height="${d}" fill="#c9ccd1" stroke="#7b8087" stroke-width=".6"/><rect x="${-L/2}" y="${-d/2+7}" width="${L}" height="${d-14}" fill="#b6bbc1"/>`;
@@ -2809,10 +2810,9 @@ const SDEF={
     symbols sit on the motor's left side with their own connection points, for wiring to a thermistor relay / the control */
  smot:{layer:4,sld:true,edit:['tag','rating','desc','kl','ptc'],def:{tag:'M1',rating:'15kW',desc:'',kl:'0',ptc:'0'},lbl:{kl:'קליקסון (מגע תרמי בליפוף)',ptc:'טרמיסטור PTC בליפוף'},sel:{kl:[['0','בלי'],['1','כן — נקודות K1 K2']],ptc:[['0','בלי'],['1','כן — נקודות T1 T2']]},
   ratings:['0.75kW','1.5kW','2.2kW','4kW','5.5kW','7.5kW','11kW','15kW','22kW','30kW','37kW','45kW','55kW','75kW'],size:()=>({w:40,h:60}),
-  ext:o=>o.p.kl==='1'||o.p.ptc==='1'?{l:30,t:0,r:0,b:0}:null,
-  terms:o=>{const T=[[0,-30,'']];let y=-8;if(o.p.kl==='1'){T.push([-20,y,'K1'],[-20,y+8,'K2']);y+=17;}if(o.p.ptc==='1'){T.push([-20,y,'T1'],[-20,y+8,'T2']);}return T;},
-  draw:o=>{let s=sL(0,-30,0,-14)+sC(0,2,16)+sT(0,-2,'M',12)+sT(0,9,'3~',7.5)+sLbl(o,40);let y=-8;
-   if(o.p.kl==='1'){s+=motKlixon(-34,y);y+=17;}if(o.p.ptc==='1')s+=motPtc(-34,y);return s;}},
+  ext:o=>o.p.kl==='1'||o.p.ptc==='1'?{l:42,t:0,r:0,b:0}:null,
+  terms:TOP,
+  draw:o=>sL(0,-30,0,-14)+sC(0,2,16)+sT(0,-2,'M',12)+sT(0,9,'3~',7.5)+sLbl(o,40)},
  /* klixon, PTC thermistor and a thermistor protection relay as their own symbols */
  skl:{layer:4,sld:true,edit:['tag','desc'],def:{tag:'',desc:'קליקסון'},size:()=>({w:30,h:40}),terms:()=>[[0,-20,'1'],[0,20,'2']],
   draw:o=>sL(0,-20,0,-8)+sL(0,8,0,20)+sL(0,8,6,-10)+sL(0,-8,8,-8)+txt(-8,0,'ϑ',9,SK,700)+sLbl(o,30)},
@@ -2843,9 +2843,10 @@ const SDEF={
  sbus:{layer:3,sld:true,resize:'len',minLen:40,edit:['tag','rating','len','tm'],def:{tag:'',rating:'3×400/230V 50Hz',len:300,tm:''},lbl:{tm:'סימון פאזות'},sel:{tm:[['','בלי'],['3','/// תלת-פאזי'],['4','//// + אפס'],['5','///// + אפס + הארקה']]},size:o=>({w:o.p.len,h:6}),
   terms:o=>{const L=o.p.len,t=[];for(let u=-L/2+10;u<=L/2-10+.01;u+=10)t.push([r2(u),0,'']);return t;},
   draw:o=>{const L=o.p.len;return `<rect x="${-L/2}" y="-3" width="${L}" height="6" fill="${SK}"/>`+txt(-L/2,-11,[o.p.tag,o.p.rating].filter(Boolean).join(' · '),8,SK,700,'start')+(+o.p.tm>=2?phTicks(L/2-20,0,0,+o.p.tm,8,1.8):'');}},
- stb:{layer:4,sld:true,edit:['tag','set','desc'],def:{set:'5P',tag:'X1',desc:''},size:o=>({w:TBSET(o).length*20+20,h:40}),
+ stb:{layer:4,sld:true,edit:['tag','set','desc','tm'],def:{set:'5P',tag:'X1',desc:'',tm:''},lbl:{tm:'סימון פאזות'},sel:{tm:[['','בלי'],['3','/// תלת-פאזי'],['4','//// + אפס'],['5','///// + אפס + הארקה']]},size:o=>({w:TBSET(o).length*20+20,h:40}),
   terms:o=>{const L=TBSET(o),w=L.length*20+20;return [...L.map((l,i)=>[-w/2+20+i*20,-20,l]),...L.map((l,i)=>[-w/2+20+i*20,20,''])];},
   draw:o=>{const L=TBSET(o),w=L.length*20+20;let s='';L.forEach((l,i)=>{const x=-w/2+20+i*20;s+=sL(x,-20,x,-4.5,1.6)+sL(x,4.5,x,20,1.6)+sC(x,0,4.5,'#fff',1.6)+sL(x-4.6,4.6,x+4.6,-4.6,1.4)+(l?txt(x+2.5,-14,l,5.5,SK,700,'start'):'');});
+   if(+o.p.tm>=2)L.forEach((l,i)=>{s+=phTicks(-w/2+20+i*20,13,Math.PI/2,+o.p.tm,3.6,1.2);});
    return s+[o.p.tag,o.p.desc].filter(Boolean).map((t,i)=>txt(w/2+2,-4+i*9,t,i?7.5:9,SK,i?400:700,'start')).join('');}},
  sframe:{layer:0,sld:true,resize:'box',edit:['tag','w','h'],def:{tag:'לוח חשמל',w:400,h:300},size:o=>({w:o.p.w,h:o.p.h}),
   draw:o=>{const w=o.p.w,h=o.p.h;return `<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="none" stroke="#555" stroke-width="1.4" stroke-dasharray="10 6"/>`+txt(-w/2+8,-h/2+12,o.p.tag,10,'#333',700,'start');}},
@@ -2897,7 +2898,16 @@ MPT.forEach(k=>{const D=SDEF[k],d1=D.draw,t1=D.terms,s1=D.size;D.def=Object.assi
  const M6=['U1','V1','W1','W2','U2','V2'];
  D.terms=o=>+o.p.poles===6?M6.map((l,i)=>[-50+i*20,-30,l]):npol(o)>=3?[[-20,-30,'U'],[0,-30,'V'],[20,-30,'W']]:TOP();
  D.draw=o=>+o.p.poles===6?M6.map((l,i)=>{const x=-50+i*20,ex=x*.32;return sL(x,-30,x,-22)+sL(x,-22,ex,-15)+txt(x+(x<0?-3:3),-24,l,6,'#374151',700,x<0?'end':'start');}).join('')+sC(0,4,20)+sT(0,0,'M',13)+sT(0,12,'3~',8)+sT(0,22.5,'Y/Δ',6.5)+sLbl(o,120):npol(o)>=3?sL(0,-30,0,-14)+sL(-20,-30,-20,-22)+sL(-20,-22,-10,-11)+sL(20,-30,20,-22)+sL(20,-22,10,-11)+sC(0,2,16)+sT(0,-2,'M',12)+sT(0,9,'3~',7.5)+txt(-23,-24,'U',6.5,'#374151',700,'end')+txt(-3,-24,'V',6.5,'#374151',700,'end')+txt(23,-24,'W',6.5,'#374151',700,'start')+sLbl(o,60):d1(o);
- D.size=o=>+o.p.poles===6?{w:120,h:60}:npol(o)>=3?{w:60,h:60}:{w:40,h:60};}SDEF.scoil.def.rating='230VAC';SDEF.scoil.ratings=['24VDC','24VAC','230VAC'];
+ D.size=o=>+o.p.poles===6?{w:120,h:60}:npol(o)>=3?{w:60,h:60}:{w:40,h:60};}
+/* klixon (K1 K2) and PTC thermistor (T1 T2) on the motor's left side, for every motor form: each has two
+   connection points on the motor's left edge with a short lead, wired like any other terminal */
+{const D=SDEF.smot,t0=D.terms,d0=D.draw;
+ const extra=o=>{const w=D.size(o).w/2,L=[];let y=-14;if(o.p.kl==='1'){L.push(['kl',y]);y+=26;}if(o.p.ptc==='1')L.push(['ptc',y]);return {w,L};};
+ D.terms=o=>{const T=t0(o),{w,L}=extra(o);L.forEach(([k,y])=>{const a=k==='kl'?['K1','K2']:['T1','T2'];T.push([-w,y,a[0]],[-w,y+12,a[1]]);});return T;};
+ D.draw=o=>{let s=d0(o);const {w,L}=extra(o);L.forEach(([k,y])=>{const x=-w-40;
+  s+=sR(x,y-4,30,20,'#fff',1.2)+sL(x+30,y,-w,y,1.4)+sL(x+30,y+12,-w,y+12,1.4)+txt(-w-2,y-3,k==='kl'?'K1':'T1',4.5,SK,700,'end')+txt(-w-2,y+9,k==='kl'?'K2':'T2',4.5,SK,700,'end');
+  if(k==='kl')s+=sL(x+24,y,x+18,y,1.4)+sL(x+24,y+12,x+18,y+12,1.4)+sL(x+18,y+12,x+21,y-1,1.4)+sL(x+18,y,x+22,y,1.4)+txt(x+8,y+6,'ϑ',9,SK,700);
+  else s+=sL(x+24,y,x+19,y,1.4)+sL(x+24,y+12,x+19,y+12,1.4)+sR(x+14,y-1,5,14,'#fff',1.2)+sL(x+12,y+12,x+21,y-1,1)+txt(x+6,y+6,'PTC',4.5,SK,700);});return s;};}SDEF.scoil.def.rating='230VAC';SDEF.scoil.ratings=['24VDC','24VAC','230VAC'];
 Object.assign(DEF,SDEF);
 /* ================= in the field: cables, trays, motors and pumps =================
    Drawn to scale like the rest of the panel (mm). */
@@ -5126,7 +5136,7 @@ function nmapEdit(o,cx,cy){const [wx,wy]=toWorld(cx,cy),c=nmapCell(o,wx,wy);if(!
 let RDIM=null,MVSW=null;
 /* edit one tag of an MV part in place: the box typed at the double-clicked spot (switching device t1..t3, earthing switch tes, cable entry tcab, tag / name box) */
 const MVSWN={t1:'תג מפסק / מנתק',t2:'תג מפסק / מנתק',t3:'תג מפסק / מנתק',tes:'תג מנתק הארקה',tcab:'תג כבל',tag:'תג התא',nm:'שם'};
-function mvTagEdit(o,M){const key=M.k,old=document.getElementById('inEdit');if(old)old.remove();const inp=document.createElement('input');inp.id='inEdit';inp.value=o.p[key]||'';inp.dir='auto';inp.placeholder=MVSWN[key]||'';
+function mvTagEdit(o,M){if(MVSWN&&!MVSWN.lsd)MVSWN.lsd='תיאור בפס השילוט';const key=M.k,old=document.getElementById('inEdit');if(old)old.remove();const inp=document.createElement('input');inp.id='inEdit';inp.value=o.p[key]||'';inp.dir='auto';inp.placeholder=MVSWN[key]||'';
  Object.assign(inp.style,{left:(M.x-90)+'px',top:(M.y-22)+'px',width:'180px',height:'44px',fontSize:'18px'});document.body.appendChild(inp);inp.focus();inp.select();let done=false;
  const fin=keep=>{if(done)return;done=true;const v=inp.value.trim();inp.remove();if(keep&&v!==(o.p[key]||'')){o.p[key]=v;commit();renderNow();updateBar();}};
  inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();fin(true);}else if(ev.key==='Escape'){ev.preventDefault();fin(false);}});inp.addEventListener('blur',()=>fin(true));
@@ -5145,6 +5155,7 @@ function roomNameEdit(o,key){key=key||'rn';const old=document.getElementById('in
  toast((key==='tag'?'הכיתוב על הלוח':'שם החדר')+' — Enter לשמירה, Esc לביטול');}
 function dblEdit(o,e){if(!o||o.locked||globalLock)return;
  if(o.type==='nmap'&&e){nmapEdit(o,e.clientX,e.clientY);return;}
+ if(e){const hit=document.elementsFromPoint(e.clientX,e.clientY).find(el=>el.dataset&&el.dataset.lsc);const q=hit&&get(hit.dataset.lsc);if(q){mvTagEdit(q,{k:'lsd',x:e.clientX,y:e.clientY});return;}}
  if(MVT.has(o.type)&&e){const hit=document.elementsFromPoint(e.clientX,e.clientY).find(el=>el.dataset&&el.dataset.mvsw);const M=hit?{k:hit.dataset.mvsw,x:e.clientX,y:e.clientY}:MVSW;if(M){mvTagEdit(o,M);return;}}
  if(RDIM&&DEF[o.type]&&(o.type==='troom'||DEF[o.type].ext)){ownDimEdit(o,RDIM);return;}
  if(o.type==='troom'){roomNameEdit(o);return;}
