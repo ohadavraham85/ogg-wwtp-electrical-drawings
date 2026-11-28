@@ -738,6 +738,8 @@ body.shnav #home .hello{visibility:hidden}
 body.homeon #fbBtn,body.v3on #fbBtn{display:none}
 @media (max-width:600px) and (min-height:501px){#fbBtn{top:calc(env(safe-area-inset-top) + 64px);left:10px;height:32px}#fbBtn span{display:none}#fbBtn{padding:0 8px}}
 #shMask{position:absolute;pointer-events:none;box-shadow:0 0 0 9999px rgba(15,17,20,.55);outline:1px solid rgba(255,140,0,.55);z-index:1;display:none}
+@keyframes simspin{to{transform:rotate(360deg)}}@keyframes simspin2{to{transform:rotate(-360deg)}}.simcw,.simccw{transform-box:fill-box;transform-origin:center}.simcw{animation:simspin 1.4s linear infinite}.simccw{animation:simspin2 1.4s linear infinite}@keyframes simflow{to{stroke-dashoffset:-20}}.simflow{animation:simflow .8s linear infinite}
+body:not(.sldtab) #sbar [data-sb=sim]{display:none}
 </style>
 <script src="vendor/qrcode/qrcode.js"></script>
 </head>
@@ -746,7 +748,7 @@ body.homeon #fbBtn,body.v3on #fbBtn{display:none}
 
 <div id="rulX"></div><div id="rulY"></div><div id="xh"></div><div id="yh"></div>
 <div id="lyTabs"></div>
-<button id="fbBtn" title="משוב — צילום של השרטוט, סימון ומה לתקן (Ctrl+Shift+F)" aria-label="משוב"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg><span>משוב</span></button><div id="sbar"><button id="bDark" title="רקע השרטוט: כהה / בהיר"></button><span id="coord"></span><button data-sb="cross" title="סמן צלב X/Y שזז עם העכבר">✛ סמן צלב</button><button data-sb="axes" title="צירים וסרגלים">📏 צירים</button><button data-sb="ortho" title="90°: גרירה רק בקו ישר — אופקי או אנכי (F8)">⊾ 90°</button><button data-sb="tdims" title="הצג את כל המידות בהיטל — מרחקי הציוד מהקירות והדלתות מקצות הקיר (גם בהדפסה ובייצוא)">📐 מידות</button></div>
+<button id="fbBtn" title="משוב — צילום של השרטוט, סימון ומה לתקן (Ctrl+Shift+F)" aria-label="משוב"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg><span>משוב</span></button><div id="sbar"><button id="bDark" title="רקע השרטוט: כהה / בהיר"></button><span id="coord"></span><button data-sb="cross" title="סמן צלב X/Y שזז עם העכבר">✛ סמן צלב</button><button data-sb="axes" title="צירים וסרגלים">📏 צירים</button><button data-sb="sim" title="סימולציה: לוחצים על מפסקים ולחצנים ורואים את המתח זורם">▶ סימולציה</button><button data-sb="ortho" title="90°: גרירה רק בקו ישר — אופקי או אנכי (F8)">⊾ 90°</button><button data-sb="tdims" title="הצג את כל המידות בהיטל — מרחקי הציוד מהקירות והדלתות מקצות הקיר (גם בהדפסה ובייצוא)">📐 מידות</button></div>
 <div id="docTabs"><button class="ddbtn" id="ddFile" data-dd="mFile" title="קובץ — פרויקט חדש, תבנית, פתח, שמור עותק"><i class="ico" data-ic="open"></i><span class="lbl">קובץ</span><span class="caret">▾</span></button><button class="ddbtn" id="ddExport" data-dd="mExport" title="ייצוא ודוחות — PDF, תמונה, DXF, רשימת ציוד"><i class="ico" data-ic="exp"></i><span class="lbl">ייצוא</span><span class="caret">▾</span></button><button class="ddbtn" id="ddView" data-dd="mView" title="תצוגה — חזית לוח / חד קווי / משולב, בהיר-כהה, דף ייצור"><i class="ico" data-ic="panel"></i><span class="lbl" id="ddViewLbl">חזית לוח</span><span class="caret">▾</span></button><span id="saveSt"></span></div>
 <div class="ddmenu hidden" id="mFile"><div class="ddt">קובץ</div><button id="bNewProj" title="פרויקט חדש">📄 פרויקט חדש</button><button id="bOpenProj" title="פתח פרויקט">📂 פתח</button><button id="bTemplates" title="פרויקט חדש מתבנית (דוגמאות)">🗂 תבנית</button><button id="bSaveCopy" title="שמור עותק בשם">📑 שמור עותק</button><div class="ddt">רקע לשרטוט</div><button id="bUlImp" title="ייבוא תמונה, עמוד PDF או קובץ DXF כרקע לשרטוט מעליו">🖼 ייבוא תמונה / PDF / DXF</button><button id="bUlMgr" title="נעילה, שקיפות, כיול ומחיקה של תמונות הרקע">🗂 תמונות רקע…</button></div>
 <div class="ddmenu hidden" id="mExport"><div class="ddt">ייצוא</div><button id="bPreview" title="תצוגה לפני הדפסה — רואים את הדפים לפני שמורידים או מדפיסים">👁 תצוגה לפני הדפסה</button><button id="bPdf" title="ייצוא PDF עם טבלת שרטוט">📄 PDF</button><button id="bPng" title="ייצוא תמונה (PNG)">🖼️ PNG</button><button id="bDxf" title="ייצוא DXF ל-AutoCAD — שם שומרים כ-DWG">📐 DXF</button><div class="ddt">דוחות</div><button id="bBom" title="רשימת ציוד (BOM)">📋 BOM</button><button id="bLegend" title="עמודת מקרא בצד ימין של דף הייצור — הצג / הסתר">▦ מקרא</button></div>
@@ -2674,7 +2676,7 @@ const SDEF={
  spress:{layer:4,sld:true,edit:['tag','rating','desc'],def:{tag:'B3',rating:'',desc:'מפסק לחץ'},size:()=>({w:60,h:60}),terms:IO,draw:o=>cNO()+cAct('press',-5.5,0)+sLbl(o,40)},
  sthermo:{layer:4,sld:true,edit:['tag','rating','desc'],def:{tag:'B4',rating:'',desc:'תרמוסטט'},size:()=>({w:60,h:60}),terms:IO,draw:o=>cNC()+cAct('temp',5,-1.5)+sLbl(o,40)},
  scoil:{layer:4,sld:true,edit:['tag','rating','desc'],def:{tag:'K1',rating:'A1-A2 230VAC',desc:'סליל מגען / ממסר'},ratings:['A1-A2 24VDC','A1-A2 24VAC','A1-A2 230VAC'],size:()=>({w:40,h:60}),terms:IO,draw:o=>sCoil()+sLbl(o,40)},
- stcoil:{layer:4,sld:true,edit:['tag','rating','desc'],def:{tag:'KT1',rating:'0.1s-10s',desc:'טיימר השהיה בהפעלה'},ratings:['0.1s-10s','1s-100s','1s-10h'],size:()=>({w:40,h:60}),terms:IO,
+ stcoil:{layer:4,sld:true,edit:['tag','rating','desc','td'],lbl:{td:'השהיה בסימולציה (שניות)'},num:['td'],def:{tag:'KT1',rating:'0.1s-10s',desc:'טיימר השהיה בהפעלה'},ratings:['0.1s-10s','1s-100s','1s-10h'],size:()=>({w:40,h:60}),terms:IO,
   draw:o=>sCoil(sR(-11,-7,7,14,SK)+sC(4,0,4.2,'#fff',1.3)+sL(4,0,4,-2.8,1.2)+sL(4,0,6.3,0,1.2))+sLbl(o,40)},
  stcoiloff:{layer:4,sld:true,edit:['tag','rating','desc'],def:{tag:'KT2',rating:'0.1s-10s',desc:'טיימר השהיה בניתוק'},size:()=>({w:40,h:60}),terms:IO,
   draw:o=>sCoil(sR(-11,-7,7,14,'#fff')+sL(-11,-7,-4,7,1.3)+sL(-11,7,-4,-7,1.3)+sC(4,0,4.2,'#fff',1.3)+sL(4,0,4,-2.8,1.2)+sL(4,0,6.3,0,1.2))+sLbl(o,40)},
@@ -4006,7 +4008,7 @@ function renderNow(){if(HOME_OPEN&&HOME_ST&&state!==HOME_ST)homeClose();docNameP
  const fast=state.tab!=='both'&&!(state.tab==='sld'&&sldDark);LODMIN=2.2/view.s;let s,P=null;
  try{if(fast){PIECES=[];content({sel:true});P=PIECES;}else s=layoutSVG()+axesSVG()+content({sel:true});}finally{PIECES=null;}
  const pre=fast?layoutSVG()+axesSVG():'';
- let tail=handlesSVG()+dimsSVG()+guidesSVG()+portHitSVG()+inkDraftSVG()+dropSVG()+measSVG()+rotSVG()+layHandlesSVG()+calSVG()+shpSVG()+ddSVG()+cableGuideSVG()+(DRAGNEW?`<g opacity=".8" pointer-events="none">${objSVG(DRAGNEW,true)}</g>`:'')+bandSVG()+qWireSVG();
+ let tail=(SIM?simSVG():'')+(SIM?'':handlesSVG())+dimsSVG()+guidesSVG()+portHitSVG()+inkDraftSVG()+dropSVG()+measSVG()+rotSVG()+layHandlesSVG()+calSVG()+shpSVG()+ddSVG()+cableGuideSVG()+(DRAGNEW?`<g opacity=".8" pointer-events="none">${objSVG(DRAGNEW,true)}</g>`:'')+bandSVG()+qWireSVG();
  const terms=termsSVG();LODMIN=0;if(!fast)s+=terms+tail,tail='';
  if(s===undefined)s='';if(wireMode){for(const o of state.objs){if(o.type==='wire')continue;const rr=MVT.has(o.type)?Math.max(30,7/view.s):Math.max(2.8,3.5/view.s),sw=Math.max(.7,1.4/view.s);termsOf(o).forEach(t=>{const [x,y]=fromLocal(o,t[0],t[1]);s+=`<circle cx="${x}" cy="${y}" r="${r2(rr)}" fill="rgba(34,211,238,.25)" stroke="#22d3ee" stroke-width="${r2(sw)}" pointer-events="none"/>`;});}
   if(draft&&draft.pts.length){const c=WCOL[wireColor];const d=wirePath(null,draft.pts);if(d)s+=`<path d="${d}" fill="none" stroke="${c.base}" stroke-width="${SEC[wireSec]}" stroke-linecap="round" stroke-linejoin="round" opacity=".85" pointer-events="none"/>`;
@@ -4103,7 +4105,7 @@ svg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'){xhHide();retu
 svg.addEventListener('pointerleave',xhHide);
 $('bPaper').onclick=togglePaper;
 $('bTerms').onclick=()=>{toggleTerms();sbSync();};
-$('sbar').addEventListener('click',e=>{const b=e.target.closest('[data-sb]');if(!b)return;({cross:toggleCross,axes:toggleAxes,terms:toggleTerms,tdims:toggleTDims,ortho:toggleOrtho})[b.dataset.sb]();sbSync();});
+$('sbar').addEventListener('click',e=>{const b=e.target.closest('[data-sb]');if(!b)return;if(b.dataset.sb==='sim'){SIM?simStop():simStart();return;}({cross:toggleCross,axes:toggleAxes,terms:toggleTerms,tdims:toggleTDims,ortho:toggleOrtho})[b.dataset.sb]();sbSync();});
 sbSync();
 
 svg.addEventListener('pointerleave',()=>{curW=null;if(showAxes)drawRulers();});
@@ -4267,7 +4269,7 @@ function isSldObj(o){if(!o)return false;if(state.tab==='sld')return true;if(stat
  if(o.type==='mdim'){const a=o.p.a&&o.p.a.of&&get(o.p.a.of);if(a)return isSldObj(a);return o.x>=(state.sldBx??1e9);}
  if(o.type==='wire')return o.pts.some(p=>p.r&&isSldObj(get(p.r)))||(!o.pts.some(p=>p.r)&&o.pts[0].x>=(state.sldBx??1e9));return false;}
 function syncDoc(){const d=state.tab==='sld'?'sld':state.tab==='top'?'top':state.tab==='both'?'both':'panel';sldDark=!isLight();const key=d+(sldDark?'D':'L');if(key===shownDoc)return;const docChanged=!shownDoc||shownDoc[0]!==key[0]||shownDoc.slice(0,-1)!==d;shownDoc=key;
- document.body.classList.toggle('sld',isLight());document.body.classList.toggle('topv',state.tab==='top');
+ document.body.classList.toggle('sld',isLight());document.body.classList.toggle('topv',state.tab==='top');document.body.classList.toggle('sldtab',state.tab==='sld'||state.tab==='both');
  document.querySelectorAll('button[data-doc]').forEach(b=>b.classList.toggle('on',b.dataset.doc===d));$('bDark').innerHTML=`<i class="ico">${ico(isLight()?'sun':'moon')}</i><span class="lbl">${isLight()?'רקע בהיר':'רקע כהה'}</span>`;{const v=state.tab==='sld'?'sld':state.tab==='top'?'top':state.tab==='both'?'both':'panel';const L=$('ddViewLbl');if(L)L.textContent={panel:'חזית לוח',sld:'חד קווי',top:'היטל על',both:'משולב'}[v];const I=document.querySelector('#ddView [data-ic]');if(I&&typeof ico==='function'){I.dataset.ic=v;I.innerHTML=ico(v);}}$('bDark').title=isLight()?'תצוגה בהירה — לחץ לכהה':'תצוגה כהה — לחץ לבהירה';$('bDark').classList.toggle('on',!isLight());
  if(d==='sld'){if(wireColor!=='black'){window._panelWire=wireColor;wireColor='black';}}else if(window._panelWire){wireColor=window._panelWire;window._panelWire=null;}
  if(docChanged){if(curTab!==-1)curTab=LIB.findIndex(inDoc);try{buildFav();}catch(e){}if(pMode==='lib')buildSheet();}applyView();}
@@ -5070,7 +5072,7 @@ function setIcons(){const M={bNewProj:'newp',bTemplates:'tpl',bOpenProj:'open',b
  document.querySelectorAll('.ddbtn [data-ic]').forEach(i=>{i.innerHTML=ico(i.dataset.ic);});
  Object.entries(M).forEach(([id,k])=>{const b=$(id);if(!b||b.dataset.ic)return;const L=SL[id]??lab(b);b.innerHTML=`<i class="ico">${ico(k)}</i>`+(L?`<span class="lbl">${esc(L)}</span>`:'');b.dataset.ic=1;if(L&&!b.title)b.title=L;});
  document.querySelectorAll('button[data-doc]').forEach(b=>{if(b.dataset.ic)return;const L={panel:'חזית לוח',sld:'חד קווי',top:'היטל על',both:'משולב'}[b.dataset.doc];b.innerHTML=`<i class="ico">${ico(b.dataset.doc)}</i><span class="lbl">${L}</span>`;b.title=L;b.dataset.ic=1;});
- const S={cross:['cross','סמן צלב'],axes:['axes','צירים'],terms:['dots','נקודות'],tdims:['ruler','מידות'],ortho:['axes','90°']};document.querySelectorAll('#sbar [data-sb]').forEach(b=>{if(b.dataset.ic)return;const [k,L]=S[b.dataset.sb];b.innerHTML=`<i class="ico">${ico(k)}</i><span class="lbl">${L}</span>`;b.dataset.ic=1;});
+ const S={cross:['cross','סמן צלב'],axes:['axes','צירים'],terms:['dots','נקודות'],tdims:['ruler','מידות'],ortho:['axes','90°'],sim:['sld','סימולציה']};document.querySelectorAll('#sbar [data-sb]').forEach(b=>{if(b.dataset.ic)return;const [k,L]=S[b.dataset.sb];b.innerHTML=`<i class="ico">${ico(k)}</i><span class="lbl">${L}</span>`;b.dataset.ic=1;});
  const m=$('bMeas');if(m&&!m.dataset.ic){m.querySelector('svg').outerHTML=`<svg viewBox="0 0 24 24">${IC.ruler}</svg>`;m.dataset.ic=1;}
  const d=$('bDark');if(d)d.innerHTML=`<i class="ico">${ico(isLight()?'sun':'moon')}</i><span class="lbl">${isLight()?'רקע בהיר':'רקע כהה'}</span>`;}
 const UIFONTS=[['Heebo','Heebo (ברירת מחדל)'],['Rubik','Rubik — עגול ומודגש'],['Assistant','Assistant — דק ונקי'],['Alef','Alef — קלאסי'],['Varela Round','Varela Round — רך'],['Arial','Arial — מערכת']];
@@ -6666,7 +6668,7 @@ function xcheckDialog(){const {miss,extra,diff}=xcData(),nm=o=>esc((o.p.name||o.
 /* Wires are grouped into electrical nets: joined at a terminal or at a free end, and carried through terminal
    blocks (top ↔ bottom of the same level), busbars and combs. A net touching a busbar or a terminal named L1 / L2 /
    L3 / N / PE / + / − takes that name; the others are numbered 1, 2, 3… from the top left. */
-function wireNets(objs){const par=new Map(),f=k=>{if(!par.has(k))par.set(k,k);let r=k;while(par.get(r)!==r)r=par.get(r);par.set(k,r);return r;},u=(a,b)=>{const ra=f(a),rb=f(b);if(ra!==rb)par.set(ra,rb);};
+function wireNets(objs,extra){const par=new Map(),f=k=>{if(!par.has(k))par.set(k,k);let r=k;while(par.get(r)!==r)r=par.get(r);par.set(k,r);return r;},u=(a,b)=>{const ra=f(a),rb=f(b);if(ra!==rb)par.set(ra,rb);};
  const key=p=>p.r?`r:${p.r}:${p.t}`:`p:${Math.round(p.x*2)/2},${Math.round(p.y*2)/2}`,W=objs.filter(o=>o.type==='wire'&&o.pts&&o.pts.length>1),names=new Map();
  W.forEach(w=>{u(key(w.pts[0]),key(w.pts[w.pts.length-1]));});
  const NM=/^(L1|L2|L3|N|PE|L|\+|−|-|0V|24V)$/;
@@ -6678,9 +6680,76 @@ function wireNets(objs){const par=new Map(),f=k=>{if(!par.has(k))par.set(k,k);le
   else if(o.type==='tbg'||o.type==='stb'){const n=T.length/2;for(let i=0;i<n;i++){u(k(i),k(n+i));nm(i,T[i][2]);}}
   else if(o.type==='busbar'||o.type==='sbus'||o.type==='comb'){for(let i=1;i<T.length;i++)u(k(0),k(i));if(o.type==='busbar')nm(0,String(o.p.tag||'').trim());}
   else if(o.type==='sbusm'){const N=busN(o),g={};T.forEach((t,i)=>{(g[t[1]]=g[t[1]]||[]).push(i);});Object.keys(g).sort((a,b)=>a-b).forEach((y,li)=>{const L=g[y];L.forEach(i=>u(k(L[0]),k(i)));nm(L[0],N[li]);});}});
+ if(extra)extra(u);
  const nets=new Map();W.forEach(w=>{const r=f(key(w.pts[0]));(nets.get(r)||nets.set(r,[]).get(r)).push(w);});
  const rootName=new Map();names.forEach((l,k)=>{const r=f(k);if(!rootName.has(r))rootName.set(r,l);});
  return {nets,rootName,f,key};}
+/* ================= simulation (▶) — single-line / control =================
+   SIM on: the drawing is frozen and parts are operated by tapping: breakers / isolators / selectors / sensors
+   toggle, pushbuttons conduct while held. Power spreads from sources (grid, generator, UPS, battery +, feeds L / L1-3 /
+   +24V) through wires, terminals, busbars, closed devices and pass-through equipment; coils (scoil) pull their tag's
+   contacts (sno / snc / sco / scont / srev), on-delay timers (stcoil, p.td s, default 3) switch theirs after the delay,
+   breakers drive their aux contacts (sauxq / sno / snc with their tag). Live wires are coloured by phase, energised
+   coils / lamps / horns glow, motors turn — clockwise, or anticlockwise when their U V W see an odd phase order. ■ ends it
+   and the drawing is untouched (the states live in SIM only). */
+let SIM=null;
+const SIM_TOG=new Set(['sbrk','sacb','srcd','smpcb','siso','sdisc','slbs','sfsd','smem','ssel','skeysw','slimit','sfloat','spress','sthermo','sclockc']),SIM_PB=new Set(['spbno','spbnc','sestop']),
+ SIM_NC0=new Set(['spbnc','sestop','snc','stnc']),SIM_PASS=new Set(['sfuse','sol','sct','skwh','spm','samm','strafo','svfd','svfd3','sss','sats480','sjb','spsu','sats','sct2','ssatec']),
+ SIM_LOAD=new Set(['smot','slamp','shorn','slight','sheat','ssock','ssv','smaglock','smv','ssubp','scoil','stcoil','stcoiloff','sload','spl22m','sptcr']),SIM_COIL=new Set(['scoil','stcoil','stcoiloff']);
+function simPairs(o){const T=termsOf(o);if(T.length<2)return [];if(o.type==='sco')return null;const top=T.map((t,i)=>[t,i]).filter(([t])=>t[1]<0).sort((a,b)=>a[0][0]-b[0][0]),bot=T.map((t,i)=>[t,i]).filter(([t])=>t[1]>0).sort((a,b)=>a[0][0]-b[0][0]);
+ if(top.length&&top.length===bot.length)return top.map((t,i)=>[t[1],bot[i][1]]);return [[0,1]];}
+function simDevClosed(o,E){const st=SIM.st[o.id];if(SIM_TOG.has(o.type))return !!(st&&st.c);if(SIM_PB.has(o.type)){const pr=SIM.pressed.has(o.id);return o.type==='spbno'?pr:!pr;}
+ const tg=o.p&&o.p.tag;if(o.type==='srev')return null;
+ if(['sno','snc','scont','stno','stnc','sauxq'].includes(o.type)){let act=false;const coils=state.objs.filter(q=>SIM_COIL.has(q.type)&&q.p.tag===tg);
+  if(coils.length)act=coils.some(c=>c.type==='stcoil'?(E.has(c.id)&&SIM.tdone.has(c.id)):c.type==='stcoiloff'?(E.has(c.id)||SIM.toff.has(c.id)):E.has(c.id));
+  else{const dv=state.objs.find(q=>q!==o&&SIM_TOG.has(q.type)&&q.p.tag===tg);act=!!(dv&&SIM.st[dv.id]&&SIM.st[dv.id].c);}
+  return SIM_NC0.has(o.type)?!act:act;}
+ return null;}
+function simSolve(){const objs=state.objs.filter(o=>o.type!=='wire');let E=new Set(SIM.E||[]),R; // starts from the last state, so a holding contact keeps its coil in
+ for(let it=0;it<10;it++){const closed=[];objs.forEach(o=>{const k=i=>`r:${o.id}:${i}`;
+   if(SIM_PASS.has(o.type)){const P=simPairs(o);(P||[]).forEach(([a,b])=>closed.push([k(a),k(b)]));return;}
+   if(o.type==='sco'){const tg=o.p.tag,act=state.objs.some(c=>SIM_COIL.has(c.type)&&c.p.tag===tg&&E.has(c.id));closed.push([k(2),k(act?0:1)]);return;}
+   if(o.type==='srev'){const T=termsOf(o),n=T.length/2|0,a1=state.objs.some(c=>SIM_COIL.has(c.type)&&c.p.tag===o.p.tag&&E.has(c.id)),a2=state.objs.some(c=>SIM_COIL.has(c.type)&&c.p.tag===o.p.tag2&&E.has(c.id));if(a1||a2)for(let i=0;i<n;i++)closed.push([k(i),k(n+(a2&&n===3?[1,0,2][i]:i))]);return;}
+   const c=simDevClosed(o,E);if(c===true)(simPairs(o)||[]).forEach(([a,b])=>closed.push([k(a),k(b)]));});
+  const W=wireNets(state.objs,u=>closed.forEach(([a,b])=>u(a,b)));const f=W.f,L=new Map(),Nn=new Set();
+  const live=(key,ph)=>{const r=f(key);if(!L.has(r))L.set(r,new Set());L.get(r).add(ph);};
+  objs.forEach(o=>{const T=termsOf(o),k=i=>`r:${o.id}:${i}`;
+   if(['sgrid','sgen','sgencat','sups'].includes(o.type))T.forEach((t,i)=>{const nm=String(t[2]||'');if(/^N$/.test(nm))Nn.add(f(k(i)));else live(k(i),/^L[123]$/.test(nm)?nm:T.length>=3?'L'+(i+1):'L');});
+   if(o.type==='sfeed'){const fd=o.p.feed||'N';if(/^(N|PE|0V)$/.test(fd))Nn.add(f(k(0)));else live(k(0),/^L[123]$/.test(fd)?fd:'L');}
+   if(o.type==='sbatt'){live(k(0),'+');if(T.length>1)Nn.add(f(k(1)));}});
+  W.rootName.forEach((nm,r)=>{if(/^(N|−|-|0V)$/.test(nm))Nn.add(f(r));else if(/^(L1|L2|L3|L|\+|24V)$/.test(nm)&&![...L.keys()].includes(f(r)))live(r,/^L[123]$/.test(nm)?nm:'L');});
+  const hasN=Nn.size>0,E2=new Set();
+  objs.forEach(o=>{if(!SIM_LOAD.has(o.type))return;const T=termsOf(o);if(!T.length)return;const ks=T.map((t,i)=>f(`r:${o.id}:${i}`)),lv=ks.some(r=>L.has(r)),nn=ks.some(r=>Nn.has(r));
+   if(lv&&(T.length===1||!hasN||nn||ks.filter(r=>L.has(r)).length>=2))E2.add(o.id);});
+  R={W,L,Nn,f};const same=E2.size===E.size&&[...E2].every(x=>E.has(x));E=E2;if(same)break;}
+ SIM.E=E;SIM.R=R;
+ // timers
+ const now=Date.now();state.objs.forEach(o=>{if(o.type==='stcoil'){if(E.has(o.id)){if(!SIM.ts.has(o.id))SIM.ts.set(o.id,now);if(now-SIM.ts.get(o.id)>=simDelay(o)*1000)SIM.tdone.add(o.id);}else{SIM.ts.delete(o.id);SIM.tdone.delete(o.id);}}
+  if(o.type==='stcoiloff'){if(E.has(o.id)){SIM.ts.delete(o.id);SIM.toff.add(o.id);}else if(SIM.toff.has(o.id)){if(!SIM.ts.has(o.id))SIM.ts.set(o.id,now);if(now-SIM.ts.get(o.id)>=simDelay(o)*1000){SIM.toff.delete(o.id);SIM.ts.delete(o.id);}}}});}
+const simDelay=o=>{const v=parseFloat(o.p.td);return v>0?v:3;};
+const PHC={L1:'#a16207',L2:'#111827',L3:'#6b7280',L:'#dc2626','+':'#dc2626'};
+function simSVG(){if(!SIM||!SIM.R)return '';const {W,L,Nn,f}=SIM.R;let s='<g pointer-events="none">';
+ state.objs.forEach(w=>{if(w.type!=='wire')return;const r=f(W.key(w.pts[0]));const ph=L.get(r),nn=Nn.has(r);if(!ph&&!nn)return;const Lp=WL.get(w.id),ps=Lp&&Lp.length>1?Lp:wirePs(w);if(!ps||ps.length<2)return;
+  const d='M'+ps.map(p=>`${r2(p.x)} ${r2(p.y)}`).join('L'),c=ph?PHC[[...ph][0]]||'#dc2626':'#2563eb';s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="3.2" stroke-opacity=".85" stroke-linecap="round" stroke-linejoin="round"/>`+(ph?`<path d="${d}" fill="none" stroke="#fde047" stroke-width="1" stroke-dasharray="4 6" class="simflow"/>`:'');});
+ const now=Date.now();
+ state.objs.forEach(o=>{if(o.type==='wire')return;const b=bbW(o),cx=(b.x0+b.x1)/2,cy=(b.y0+b.y1)/2,on=SIM.E.has(o.id);
+  if(SIM_TOG.has(o.type)||SIM_PB.has(o.type)){const c=simDevClosed(o,SIM.E);s+=`<circle cx="${r2(b.x0-3)}" cy="${r2(b.y0+3)}" r="3" fill="${c?'#22c55e':'#ef4444'}" stroke="#fff" stroke-width=".6"/>`;}
+  if(!on)return;
+  if(o.type==='smot'||o.type==='ssubp'){const T=termsOf(o),ks=T.map((t,i)=>f(`r:${o.id}:${i}`)),P=ks.map(r=>[...(L.get(r)||[])].find(x=>/^L[123]$/.test(x))),idx=P.map(x=>x?+x[1]:0);let cw=true;
+    if(idx.length===3&&idx.every(Boolean)&&new Set(idx).size===3){const inv=(idx[0]>idx[1])+(idx[0]>idx[2])+(idx[1]>idx[2]);cw=inv%2===0;}
+    const r=Math.max(b.x1-b.x0,b.y1-b.y0)*.36;s+=`<g transform="translate(${r2(cx)} ${r2(o.type==='smot'?o.y+2:cy)})"><g class="${cw?'simcw':'simccw'}"><path d="M${r} 0A${r} ${r} 0 1 1 0 ${-r}" fill="none" stroke="#16a34a" stroke-width="2.2"/><path d="M0 ${-r}l${cw?-5:5} -3.5l0 7z" fill="#16a34a" transform="${cw?'':'scale(-1 1)'}"/></g></g>`+txt(r2(b.x1+2),r2(b.y0+4),cw?'↻':'↺',8,'#16a34a',800,'start');return;}
+  if(SIM_COIL.has(o.type)){let t='';if(o.type==='stcoil'&&SIM.ts.has(o.id)&&!SIM.tdone.has(o.id))t=Math.max(0,simDelay(o)-(now-SIM.ts.get(o.id))/1000).toFixed(1)+'s';
+   s+=`<rect x="${r2(b.x0-1)}" y="${r2(b.y0-1)}" width="${r2(b.x1-b.x0+2)}" height="${r2(b.y1-b.y0+2)}" rx="3" fill="#fde047" fill-opacity=".28" stroke="#eab308" stroke-width="1"/>`+(t?txt(r2(b.x1+3),r2(cy),t,6,'#ca8a04',800,'start'):'');return;}
+  const col=o.type==='slamp'?({red:'#ef4444',green:'#22c55e',yellow:'#facc15',white:'#f8fafc',blue:'#3b82f6',orange:'#f97316'}[o.p.color]||'#facc15'):'#facc15';
+  s+=`<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(Math.max(b.x1-b.x0,b.y1-b.y0)*.45)}" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="1.2"/>`;});
+ s+=`<text x="0" y="0" display="none"></text></g>`;return s;}
+function simStart(){if(state.tab!=='sld'&&state.tab!=='both'){toast('הסימולציה עובדת בחד קווי');return;}SIM={st:{},pressed:new Set(),ts:new Map(),tdone:new Set(),toff:new Set()};
+ state.objs.forEach(o=>{if(SIM_TOG.has(o.type))SIM.st[o.id]={c:false};});sel=null;multi.clear();simSolve();renderNow();updateBar();simBtn();
+ SIM.iv=setInterval(()=>{if(!SIM)return;if(SIM.ts.size){simSolve();render();}},200);toast('▶ סימולציה: לחץ על מפסקים, בוררים ולחצנים (לחצן — לחיצה ארוכה) · ■ לעצירה');}
+function simStop(){if(!SIM)return;clearInterval(SIM.iv);SIM=null;renderNow();simBtn();toast('■ הסימולציה נעצרה — השרטוט לא השתנה');}
+function simBtn(){const b=document.querySelector('#sbar [data-sb=sim]');if(b){b.classList.toggle('on',!!SIM);b.textContent=SIM?'■ עצור':'▶ סימולציה';}document.body.classList.toggle('simon',!!SIM);}
+svg.addEventListener('pointerdown',e=>{if(!SIM)return;const el=e.target.closest&&e.target.closest('[data-id]'),o=el&&get(el.dataset.id);if(!o||o.type==='wire')return;e.stopImmediatePropagation();e.preventDefault();
+ if(SIM_TOG.has(o.type)){SIM.st[o.id]={c:!(SIM.st[o.id]&&SIM.st[o.id].c)};}else if(SIM_PB.has(o.type)){SIM.pressed.add(o.id);const up=()=>{SIM&&SIM.pressed.delete(o.id);if(SIM){simSolve();renderNow();}removeEventListener('pointerup',up);};addEventListener('pointerup',up);}else return;simSolve();renderNow();},true);
 function numberWires(){const {nets,rootName}=wireNets(state.objs);let n=1;
  const order=[...nets.entries()].map(([r,ws])=>{let y=1e9,x=1e9;ws.forEach(w=>{const p=resolve(w.pts[0]);if(p&&(p.y<y-1||(Math.abs(p.y-y)<=1&&p.x<x))){y=p.y;x=p.x;}});return {r,ws,y,x};}).sort((a,b)=>a.y-b.y||a.x-b.x);
  order.forEach(({r,ws})=>{const nm=rootName.get(r)||String(n++);ws.forEach(w=>w.p.wn=nm);});state.wnShow=1;commit();renderNow();toast(`מוספרו ${[...nets.values()].reduce((a,b)=>a+b.length,0)} חוטים ב-${nets.size} נקודות פוטנציאל`);}
