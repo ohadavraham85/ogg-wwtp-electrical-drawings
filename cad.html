@@ -7617,7 +7617,7 @@ function qetG(W,H){const th=W<230?34:30,L=25,T=15,R=W-15,B=H-15-th,nc=Math.max(6
 function qetZone(W,H,px,py){const g=qetG(W,H),c=Math.min(g.nc-1,Math.max(0,Math.floor((px-g.L)/g.cw))),r=Math.min(g.nr-1,Math.max(0,Math.floor((py-g.T)/g.rh)));return c+String.fromCharCode(65+r);}
 function qetStrips(W,H,X,Y,k,ln,fz,sw){const g=qetG(W,H);let s='';const Ln=(a,b,c,d)=>`<line x1="${X(a)}" y1="${Y(b)}" x2="${X(c)}" y2="${Y(d)}" stroke="${ln}" stroke-width="${sw}"${k?' vector-effect="non-scaling-stroke"':''}/>`,
   Tz=(x,y,t)=>`<text x="${X(x)}" y="${Y(y)}" font-size="${fz}" font-family="Arial" font-weight="700" fill="${ln}" text-anchor="middle" dominant-baseline="central">${t}</text>`;
- s+=Ln(20,10,g.R,10)+Ln(20,10,20,H-15)+Ln(20,H-15,25,H-15)+Ln(25,15,g.R,15)+Ln(25,15,25,H-15);
+ s+=Ln(20,10,g.R,10)+Ln(20,10,20,H-15)+Ln(20,H-15,g.R,H-15)+Ln(g.R,10,g.R,H-15)+Ln(25,15,g.R,15)+Ln(25,15,25,H-15);
  for(let i=0;i<g.nc;i++){const xa=g.L+i*g.cw;s+=Ln(xa+g.cw,10,xa+g.cw,15)+Tz(xa+g.cw/2,12.5,String(i));}
  for(let j=0;j<g.nr;j++){const ya=g.T+j*g.rh;s+=Ln(20,ya+g.rh,25,ya+g.rh)+Tz(22.5,ya+g.rh/2,String.fromCharCode(65+j));}
  return s;}
