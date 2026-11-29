@@ -409,6 +409,15 @@ body.dev-phone #top .tbtns #bUndo svg,body.dev-phone #top .tbtns #bRedo svg{widt
 #lyMenu svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
 body.homeon #lyMenu,body.v3on #lyMenu{display:none}
 #top #bMenu,body #top #bMenu{display:none!important}
+/* phone: the drawing menu is a narrow strip from the right (one tile column), settings fill the screen from the right */
+body.dev-phone #drawer .dbox{width:min(190px,58vw)!important;max-width:58vw!important;margin-left:auto}
+body.dev-phone #drawer .dgrid{grid-template-columns:1fr!important;gap:4px}
+body.dev-phone #drawer .dbox button.dt{flex-direction:row!important;justify-content:flex-start!important;min-height:0!important;padding:8px 10px!important;gap:8px!important;font-size:12.5px!important;text-align:right}
+body.dev-phone #drawer .dproj span{display:none}
+body.dev-phone #home.sopen .side{left:0!important;right:0!important;width:100vw!important;border:0!important}
+/* phone: the rail's buttons — and the view switches inside it — ordered by use (simulation first) */
+body.dev-phone #rail #sbar{display:contents!important}
+body.dev-phone #rail .sep{display:none!important}
 #lyTabs .lyn{font:700 11px "JetBrains Mono",monospace;opacity:.8;margin:0 2px}
 @media (max-width:600px){#sbar button{padding:5px 7px;font-size:12px}#sbar #coord{font-size:11px;padding:3px 6px}}
 @media (pointer:coarse){#sbar [data-sb=cross]{display:none}#sbar #coord{display:none}}
@@ -4359,9 +4368,16 @@ function devApply(){const d=devCalc(),ch=d!==DEV;DEV=d;['phone','tablet','deskto
   const pre=/^\s*not\b/.test(c)?'body:not(.dev-phone)':'body.dev-phone',L=[...r.cssRules].map(q=>conv(q,pre));sh.deleteRule(i);for(let k=L.length-1;k>=0;k--){try{sh.insertRule(L[k],i);}catch(e){}}}}})();
 const PHONE_MQ={get matches(){return DEV==='phone';},addEventListener:(t,f)=>DEVL.push(f)};
 devApply();addEventListener('resize',devApply);try{PHONE_MQ0.addEventListener('change',devApply);}catch(e){}
+// phone rail order by use: each tap on a rail button counts (localStorage ohadcad.railuse); the order is applied when
+// the phone layout is set up (not while tapping, so buttons never jump under the finger); simulation stays first
+let RAILUSE={};try{RAILUSE=JSON.parse(localStorage.getItem('ohadcad.railuse')||'{}');}catch(e){}
+const railKey=b=>b.dataset&&b.dataset.sb?'sb:'+b.dataset.sb:b.id||'';
+function railOrder(){const R=$('rail');if(!R)return;const on=DEV==='phone';[...R.querySelectorAll('button')].forEach(b=>{const k=railKey(b);if(!on){b.style.order='';return;}
+ b.style.order=k==='sb:sim'?-100000:-(RAILUSE[k]||0);});}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#rail button');if(!b||DEV!=='phone')return;const k=railKey(b);if(!k)return;RAILUSE[k]=(RAILUSE[k]||0)+1;try{localStorage.setItem('ohadcad.railuse',JSON.stringify(RAILUSE));}catch(e){}},true);
 function uiModeDialog(){const L=[['auto','🔄 אוטומטי — לפי המכשיר'],['phone','📱 טלפון'],['tablet','📲 טאבלט'],['desktop','🖥 מחשב']];
  modal('תצוגה',`<div class="hint">איך לסדר את המסך. עכשיו: ${({phone:'טלפון',tablet:'טאבלט',desktop:'מחשב'})[DEV]}${UIMODE==='auto'?' (אוטומטי)':''}</div>`,L.map(([k,t])=>({t:(UIMODE===k?'✓ ':'')+t,cls:UIMODE===k?'pri':'',fn:()=>{UIMODE=k;try{localStorage.setItem('ohadcad.uimode',k);}catch(e){}setTimeout(()=>{devApply();try{phoneLayout();}catch(e){}try{layPos();}catch(e){}try{fit();}catch(e){}if(HOME_OPEN)homeOpen(1);},30);}})).concat([{t:'סגור'}]));}
-function phoneLayout(){const st=$('saveSt'),D=$('docTabs'),R=$('rail'),tb=document.querySelector('#top .tbtns');if(!st||!D||!tb||!R)return;
+function phoneLayout(){setTimeout(()=>{try{railOrder();}catch(e){}},50);const st=$('saveSt'),D=$('docTabs'),R=$('rail'),tb=document.querySelector('#top .tbtns');if(!st||!D||!tb||!R)return;
  if(PHONE_MQ.matches){if(st.parentNode!==$('top'))$('top').insertBefore(st,tb);[...D.children].forEach(el=>{if(el.classList.contains('ddbtn')||el===st)return;el.dataset.ph='1';R.appendChild(el);});}
  else{R.querySelectorAll('[data-ph]').forEach(el=>{delete el.dataset.ph;D.appendChild(el);});if(st.parentNode!==document.body)document.body.appendChild(st);try{layPos();}catch(e){}}}
 try{PHONE_MQ.addEventListener('change',()=>{phoneLayout();applyView&&applyView();});}catch(e){}setTimeout(phoneLayout,0);
@@ -5504,7 +5520,9 @@ function layPos(){const B=$('lyTabs');if(!B)return;document.body.classList.toggl
  const fb=$('fbBtn');if(fb)fb.classList.toggle('qbot',!ph);
  if(sb){const rl=$('rail');if(ph&&rl&&sb.parentNode!==rl)rl.insertBefore(sb,rl.firstChild);else if(!ph&&sb.parentNode!==document.body)document.body.appendChild(sb);}
  {const ax=$('axInd'),rl=$('rail');if(ax){ax.style.bottom=ph&&rl?Math.round(innerHeight-rl.getBoundingClientRect().top+6)+'px':'';}}
- const lm=$('lyMenu');let lx=10;if(lm){const bh=B.offsetHeight||34;lm.style.top=Math.round(y+(bh-(lm.offsetHeight||32))/2)+'px';lm.style.left='8px';lx=8+(lm.offsetWidth||34)+6;if(ph)B.style.setProperty('padding-left',lx+'px','important');}
+ const lm=$('lyMenu');let lx=10;if(lm){const bh=B.offsetHeight||34;lm.style.top=Math.round(y+(bh-(lm.offsetHeight||32))/2)+'px';
+  if(ph){lm.style.left='auto';lm.style.right='8px';B.style.removeProperty('padding-left');B.style.setProperty('padding-right',((lm.offsetWidth||34)+16)+'px','important');}
+  else{lm.style.right='auto';lm.style.left='8px';lx=8+(lm.offsetWidth||34)+6;}}
  const st=$('saveSt');if(st){if(!ph){if(st.parentNode!==document.body)document.body.appendChild(st);st.classList.add('qsave');const bh=B.offsetHeight||34,sh=st.offsetHeight||30;st.style.top=Math.round(y+(bh-sh)/2)+'px';st.style.left=lx+'px';B.style.setProperty('padding-left',(st.offsetWidth?lx+st.offsetWidth+8:lx)+'px','important');}else{st.classList.remove('qsave');st.style.top=st.style.left='';}}
  const ax=$('axInd');if(ax)ax.style.display=showAxes?'':'none';try{fbPos();}catch(e){}}
 addEventListener('resize',layPos);
