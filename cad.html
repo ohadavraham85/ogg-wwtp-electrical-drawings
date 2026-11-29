@@ -367,6 +367,19 @@ body > #saveSt.qsave{position:fixed;z-index:6;margin:0}
 #lyAddM button{text-align:right;padding:8px 12px;border:0;border-radius:4px;background:transparent;color:var(--txt);font:600 13.5px Heebo,Arial,sans-serif;cursor:pointer}
 #lyAddM button:hover{background:var(--ctl)}
 #lyTabs .lyk{font-weight:500;opacity:.8}
+/* phones: no recents strip (they head the library), short low page tabs, the view switches inside the bottom rail, no feedback button */
+@media (max-width:600px) and (min-height:501px){
+ :root,body{--toph2:0px!important}
+ #favBar{display:none!important}
+ #fbBtn{display:none!important}
+ #lyTabs.qtop button{padding:4px 9px!important;font-size:12px!important}
+ #lyTabs .lyk,#lyTabs bdi,#lyTabs button small{display:none!important}
+ #lyTabs .lyks{display:inline!important}
+ #rail #sbar{position:static!important;display:flex!important;flex:none;gap:2px;padding:0 2px!important;margin:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;max-width:none!important;overflow:visible;order:0}
+ #rail #sbar button{height:52px;min-width:46px;padding:0 4px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10.5px!important;border-radius:6px}
+ #rail #sbar button .ico svg{width:21px;height:21px}
+}
+#lyTabs .lyks{display:none}
 #lyTabs .lyn{font:700 11px "JetBrains Mono",monospace;opacity:.8;margin:0 2px}
 @media (max-width:600px){#sbar button{padding:5px 7px;font-size:12px}#sbar #coord{font-size:11px;padding:3px 6px}}
 @media (pointer:coarse){#sbar [data-sb=cross]{display:none}#sbar #coord{display:none}}
@@ -686,7 +699,7 @@ body.pro.uil #panel{border-width:0 0 0 1px}
    thin strip under it only when there are any, the tools in a bar along the
    bottom edge under the thumb; no rulers. File / export live in the menu. */
 @media (max-width:600px) and (min-height:501px){
- :root,body{--toph:52px!important;--toph2:44px!important;--toph3:0px!important}
+ :root,body{--toph:52px!important;--toph2:0px!important;--toph3:0px!important}
  body:not(:has(#favBar .item.fav)){--toph2:0px!important}
  body:not(:has(#favBar .item.fav)) #favBar{display:none!important}
  #top{flex-wrap:nowrap!important;height:52px!important;padding:0 6px!important;gap:6px!important;align-content:normal!important}
@@ -4168,7 +4181,8 @@ function drawRulers(){document.body.classList.toggle('noaxes',!showAxes);if(!sho
  if(curW){hx+=`<i class="cur" style="left:${curW[0]*view.s+view.tx-20}px;bottom:0;width:1px;height:20px"></i>`;hy+=`<i class="cur" style="top:${curW[1]*view.s+view.ty}px;right:0;height:1px;width:20px"></i>`;}
  $('rulX').innerHTML=hx;$('rulY').innerHTML=hy;
  $('coord').textContent=curW?`X ${String(Math.round(curW[0]-o.x)).padStart(6)}  Y ${String(Math.round(o.y-curW[1])).padStart(6)}  מ"מ`:`X ${'—'.padStart(6)}  Y ${'—'.padStart(6)}  מ"מ`;}
-function axesSVG(){if(!showAxes)return '';try{if(!PHONE_MQ.matches)return '';}catch(e){}const o=ORG(),k=1/view.s,cx='#e11d48',cy='#16a34a',L=60*k,a=8*k;
+function axesSVG(){return ''; // a fixed X / Y sign (#axInd) instead
+const o=ORG(),k=1/view.s,cx='#e11d48',cy='#16a34a',L=60*k,a=8*k;
  // quiet background guides: thin, see-through, drawn under the parts
  let s=`<g pointer-events="none" opacity=".55">`;
  [[`M-1e6 ${o.y}H1e6`,cx],[`M${o.x} -1e6V1e6`,cy]].forEach(([d,c])=>s+=`<path d="${d}" stroke="${c}" stroke-opacity=".55" stroke-width="${1*k}" stroke-dasharray="${8*k} ${6*k}"/>`);
@@ -4191,7 +4205,7 @@ let showCross=true; // always on (the bar's button was removed)
 let ORTHO=false;try{ORTHO=localStorage.getItem('ohadcad.ortho')==='1';}catch(e){}
 function toggleOrtho(){ORTHO=!ORTHO;try{localStorage.setItem('ohadcad.ortho',ORTHO?'1':'0');}catch(e){}sbSync();toast(ORTHO?'90° דולק — גרירה רק בקו ישר (F8 לכיבוי)':'90° כבוי — גרירה חופשית');}
 document.addEventListener('keydown',e=>{if(e.key==='F8'){e.preventDefault();toggleOrtho();}});
-function sbSync(){const S={cross:showCross,axes:showAxes,terms:showTerms,tdims:tdOn(),ortho:ORTHO,sheet:!SHHIDE};document.querySelectorAll('#sbar [data-sb]').forEach(b=>b.classList.toggle('on',!!S[b.dataset.sb]));try{const ax=$('axInd');if(ax)ax.style.display=!PHONE_MQ.matches&&showAxes?'':'none';}catch(e){}const bt=$('bTerms');if(bt)bt.classList.toggle('on',showTerms);svg.style.cursor=showCross?'crosshair':'';if(!showCross)xhHide();requestAnimationFrame(()=>{try{layPos();}catch(e){}});}
+function sbSync(){const S={cross:showCross,axes:showAxes,terms:showTerms,tdims:tdOn(),ortho:ORTHO,sheet:!SHHIDE};document.querySelectorAll('#sbar [data-sb]').forEach(b=>b.classList.toggle('on',!!S[b.dataset.sb]));try{const ax=$('axInd');if(ax)ax.style.display=showAxes?'':'none';}catch(e){}const bt=$('bTerms');if(bt)bt.classList.toggle('on',showTerms);svg.style.cursor=showCross?'crosshair':'';if(!showCross)xhHide();requestAnimationFrame(()=>{try{layPos();}catch(e){}});}
 function xhHide(){$('xh').style.display=$('yh').style.display='none';}
 function toggleCross(){showCross=!showCross;try{localStorage.setItem('ohadcad.cross',showCross?'1':'0');}catch(e){}sbSync();toast(showCross?'סמן צלב פעיל':'סמן צלב כבוי');}
 // over a part that can be moved, the crosshair turns into a hand (grabbing while it is dragged)
@@ -4622,6 +4636,9 @@ function buildSheet(){buildTabs();const q=libQ.trim().toLowerCase();
   LIB.forEach((T,ti)=>inDoc(T)&&!T.draw&&T.groups.forEach((g,gi)=>g.items.forEach((e,ii)=>{const tx=(e.n+' '+g.g+' '+T.tab).toLowerCase();if(!seen.has(e)&&words.every(w=>tx.includes(w))){seen.add(e);res.push([ti,gi,ii,e]);}})));
   $('sheetBody').innerHTML=res.length?`<div class="grp">תוצאות (${res.length})</div><div class="grid">`+res.map(([ti,gi,ii,e])=>itemBtn(ti,gi,ii,e)).join('')+'</div>':'<div class="hint" style="margin-top:12px">לא נמצאו רכיבים.</div>';return;}
  const T=LIB[curTab]||{groups:[]};let h=`<div class="libview"><button data-lv="list" class="${LIBLIST?'on':''}">☰ רשימה</button><button data-lv="grid" class="${LIBLIST?'':'on'}">▦ משבצות</button></div><div class="hint ldhint">✋ ${matchMedia('(pointer:coarse)').matches?'החזק רגע על רכיב וגרור אותו':'גרור רכיב'} אל השרטוט כדי למקם אותו בדיוק — או ${matchMedia('(pointer:coarse)').matches?'הקש':'לחץ'} עליו להוספה אוטומטית</div>`+`<div class="libtools"><button data-fold="open">פתח הכל</button><button data-fold="close">סגור הכל</button></div>`;
+ // phones: the recent parts head the library (there is no recents strip there)
+ if(PHONE_MQ.matches){const ks=state.tab==='both'?['panel','sld']:[state.tab==='sld'?'sld':state.tab==='top'?'top':'panel'],R=[];ks.forEach(k=>recList(k).forEach(n=>{const f=favFind(k,n);if(f)R.push(f);}));
+  if(R.length)h+=`<div class="grp">🕘 אחרונים</div><div class="grid">`+R.map(([ti,gi,ii,e])=>itemBtn(ti,gi,ii,e)).join('')+`</div>`;}
  // every section of this view as a folding heading; open ones show their groups
  const tabs=LIB.map((t,i)=>[t,i]).filter(([t])=>inDoc(t)&&!t.draw);
  tabs.forEach(([T2,ti])=>{const open=LOPEN.has(T2.tab),cnt=T2.groups.reduce((n,g)=>n+g.items.length,0);
@@ -5394,14 +5411,16 @@ function layManager(){laySync();const STD=[1,2,2.5,5,10,15,20,25,50,75,100,200],
   const j=act==='up'?i-1:i+1;if(j<0||j>=state.lays.length)return;const t=state.lays[i];state.lays[i]=state.lays[j];state.lays[j]=t;commit();buildLayTabs();layManager();};}
 let LYSIG='';function buildLayTabs(){const B=$('lyTabs');if(!B)return;laysInit();laySync();const a=layActive(),one=state.tab!=='both';const sig=JSON.stringify([SHL,SHL?[panelObjs().length>0,topObjs().length>0,sldObjs().length>0]:0,a,curDoc(),state.lays.map(e=>[e.id,e.d,e.name,e.paper,e.scale])]);if(sig===LYSIG&&B.firstChild)return;LYSIG=sig;
  const cd=curDoc();let h=SHL?[['panel','🗄','חזית לוח',()=>panelObjs()],['top','📐','היטל על',()=>topObjs()],['sld','⚡','חד קווי',()=>sldObjs()]].filter(([d,,,f])=>!state.lays.some(l=>l.d===d)&&f().length).map(([d,ic,l0])=>`<button data-ly="m:${d}" class="doc${cd===d&&!a?' on':''}" title="ל${l0} עוד אין דף — לחיצה מניחה עליו דף">${ic}<span class="lyl"> ${l0} ＋דף</span></button>`).join(''):[['panel','🗄','חזית לוח'],['top','📐','היטל על'],['sld','⚡','חד קווי'],['both','◧','משולב']].map(([d,ic,l0])=>`<button data-ly="m:${d}" class="doc${cd===d&&!a?' on':''}${cd===d&&a?' cur':''}" title="${{panel:'חזית לוח',sld:'חד קווי',top:'היטל על — תוכנית החדרים מלמעלה',both:'חזית וחד קווי יחד'}[d]} — השרטוט עצמו, בלי דף">${ic}<span class="lyl"> ${l0}</span></button>`).join('')+'<span class="lysep"></span>';
- state.lays.forEach((e,li)=>{h+=`<button data-ly="${e.id}" class="${a===e.id?'on':''}" title="${esc(e.name)} — ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל על':'חזית לוח'} · ${e.paper} 1:${e.scale}\nלחיצה כפולה: שם, הגדרות, מחיקה">${e.d==='sld'?'⚡':e.d==='top'?'📐':'🗄'} <b class="lyn" dir="ltr">${li+1}/${state.lays.length}</b> <bdi>${esc(e.name)}</bdi> <span class="lyk">· ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל על':'חזית לוח'}</span><small dir="ltr">${e.paper} 1:${e.scale}</small></button>`;});
+ state.lays.forEach((e,li)=>{h+=`<button data-ly="${e.id}" class="${a===e.id?'on':''}" title="${esc(e.name)} — ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל על':'חזית לוח'} · ${e.paper} 1:${e.scale}\nלחיצה כפולה: שם, הגדרות, מחיקה">${e.d==='sld'?'⚡':e.d==='top'?'📐':'🗄'} <b class="lyn" dir="ltr">${li+1}/${state.lays.length}</b> <bdi>${esc(e.name)}</bdi> <span class="lyk">· ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל על':'חזית לוח'}</span><span class="lyks">· ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל':'חזית'}</span><small dir="ltr">${e.paper} 1:${e.scale}</small></button>`;});
  h+=`<button class="add" data-ly="add" title="דף חדש — חד קווי / היטל על / חזית לוח">＋</button>`+(SHL?'':`<button class="add" data-ly="mgr" title="ניהול דפים — שיוך למסמך, שם, גודל, קנה מידה, סדר ומחיקה">📑</button>`);B.innerHTML=h;layPos();}
 // the page tabs sit along the top of the drawing area (like QElectroTech), under the top bars and the ruler
 function layPos(){const B=$('lyTabs');if(!B)return;document.body.classList.toggle('favcol',!PHONE_MQ.matches);const FC=document.body.classList.contains('favcol');let y=0;['top','docTabs',...(FC?[]:['favBar']),'tabs','rulX'].forEach(id=>{const e=$(id);if(!e)return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||!r.height||r.top>innerHeight/2)return;y=Math.max(y,r.bottom);});
  const fw=FC?($('favBar').getBoundingClientRect().width||0):0;B.style.top=Math.round(y)+'px';B.style.bottom='auto';B.style.left='0';B.style.right=Math.round(fw)+'px';B.style.height='';B.classList.remove('glued');B.classList.add('qtop');B.style.maxWidth='none';const sb=$('sbar'),ph=PHONE_MQ.matches;if(sb){sb.classList.toggle('qtop',!ph);if(!ph){const bh=B.offsetHeight||34,sh=sb.offsetHeight||30;sb.style.top=Math.round(y+(bh-sh)/2)+'px';sb.style.setProperty('right',Math.round(fw+10)+'px','important');B.style.setProperty('padding-right',(sb.getBoundingClientRect().width+20)+'px','important');}else{sb.style.top='';B.style.paddingRight='';}}
  const fb=$('fbBtn');if(fb)fb.classList.toggle('qbot',!ph);
+ if(sb){const rl=$('rail');if(ph&&rl&&sb.parentNode!==rl)rl.insertBefore(sb,rl.firstChild);else if(!ph&&sb.parentNode!==document.body)document.body.appendChild(sb);}
+ {const ax=$('axInd'),rl=$('rail');if(ax){ax.style.bottom=ph&&rl?Math.round(innerHeight-rl.getBoundingClientRect().top+6)+'px':'';}}
  const st=$('saveSt');if(st){if(!ph){if(st.parentNode!==document.body)document.body.appendChild(st);st.classList.add('qsave');const bh=B.offsetHeight||34,sh=st.offsetHeight||30;st.style.top=Math.round(y+(bh-sh)/2)+'px';st.style.left='10px';B.style.setProperty('padding-left',(st.offsetWidth?st.offsetWidth+18:10)+'px','important');}else{st.classList.remove('qsave');st.style.top=st.style.left='';B.style.removeProperty('padding-left');}}
- const ax=$('axInd');if(ax)ax.style.display=!ph&&showAxes?'':'none';try{fbPos();}catch(e){}}
+ const ax=$('axInd');if(ax)ax.style.display=showAxes?'':'none';try{fbPos();}catch(e){}}
 addEventListener('resize',layPos);
 function railHint(){const r=$('rail');if(!r)return;const over=r.scrollWidth-r.clientWidth;r.classList.toggle('more',over>4&&Math.abs(r.scrollLeft)<over-4);}
 try{$('rail').addEventListener('scroll',railHint,{passive:true});addEventListener('resize',railHint);setTimeout(railHint,600);setTimeout(railHint,2000);}catch(e){}try{document.fonts.ready.then(layPos);}catch(e){}setTimeout(layPos,800);
@@ -5414,7 +5433,7 @@ try{$('rail').addEventListener('scroll',railHint,{passive:true});addEventListene
    the pages manager (📑) before printing. */
 let SHL=true;try{SHL=localStorage.getItem('ohadcad.sheets')!=='0';}catch(e){}
 function shActive(){return SHL&&state.tab!=='both'&&!!layoutRect();}
-function shRect(){const r=svg.getBoundingClientRect(),R=layoutRect();if(!R)return null;const lt=$('lyTabs'),lb=lt&&lt.getBoundingClientRect(),top=Math.max(topBottom()-r.top+14,lb&&lb.height&&lb.top<innerHeight/2?lb.bottom-r.top+8:0),bot=sheetTop()-r.top-54,left=PHONE_MQ.matches?8:12,right=r.width-16-(document.body.classList.contains('favcol')?($('favBar').getBoundingClientRect().width||0):0),aw=right-left,ah=bot-top;
+function shRect(){const r=svg.getBoundingClientRect(),R=layoutRect();if(!R)return null;const lt=$('lyTabs'),lb=lt&&lt.getBoundingClientRect(),top=Math.max(topBottom()-r.top+14,lb&&lb.height&&lb.top<innerHeight/2?lb.bottom-r.top+8:0),bot=(PHONE_MQ.matches&&$('rail')?$('rail').getBoundingClientRect().top-8:sheetTop()-54)-r.top,left=PHONE_MQ.matches?8:12,right=r.width-16-(document.body.classList.contains('favcol')?($('favBar').getBoundingClientRect().width||0):0),aw=right-left,ah=bot-top;
  const k=Math.min(aw/R.W,ah/R.H),w=R.W*k,h=R.H*k;return {x:left,y:top+(ah-h)/2,w,h};}
 let SHT=0,SHRAF=0,SH_IN=false;
 function shSync(){if(SH_IN||!shActive())return shMask(null);const R=layoutRect(),S=shRect();if(!S)return;const L=state[LKEY()];
