@@ -2898,7 +2898,7 @@ const SDEF={
     s+=`<path d="${d}" stroke="${BC[0]}" stroke-width="${bw}"/>`+(BC[1]?`<path d="${d}" stroke="${BC[1]}" stroke-width="${bw}" stroke-dasharray="7 7"/>`:'')+txt(-L/2+9,y,l,5.5,SK,800,'end')+txt(L/2-9,y,l,5.5,SK,800,'start');});
    const top=-(N.length-1)*5-9;return s+txt(-L/2+12,top,[o.p.tag,o.p.rating].filter(Boolean).join(' · '),8,SK,700,'start');}},
  sbus:{layer:3,sld:true,resize:'len',minLen:40,edit:['tag','rating','len','tm'],def:{tag:'',rating:'3×400/230V 50Hz',len:300,tm:''},lbl:{tm:'סימון פאזות'},sel:{tm:[['','בלי'],['3','/// תלת-פאזי'],['4','//// + אפס'],['5','///// + אפס + הארקה']]},size:o=>({w:o.p.len,h:6}),
-  terms:o=>{const L=o.p.len,t=[];for(let u=-L/2+10;u<=L/2-10+.01;u+=10)t.push([r2(u),0,'']);return t;},
+  terms:o=>sbusTerms(o.p.len),
   draw:o=>{const L=o.p.len;return `<rect x="${-L/2}" y="-3" width="${L}" height="6" fill="${SK}"/>`+txt(-L/2,-11,[o.p.tag,o.p.rating].filter(Boolean).join(' · '),8,SK,700,'start')+(+o.p.tm>=2?phTicks(L/2-20,0,0,+o.p.tm,8,1.8):'');}},
  stb:{layer:4,sld:true,edit:['tag','set','desc','tm'],def:{set:'5P',tag:'X1',desc:'',tm:''},lbl:{tm:'סימון פאזות'},sel:{tm:[['','בלי'],['3','/// תלת-פאזי'],['4','//// + אפס'],['5','///// + אפס + הארקה']]},size:o=>({w:TBSET(o).length*20+20,h:40}),
   terms:o=>{const L=TBSET(o),w=L.length*20+20;return [...L.map((l,i)=>[-w/2+20+i*20,-20,l]),...L.map((l,i)=>[-w/2+20+i*20,20,''])];},
@@ -3762,6 +3762,13 @@ function rotp(x,y,d){const a=d*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [r
 function toLocal(o,x,y){const r=rotp(x-o.x,y-o.y,-o.rot);if(o.mx)r[0]=-r[0];return r;}
 function fromLocal(o,u,v){if(o.mx)u=-u;const [a,b]=rotp(u,v,o.rot);return [r2(o.x+a),r2(o.y+b)];}
 const sizeOf=o=>o._r?o._r:DEF[o.type].size(o);
+/* a single-line busbar takes a wire anywhere along it: its old points every 10 mm keep their numbers (so older
+   drawings stay wired), then a point every 1 mm in between; busAlign slides a wire's busbar end to right above /
+   below the wire's next point, so the drop stays straight when the part moves */
+const SBT=new Map();function sbusTerms(L){L=+L||300;if(SBT.has(L))return SBT.get(L);const t=[];for(let u=-L/2+10;u<=L/2-10+.01;u+=10)t.push([r2(u),0,'']);const old=new Set(t.map(q=>q[0]));
+ for(let u=Math.ceil(-L/2+3);u<=L/2-3+.001;u++)if(!old.has(r2(u)))t.push([u,0,'']);SBT.set(L,t);return t;}
+function busAlign(){state.objs.forEach(w=>{if(w.type!=='wire'||!w.pts||w.pts.length<2)return;w.pts.forEach((p,i)=>{if(!p.r)return;const b=get(p.r);if(!b||b.type!=='sbus')return;const nb=w.pts[i===0?1:i-1];if(!nb||nb.r===p.r)return;const q=resolve(nb);if(!q)return;
+  const T=termsOf(b);let bi=p.t,bd=Infinity;T.forEach((t,k)=>{const [X,Y]=fromLocal(b,t[0],t[1]),d=Math.hypot(X-q.x,Y-q.y);if(d<bd-.01){bd=d;bi=k;}});if(bi!==p.t)p.t=bi;});});}
 const termsOf=o=>DEF[o.type]?.terms?DEF[o.type].terms(o):[];
 function resolve(p){if(p.r){const o=get(p.r);if(!o)return null;const t=termsOf(o)[p.t];if(!t)return null;const [x,y]=fromLocal(o,t[0],t[1]);return {x,y};}return p;}
 
@@ -3927,10 +3934,17 @@ function drawWire0(w,isSel){const LP=WL.get(w.id);const d=LP&&LP.length>1?hopPat
  if(sld)[w.pts[0],w.pts[w.pts.length-1]].forEach(q=>{const b=q&&q.r&&get(q.r);if(b&&b.type==='sbusm'){const r=resolve(q);if(r)s+=`<circle cx="${r2(r.x)}" cy="${r2(r.y)}" r="2.3" fill="${SK}"/>`;}});
  return s+'</g>';}
 // text in a mirrored part is flipped back about its own x so it still reads left to right
+/* text inside a turned / mirrored part stays readable: a mirror is undone round each text's anchor, and a part
+   turned upside down (≈180°) turns its texts back upright there; the anchor side flips when the text would now run
+   back over the symbol, so a label that moved to the other side still reads away from it */
+function uprightText(str,rot,mx){const r=((+rot||0)%360+360)%360,up=r>135&&r<225;if(!mx&&!up)return str;const swap=(mx?-1:1)*(up?-1:1)<0;
+ return str.replace(/<text ([^>]*)>/g,(m,a)=>{if(/transform=/.test(a))return m;const x=+((a.match(/\bx="([-\d.e]+)"/)||[])[1]||0),y=+((a.match(/\by="([-\d.e]+)"/)||[])[1]||0),T=[];
+  if(mx)T.push(`matrix(-1 0 0 1 ${r2(2*x)} 0)`);if(up)T.push(`rotate(180 ${r2(x)} ${r2(y)})`);
+  if(swap)a=a.replace(/text-anchor="(start|end)"/,(q,v)=>`text-anchor="${v==='start'?'end':'start'}"`);return `<text ${a} transform="${T.join(' ')}">`;});}
 function unmirrorText(str){return str.replace(/<text ([^>]*)>/g,(m,a)=>{if(/transform=/.test(a))return m;const x=+((a.match(/\bx="([-\d.e]+)"/)||[])[1]||0);
  a=a.replace(/text-anchor="(start|end)"/,(q,v)=>`text-anchor="${v==='start'?'end':'start'}"`);return `<text ${a} transform="matrix(-1 0 0 1 ${r2(2*x)} 0)">`;});}
 function objSVG(o,isSel){const D=DEF[o.type];if(!D)return '';const {w,h}=sizeOf(o);
- let s=`<g data-id="${o.id}"${o.type==='mdim'?' data-t="mdim"':''} transform="translate(${o.x} ${o.y}) rotate(${o.rot})${o.mx?' scale(-1 1)':''}">`+(D.sld&&o.type!=='sframe'?`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="transparent"/>`:'')+(o.mx?unmirrorText(D.draw(o)):D.draw(o));
+ let s=`<g data-id="${o.id}"${o.type==='mdim'?' data-t="mdim"':''} transform="translate(${o.x} ${o.y}) rotate(${o.rot})${o.mx?' scale(-1 1)':''}">`+(D.sld&&o.type!=='sframe'?`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="transparent"/>`:'')+(o.mx||(((+o.rot||0)%360+360)%360>135&&((+o.rot||0)%360+360)%360<225)?uprightText(D.draw(o),o.rot,o.mx):D.draw(o));
  if(o.locked)s+=`<circle cx="${w/2-2}" cy="${-h/2+2}" r="2.6" fill="#f59e0b" stroke="#000" stroke-width=".4"/>`;
  if(isSel)s+=`<rect x="${-w/2-2.5}" y="${-h/2-2.5}" width="${w+5}" height="${h+5}" rx="2" fill="rgba(59,130,246,.08)" stroke="#3b82f6" stroke-width="1.6" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>`;
  return s+'</g>'+(XRI?xrLabel(o):'')+(XZI?xzLabel(o):'')+(ABI?abMark(o):'')+(state.tab==='top'&&tdOn()?allDims(o):'')+(state.tab==='top'&&o.p&&o.p.el!=null&&o.p.el!==''?elevLabel(o):'');}
@@ -4114,7 +4128,7 @@ function patchWorld(items){const seen=new Map();for(const n of [...world.childre
   if(n.__s!==str){n.innerHTML=str;n.__s=str;}
   if(n!==cur)world.insertBefore(n,cur);else cur=cur.nextSibling;}
  while(cur){const nx=cur.nextSibling;cur.remove();cur=nx;}}
-function renderNow(){if(HOME_OPEN&&HOME_ST&&state!==HOME_ST)homeClose();docNamePush();ADIC=null;world.style.color=isLight()?'#1f2937':'#e5e7eb';XRI=state.xrShow?xrIndex():null;try{auxSync();}catch(e){}XZI=xzIndex();ABI=state.ab&&state.ab.on?abIndex():null;if(state.tab!=='sld')glandAuto();drawnS=view.s;try{wireLayout();}catch(e){WL=new Map();WG=new Map();}
+function renderNow(){if(HOME_OPEN&&HOME_ST&&state!==HOME_ST)homeClose();docNamePush();ADIC=null;world.style.color=isLight()?'#1f2937':'#e5e7eb';XRI=state.xrShow?xrIndex():null;try{busAlign();}catch(e){}try{auxSync();}catch(e){}XZI=xzIndex();ABI=state.ab&&state.ab.on?abIndex():null;if(state.tab!=='sld')glandAuto();drawnS=view.s;try{wireLayout();}catch(e){WL=new Map();WG=new Map();}
  const fast=state.tab!=='both'&&!(state.tab==='sld'&&sldDark);LODMIN=2.2/view.s;let s,P=null;
  try{if(fast){PIECES=[];content({sel:true});P=PIECES;}else s=layoutSVG()+axesSVG()+content({sel:true});}finally{PIECES=null;}
  const pre=fast?layoutSVG()+axesSVG():'';
@@ -4159,7 +4173,7 @@ function layoutSVG(){const R=layoutRect();if(!R||SHHIDE){TBC=[];return '';}const
  s+=`<text x="${X(26)}" y="${Y(7.5)}" font-size="${4.2*n}" font-family="Arial" font-weight="700" fill="${ln}">${R.L.paper} ${R.L.orient==='P'?'לאורך':'לרוחב'} · 1:${n}</text></g>`;return s;}
 /* The sheet moved (its corner is the origin) so the drawing sits in the middle of
    the drawing frame, above the title block. */
-function placeOnSheet(){const R=layoutRect(),e=drawExt();if(!R||!e)return;const {W,H,n}=R,th=W<230?34:30,aL=25,aR=W-15-(legColW(W)?legColW(W)+3:0),aT=15,aB=H-15-th-6,AW=(aR-aL)*n,AH=(aB-aT)*n,dw=e.x1-e.x0,dh=e.y1-e.y0;
+function placeOnSheet(e0){const R=layoutRect(),e=e0||drawExt();if(!R||!e)return;const {W,H,n}=R,th=W<230?34:30,aL=25,aR=W-15-(legColW(W)?legColW(W)+3:0),aT=15,aB=H-15-th-6,AW=(aR-aL)*n,AH=(aB-aT)*n,dw=e.x1-e.x0,dh=e.y1-e.y0;
  const px=e.x0-(aL*n+(AW-dw)/2),py=e.y0-(aT*n+(AH-dh)/2);state[OKEY()]={x:r2(px),y:r2(py+H*n)};if(dw>AW||dh>AH)toast('השרטוט גדול מהמסגרת בקנה מידה 1:'+n+' — בחר קנה מידה קטן יותר או דף גדול יותר');}
 /* The sheet shown or hidden from the bar; the first time, its settings open. */
 function toggleLayout(){const k=LKEY(),L=state[k];if(!L){layoutDialog();return;}L.on=L.on?0:1;commit();renderNow();if(L.on)fit();syncLayoutBtn();toast(L.on?`דף ייצור מוצג — ${L.paper} 1:${L.scale}`:'דף ייצור מוסתר');}
@@ -5490,8 +5504,8 @@ const LYSTD=[1,1.5,2,2.5,3,4,5,7.5,10,15,20,25,30,40,50,75,100,150,200,250,500];
 function layHandlesSVG(){if(wireMode||measMode||globalLock||SHHIDE||state.tab==='both')return '';const R=layoutRect();if(!R)return '';const {x0,y0,x1,y1}=R,xm=(x0+x1)/2,ym=(y0+y1)/2,k=1/view.s,a=6*k;
  const H=[['tl',x0,y0,'nwse'],['t',xm,y0,'ns'],['tr',x1,y0,'nesw'],['r',x1,ym,'ew'],['br',x1,y1,'nwse'],['b',xm,y1,'ns'],['bl',x0,y1,'nesw'],['l',x0,ym,'ew']];
  const gx=x0+18*k,gy=y0-24*k,r=11*k;
- // with a mouse: no squares — the frame's edges move it and its corners resize it; each lights up under the pointer
- if(matchMedia('(hover:hover)').matches){const c=22*k,cw=3*k,E=`stroke="#ff8c00" stroke-width="${cw}" fill="none" stroke-linecap="round"`;
+ // no squares (mouse or touch): the frame's edges move it and its corners resize it; with a mouse each lights up under the pointer
+ if(true){const c=22*k,cw=3*k,E=`stroke="#ff8c00" stroke-width="${cw}" fill="none" stroke-linecap="round"`;
   const C=[['tl',x0,y0,1,1,'nwse'],['tr',x1,y0,-1,1,'nesw'],['br',x1,y1,-1,-1,'nwse'],['bl',x0,y1,1,-1,'nesw']];
   return `<g class="lyhv"><path data-lymv="1" class="lyed" d="M${x0} ${y0}H${x1}V${y1}H${x0}Z" fill="none" stroke="transparent" stroke-width="${12*k}" style="cursor:move"><title>גרור את המסגרת כדי להזיז את הדף</title></path>`+
    C.map(([h,x,y,dx,dy,cu])=>`<g data-lyh="${h}" class="lyco" style="cursor:${cu}-resize"><title>גרור כדי לשנות את גודל הדף</title><rect x="${x-c*.6}" y="${y-c*.6}" width="${c*1.2}" height="${c*1.2}" fill="transparent"/><path class="lyvis" d="M${x} ${y+dy*c}V${y}H${x+dx*c}" ${E}/></g>`).join('')+
@@ -6204,7 +6218,17 @@ function boundsOf(o){if(o.type==='wire'){const ps=o.pts.map(resolve).filter(Bool
  const {w,h}=sizeOf(o);return [[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].map(([u,v])=>fromLocal(o,u,v));}
 function boundsX(o){const e=DEF[o.type]&&DEF[o.type].ext&&DEF[o.type].ext(o);if(!e)return boundsOf(o);const {w,h}=sizeOf(o);return [[-w/2-e.l,-h/2-e.t],[w/2+e.r,-h/2-e.t],[w/2+e.r,h/2+e.b],[-w/2-e.l,h/2+e.b]].map(([u,v])=>fromLocal(o,u,v));}
 function boundsAll(noUl){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;state.objs.forEach(o=>(noUl&&o.type==='underlay'&&(o.p.exp!=='1'||o.p.hide==='1'))?0:boundsX(o).forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}));if(x0>x1)return {x:-100,y:-100,w:200,h:200};return {x:x0,y:y0,w:x1-x0,h:y1-y0};}
-function fit(){if(shActive()&&shFit())return;const r=svg.getBoundingClientRect(),e0=viewExt();let e=e0;if(e0&&showAxes){const o=ORG();e={x0:Math.min(e0.x0,o.x-30),y0:Math.min(e0.y0,o.y-30),x1:Math.max(e0.x1,o.x+30),y1:Math.max(e0.y1,o.y+30)};}if(!e){view.s=1;view.tx=r.width/2;view.ty=r.height/2;applyView();return;}
+// in page mode "fit" fits the drawing into the page: the page takes the standard scale that holds it and is centred on it
+// the "fit" button: in page mode the page fits the drawing (pageEmpty → just the page); otherwise the drawing fills the screen
+function fitBtn(){if(shActive()&&!SHHIDE&&shFitDrawing())return;fit();}
+// the parts this page holds: those on it, or — when none is — every part not on another page of this document
+function pageExt(){const R=layoutRect(),a=layActive();if(!R)return null;const d=curDoc(),others=(state.lays||[]).filter(l=>l.d===d&&l.id!==a&&l.org).map(l=>{let [W,H]=PAPER[l.paper]||PAPER.A3;if(l.orient==='P')[W,H]=[H,W];const n=+l.scale||1;return {x0:l.org.x,y0:l.org.y-H*n,x1:l.org.x+W*n,y1:l.org.y};});
+ const hit=(b,r)=>b.x1>r.x0&&b.x0<r.x1&&b.y1>r.y0&&b.y0<r.y1,P=state.objs.filter(o=>o.type!=='wire'&&o.type!=='underlay');let L=P.filter(o=>hit(bbW(o),R));if(!L.length)L=P.filter(o=>!others.some(r=>hit(bbW(o),r)));if(!L.length)return null;
+ let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;L.forEach(o=>boundsX(o).forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}));return {x0,y0,x1,y1};}
+function shFitDrawing(){const R=layoutRect(),e=pageExt(),a=layActive(),lay=a&&state.lays.find(l=>l.id===a);if(!R||!e||!lay)return false;const {W,H}=R;
+ const need=Math.max((e.x1-e.x0)/Math.max(40,W-60-(legColW(W)||0)),(e.y1-e.y0)/Math.max(40,H-85))*1.04,n=LYSTD.find(v=>v>=need)||Math.ceil(need);
+ laySet(lay,{scale:n});const [,lk]=LAYDOC.find(x=>x[0]===curDoc());if(state[lk])state[lk].scale=n;placeOnSheet(e);laySync();commit();buildLayTabs();return shFit();}
+function fit(){if(shActive()&&!SHHIDE&&shFit())return;const r=svg.getBoundingClientRect(),e0=viewExt();let e=e0;if(e0&&showAxes){const o=ORG();e={x0:Math.min(e0.x0,o.x-30),y0:Math.min(e0.y0,o.y-30),x1:Math.max(e0.x1,o.x+30),y1:Math.max(e0.y1,o.y+30)};}if(!e){view.s=1;view.tx=r.width/2;view.ty=r.height/2;applyView();return;}
  const top=topBottom()+64,bot=sheetTop()-36,left=44,right=r.width-24,aw=right-left,ah=bot-top,b={x:e.x0,y:e.y0,w:e.x1-e.x0,h:e.y1-e.y0};
  view.s=Math.min(30,Math.max(.04,Math.min(aw/(b.w+20),ah/(b.h+20))));view.tx=left+aw/2-(b.x+b.w/2)*view.s;view.ty=top+ah/2-(b.y+b.h/2)*view.s;applyView();}
 
@@ -6296,7 +6320,7 @@ $('bText').onclick=()=>{if(wireMode||globalLock)return;const o=sel&&get(sel);con
     state.objs.push(L);sel=L.id;commit();renderNow();updateBar();}},{t:'ביטול'}]);
  setTimeout(()=>$('f_newtxt')&&$('f_newtxt').focus(),60);};
 $('bUndo').onclick=undo;$('bRedo').onclick=redo;
-$('bFit').onclick=fit;$('bGrid').onclick=()=>gridDialog();
+$('bFit').onclick=fitBtn;$('bGrid').onclick=()=>gridDialog();
 $('bDoor').onclick=()=>{toggleDoors();updateBar();};$('b3d').onclick=()=>open3D();$('bLockAll').onclick=toggleLockAll;
 /* Keyboard: Delete removes what's selected, Esc lets go, Ctrl+Z / Ctrl+Y undo and redo, Ctrl+A takes all. */
 let NUDGE_T=0;
