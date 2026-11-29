@@ -49,7 +49,7 @@ button{font:inherit;cursor:pointer}
 #topbar .tbNav{flex:none;display:flex;gap:6px}
 #topbar .tbNavB{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--txt);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 #topbar .tbNavB:hover{border-color:var(--amber-light,#ffb547)}#topbar .tbNavB svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-#topbar #tbMenu svg{stroke:var(--amber-light,#ffb547)}#topbar .tbBrand{cursor:pointer}
+#topbar #tbMenu svg{stroke:var(--amber-light,#ffb547)}#topbar #tbMenu{display:none!important} /* the drawing's menu moved to the tool's page-tab row */#topbar .tbBrand{cursor:pointer}
 #cad{position:fixed;inset:calc(var(--topbar-h) + env(safe-area-inset-top)) 0 0 0;width:100%;height:calc(100% - var(--topbar-h) - env(safe-area-inset-top));border:0;background:var(--bg)}
 #gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px 16px;
   background:radial-gradient(120% 70% at 50% 0%,rgba(245,165,36,.16),transparent 60%),repeating-linear-gradient(0deg,var(--grid) 0 1px,transparent 1px 20px),repeating-linear-gradient(90deg,var(--grid) 0 1px,transparent 1px 20px),var(--bg)}
@@ -197,11 +197,11 @@ html.uil .panel p,html.uil .tag{color:#374151;font-weight:500}html.uil .btn{font
 <script src="vendor/firebase/firebase-firestore-compat.js"></script>
 <script>
 'use strict';
-const VERSION = 378;
+const VERSION = 379;
 // Shown at the bottom of the sign-in screen, and as a popup the first time this
 // version runs on a device — update this string whenever VERSION is bumped, to a
 // short line describing what changed.
-const WHATS_NEW = 'בורר תצוגה (אוטומטי / טלפון / טאבלט / מחשב) וסידור חדש לטאבלט; בטלפון חלון "הוספת רכיב" צר ושורה עליונה נקייה; בחד קווי הכיתוב צמוד לסמל.';
+const WHATS_NEW = 'הפרדה: ☰ בשורת הדפים — רק השרטוט (קובץ, ייצוא, דפים, בדיקה); 🏠 / ⚙ למעלה — האפליקציה (הגדרות, שפה, תצוגה, חשבון, אודות).';
 const LAST_VER_KEY = 'ohadcad-last-seen-version';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
