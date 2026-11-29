@@ -4374,7 +4374,7 @@ let RAILUSE={};try{RAILUSE=JSON.parse(localStorage.getItem('ohadcad.railuse')||'
 const railKey=b=>b.dataset&&b.dataset.sb?'sb:'+b.dataset.sb:b.id||'';
 function railOrder(){const R=$('rail');if(!R)return;const on=DEV==='phone';[...R.querySelectorAll('button')].forEach(b=>{const k=railKey(b);if(!on){b.style.order='';return;}
  b.style.order=k==='sb:sim'?-100000:-(RAILUSE[k]||0);});}
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#rail button');if(!b||DEV!=='phone')return;const k=railKey(b);if(!k)return;RAILUSE[k]=(RAILUSE[k]||0)+1;try{localStorage.setItem('ohadcad.railuse',JSON.stringify(RAILUSE));}catch(e){}},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#rail button');if(!b||DEV!=='phone')return;const k=railKey(b);if(!k)return;RAILUSE[k]=(RAILUSE[k]||0)+1;try{localStorage.setItem('ohadcad.railuse',JSON.stringify(RAILUSE));}catch(e){}clearTimeout(railOrder.t);railOrder.t=setTimeout(railOrder,3000);},true);
 function uiModeDialog(){const L=[['auto','🔄 אוטומטי — לפי המכשיר'],['phone','📱 טלפון'],['tablet','📲 טאבלט'],['desktop','🖥 מחשב']];
  modal('תצוגה',`<div class="hint">איך לסדר את המסך. עכשיו: ${({phone:'טלפון',tablet:'טאבלט',desktop:'מחשב'})[DEV]}${UIMODE==='auto'?' (אוטומטי)':''}</div>`,L.map(([k,t])=>({t:(UIMODE===k?'✓ ':'')+t,cls:UIMODE===k?'pri':'',fn:()=>{UIMODE=k;try{localStorage.setItem('ohadcad.uimode',k);}catch(e){}setTimeout(()=>{devApply();try{phoneLayout();}catch(e){}try{layPos();}catch(e){}try{fit();}catch(e){}if(HOME_OPEN)homeOpen(1);},30);}})).concat([{t:'סגור'}]));}
 function phoneLayout(){setTimeout(()=>{try{railOrder();}catch(e){}},50);const st=$('saveSt'),D=$('docTabs'),R=$('rail'),tb=document.querySelector('#top .tbtns');if(!st||!D||!tb||!R)return;
@@ -4757,6 +4757,8 @@ function itemBtn(ti,gi,ii,e){const fv=favList(LIB[ti]?.sld?'sld':'panel').includ
 // a library item's picture, made once per item (and colour, for parts drawn in the chosen colour)
 const THC=new WeakMap();function thumbOf(e){const k=ACC.includes(e.t)?curColor:'';let m=THC.get(e);if(!m){m={};THC.set(e,m);}return m[k]??(m[k]=thumbSVG(mkObj(e,true)));}
 function openPanel(m,title){if(m==='props')PANEL_SEL=sel||null;pMode=m;$('panel').classList.remove('hidden');$('panel').classList.toggle('lib',m==='lib');$('panel').classList.toggle('half',m==='props'&&innerWidth<600);$('libWrap').style.display=m==='lib'?'':'none';$('propsBody').style.display=m==='props'?'':'none';$('pTitle').textContent=title||'';if(m==='lib')buildSheet();updateBar();}
+// a tap on the drawing closes the open library (a drag from it keeps working: that starts on the panel)
+svg.addEventListener('pointerdown',()=>{if(pMode==='lib'&&!(typeof SHP!=='undefined'&&SHP))closePanel();},true);
 function closePanel(){pMode=null;$('panel').classList.add('hidden');updateBar();}
 $('pClose').onclick=closePanel;
 $('rAdd').onclick=$('libStrip').onclick=()=>{if(pMode==='lib')closePanel();else{if(wireMode)setWire(false);openPanel('lib','הוספת רכיב');}};
@@ -5513,7 +5515,7 @@ function layManager(){laySync();const STD=[1,2,2.5,5,10,15,20,25,50,75,100,200],
 let LYSIG='';function buildLayTabs(){const B=$('lyTabs');if(!B)return;laysInit();laySync();const a=layActive(),one=state.tab!=='both';const sig=JSON.stringify([SHL,SHL?[panelObjs().length>0,topObjs().length>0,sldObjs().length>0]:0,a,curDoc(),state.lays.map(e=>[e.id,e.d,e.name,e.paper,e.scale])]);if(sig===LYSIG&&B.firstChild)return;LYSIG=sig;
  const cd=curDoc();let h=SHL?[['panel','🗄','חזית לוח',()=>panelObjs()],['top','📐','היטל על',()=>topObjs()],['sld','⚡','חד קווי',()=>sldObjs()]].filter(([d,,,f])=>!state.lays.some(l=>l.d===d)&&f().length).map(([d,ic,l0])=>`<button data-ly="m:${d}" class="doc${cd===d&&!a?' on':''}" title="ל${l0} עוד אין דף — לחיצה מניחה עליו דף">${ic}<span class="lyl"> ${l0} ＋דף</span></button>`).join(''):[['panel','🗄','חזית לוח'],['top','📐','היטל על'],['sld','⚡','חד קווי'],['both','◧','משולב']].map(([d,ic,l0])=>`<button data-ly="m:${d}" class="doc${cd===d&&!a?' on':''}${cd===d&&a?' cur':''}" title="${{panel:'חזית לוח',sld:'חד קווי',top:'היטל על — תוכנית החדרים מלמעלה',both:'חזית וחד קווי יחד'}[d]} — השרטוט עצמו, בלי דף">${ic}<span class="lyl"> ${l0}</span></button>`).join('')+'<span class="lysep"></span>';
  state.lays.forEach((e,li)=>{h+=`<button data-ly="${e.id}" class="${a===e.id?'on':''}" title="${esc(e.name)} — ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל על':'חזית לוח'} · ${e.paper} 1:${e.scale}\nלחיצה כפולה: שם, הגדרות, מחיקה">${e.d==='sld'?'⚡':e.d==='top'?'📐':'🗄'} <b class="lyn" dir="ltr">${li+1}/${state.lays.length}</b> <bdi>${esc(e.name)}</bdi> <span class="lyk">· ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל על':'חזית לוח'}</span><span class="lyks">· ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל':'חזית'}</span><small dir="ltr">${e.paper} 1:${e.scale}</small></button>`;});
- h+=`<button class="add" data-ly="add" title="דף חדש — חד קווי / היטל על / חזית לוח">＋</button>`+(SHL?'':`<button class="add" data-ly="mgr" title="ניהול דפים — שיוך למסמך, שם, גודל, קנה מידה, סדר ומחיקה">📑</button>`);B.innerHTML=h;layPos();}
+ h+=`<button class="add" data-ly="add" title="דף חדש — חד קווי / היטל על / חזית לוח">＋</button><button class="add lyshare" data-ly="share" title="שיתוף — PDF או תמונה של הדף">⋮</button>`+(SHL?'':`<button class="add" data-ly="mgr" title="ניהול דפים — שיוך למסמך, שם, גודל, קנה מידה, סדר ומחיקה">📑</button>`);B.innerHTML=h;layPos();}
 // the page tabs sit along the top of the drawing area (like QElectroTech), under the top bars and the ruler
 function layPos(){const B=$('lyTabs');if(!B)return;document.body.classList.toggle('favcol',!PHONE_MQ.matches);const FC=document.body.classList.contains('favcol');let y=0;['top','docTabs',...(FC?[]:['favBar']),'tabs','rulX'].forEach(id=>{const e=$(id);if(!e)return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||!r.height||r.top>innerHeight/2)return;y=Math.max(y,r.bottom);});
  const fw=FC?($('favBar').getBoundingClientRect().width||0):0;B.style.top=Math.round(y)+'px';B.style.bottom='auto';B.style.left='0';B.style.right=Math.round(fw)+'px';B.style.height='';B.classList.remove('glued');B.classList.add('qtop');B.style.maxWidth='none';const sb=$('sbar'),ph=PHONE_MQ.matches;if(sb){sb.classList.toggle('qtop',!ph);if(!ph){const bh=B.offsetHeight||34,sh=sb.offsetHeight||30;sb.style.top=Math.round(y+(bh-sh)/2)+'px';sb.style.setProperty('right',Math.round(fw+10)+'px','important');B.style.setProperty('padding-right',(sb.getBoundingClientRect().width+20)+'px','important');}else{sb.style.top='';B.style.paddingRight='';}}
@@ -5575,10 +5577,28 @@ function layAddMenu(btn){let m=$('lyAddM');if(m){m.parentNode.removeChild(m);ret
  const off=e=>{if(m.contains(e.target))return;close();},close=()=>{document.removeEventListener('pointerdown',off,true);document.removeEventListener('keydown',esc_,true);m.parentNode&&m.parentNode.removeChild(m);},esc_=e=>{if(e.key==='Escape')close();};
  m.addEventListener('click',e=>{const b=e.target.closest('[data-lad]');if(!b)return;close();layAddBlank(b.dataset.lad);});
  setTimeout(()=>{document.addEventListener('pointerdown',off,true);document.addEventListener('keydown',esc_,true);},0);}
+// ⋮ share: the drawing's PDF (every page) or a picture of the shown page, through the device's share sheet
+// (WhatsApp, mail…); where there is none it downloads. The file is made first, then a tap on "שתף" shares it,
+// so the share keeps a fresh user tap however long the file took
+function layShareMenu(btn){let m=$('lyAddM');if(m){m.parentNode.removeChild(m);return;}m=document.createElement('div');m.id='lyAddM';
+ m.innerHTML=`<button data-sh="pdf">📄 שתף PDF</button><button data-sh="img">🖼 שתף תמונה של הדף</button>`;const r=btn.getBoundingClientRect();
+ Object.assign(m.style,{top:Math.round(r.bottom+2)+'px',left:Math.round(Math.min(r.left,innerWidth-170))+'px'});document.body.appendChild(m);
+ const close=()=>{document.removeEventListener('pointerdown',off,true);m.parentNode&&m.parentNode.removeChild(m);},off=e=>{if(!m.contains(e.target))close();};
+ m.addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;close();shareDoc(b.dataset.sh);});setTimeout(()=>document.addEventListener('pointerdown',off,true),0);}
+async function shareDoc(kind){toast(kind==='pdf'?'מכין PDF…':'מכין תמונה…');let file;
+ try{const P=await makePdf(Object.assign(pdfDefaults(),{_ret:1}));if(!P||!P.svgs||!P.svgs.length){toast('אין מה לשתף');return;}const base=P.fname.replace(/\.pdf$/,'');
+  if(kind==='pdf')file=new File([await pdfBlob(P)],P.fname,{type:'application/pdf'});
+  else{const a=layActive(),ix=Math.max(0,Math.min(P.svgs.length-1,(state.lays||[]).filter(l=>P.svgs.length>=1).findIndex(l=>l.id===a))),[w,h]=P.SZ[ix];
+   const url=await svgToJpeg(P.svgs[ix],w,h,Math.max(120,Math.min(220,Math.floor(25.4*Math.sqrt(24e6/(w*h)))))),bl=await (await fetch(url)).blob();file=new File([bl],base+'.jpg',{type:'image/jpeg'});}}
+ catch(e){toast('לא הצלחתי להכין את הקובץ');return;}
+ const can=navigator.canShare&&navigator.canShare({files:[file]});
+ if(!can){saveFile(file.name,file);return;}
+ modal('שיתוף',`<div class="hint">${esc(file.name)} מוכן.</div>`,[{t:'📤 שתף',cls:'pri',fn:()=>{navigator.share({files:[file],title:state.name||file.name}).catch(()=>{});}},{t:'⬇ הורד',fn:()=>saveFile(file.name,file)},{t:'סגור'}]);}
 let lyLast=null,lyT=0;
 $('lyTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ly]');if(!b)return;const k=b.dataset.ly,now=Date.now();
  if(k==='mgr'){layManager();return;}
  if(k===lyLast&&now-lyT<450&&k!=='add'&&!k.startsWith('m:')){lyLast=null;layManager();return;}lyLast=k;lyT=now;
+ if(k==='share'){layShareMenu(b);return;}
  if(k==='add'&&SHL){layAddMenu(b);return;}
  if(SHL&&k.startsWith('m:')){const d=k.slice(2);if(curDoc()!==d)switchDoc(d);layAddBlank();return;}
  if(k.startsWith('m:')){const d=k.slice(2);if(curDoc()!==d)switchDoc(d);layModel();}else if(k==='add'){const d=curDoc();if(d!=='both'){layAdd(d);return;}modal('דף ייצור חדש','<div class="hint">לאיזה מסמך?</div>',[{t:'🗄 חזית לוח',cls:'pri',fn:()=>{setTimeout(()=>layAdd('panel'),30);}},{t:'⚡ חד קווי',fn:()=>{setTimeout(()=>layAdd('sld'),30);}},{t:'📐 היטל על',fn:()=>{setTimeout(()=>layAdd('top'),30);}},{t:'ביטול'}]);}
@@ -7771,7 +7791,7 @@ async function makePdf(t){toast('מכין תצוגה…');
   s+=`<line x1="${colN}" y1="${32}" x2="${colN}" y2="${y}" stroke="#000" stroke-width=".2"/><line x1="${colQ}" y1="${32}" x2="${colQ}" y2="${y}" stroke="#000" stroke-width=".2"/>`;
   svgs.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">${pageFrame(W,H,true)}${s}${tb.s}</svg>`);SZ.push([W,H]);});
  const fname=((t.dwgno?t.dwgno+'_':'')+(t.title||'panel')).replace(/[\\/:*?"<>|]+/g,'_')+'.pdf';
- showPreview({svgs,SZ,W,H,fname,t});}
+ if(t&&t._ret)return {svgs,SZ,W,H,fname,t};showPreview({svgs,SZ,W,H,fname,t});}
 async function pdfBlob(P){const {svgs,SZ}=P;const imgs=[];for(let i=0;i<svgs.length;i++){const [w,h]=SZ[i],dpi=Math.max(150,Math.min(300,Math.floor(25.4*Math.sqrt(32e6/(w*h)))));imgs.push(await svgToJpeg(svgs[i],w,h,dpi));}
  await loadJsPDF();const {jsPDF}=window.jspdf;const [w0,h0]=SZ[0];const pdf=new jsPDF({orientation:w0>h0?'landscape':'portrait',unit:'mm',format:[w0,h0]});imgs.forEach((im,i)=>{const [w,h]=SZ[i];if(i)pdf.addPage([w,h],w>h?'landscape':'portrait');pdf.addImage(im,'JPEG',0,0,w,h);});return pdf.output('blob');}
 async function pdfDownload(P){const {svgs,SZ,fname}=P;toast('מכין PDF…');
