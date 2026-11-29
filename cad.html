@@ -382,6 +382,29 @@ body > #saveSt.qsave{position:fixed;z-index:6;margin:0}
 #lyTabs .lyks{display:none}
 .lyhv .lyvis{opacity:0;transition:opacity .12s}.lyhv .lyco:hover .lyvis{opacity:1}
 .lyhv .lyed:hover{stroke:rgba(255,140,0,.35)}
+/* tablet: one toolbar row that scrolls, slim recents (icons only), icon-only switches, small feedback button */
+body.dev-tablet{--toph:64px!important}
+body.dev-tablet #top{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+body.dev-tablet #top::-webkit-scrollbar{display:none}
+body.dev-tablet #rail{order:initial!important;flex:1 1 auto!important;height:100%!important;border-top:0!important}
+body.dev-tablet.favcol{--favw:66px!important}
+body.dev-tablet #favBar .item.fav .nm{display:none!important}
+body.dev-tablet #favBar .item.fav{width:52px!important;padding:2px!important;justify-content:center}
+body.dev-tablet #favBar .favlbl{font-size:0}body.dev-tablet #favBar .favlbl::before{content:'🕘';font-size:15px}
+body.dev-tablet #sbar.qtop .lbl{display:none}
+body.dev-tablet #sbar.qtop button{padding:4px 8px!important}
+body.dev-tablet #libStrip span{display:none!important}
+body.dev-tablet #fbBtn span{display:none}body.dev-tablet #fbBtn{padding:0 9px}
+/* phone: a narrower add-part panel, a recents heading that does not stick, a slimmer top row with the logo */
+body.dev-phone #panel.lib:not(.half){width:min(62vw,380px)!important;left:auto!important;right:0!important}
+body.dev-phone #panel.lib .item{min-height:0}
+body.dev-phone #panel.lib .item .th{width:54px!important;height:44px!important}
+body.dev-phone #panel.lib .item .nm,body.dev-phone #panel.lib .item div:last-child{font-size:12.5px}
+#sheetBody .grp.nost{position:static!important}
+body.dev-phone #selInfo #hello,body.dev-phone #hello:not(:empty){display:none!important}
+body.dev-phone #selInfo::before{content:'';width:30px;height:30px;flex:none;background:url(icons/icon.svg) center/contain no-repeat;border-radius:7px}
+body.dev-phone #top .tbtns #bUndo,body.dev-phone #top .tbtns #bRedo{width:32px!important;min-width:32px!important;height:34px!important;padding:0!important}body.dev-phone #top .tbtns{padding:1px!important;gap:0!important}
+body.dev-phone #top .tbtns #bUndo svg,body.dev-phone #top .tbtns #bRedo svg{width:19px!important;height:19px!important}
 #lyTabs .lyn{font:700 11px "JetBrains Mono",monospace;opacity:.8;margin:0 2px}
 @media (max-width:600px){#sbar button{padding:5px 7px;font-size:12px}#sbar #coord{font-size:11px;padding:3px 6px}}
 @media (pointer:coarse){#sbar [data-sb=cross]{display:none}#sbar #coord{display:none}}
@@ -2570,7 +2593,7 @@ const sT=(x,y,s,size=9,w=700,anchor='middle')=>txt(x,y,s,size,SK,w,anchor);
 const IO=()=>[[0,-30,''],[0,30,'']],TOP=()=>[[0,-30,'']];
 const motKlixon=(x,y)=>`<g>${sL(x+14,y,x+8,y,1.4)}${sL(x+14,y+8,x+8,y+8,1.4)}${sL(x+8,y+8,x+11,y-1,1.4)}${sL(x+8,y,x+12,y,1.4)}${txt(x+1,y+4,'ϑ',6,SK,700)}</g>`;
 const motPtc=(x,y)=>`<g>${sL(x+14,y,x+10,y)}${sL(x+14,y+8,x+10,y+8)}${sR(x+3,y-2,7,12,'#fff',1.2)}${sL(x+1,y+10,x+12,y-2,1)}${txt(x-1,y+4,'t°',5,SK,700)}</g>`;
-function sLbl(o,w){const ls=[[o.p.tag,9,700],[o.p.rating,7.5,400],[o.p.desc,7.5,400]].filter(l=>l[0]);const x=w/2+5;return ls.map((l,i)=>txt(x,-10+i*10.5,l[0],l[1],SK,l[2],'start')).join('');}
+function sLbl(o,w){const ls=[[o.p.tag,9,700],[o.p.rating,7.5,400],[o.p.desc,7.5,400]].filter(l=>l[0]);const x=w/2+5;return ls.length?`<g class="slb" data-bx="${x}">`+ls.map((l,i)=>txt(x,-10+i*10.5,l[0],l[1],SK,l[2],'start')).join('')+'</g>':'';}
 // A switching contact: the fixed contact's mark tells breaker / isolator / contactor / switch.
 function sSwitch(mark){let s=(mark==='bc'?sL(0,-30,0,-17):sL(0,-30,0,-12))+sL(0,12,0,30)+sL(0,12,-11,-13);
  if(mark==='x')s+=sL(-4,-16,4,-8)+sL(-4,-8,4,-16);
@@ -4292,7 +4315,48 @@ function firstFree(r,o){const L=r.p.len,hw=sizeOf(o).w/2;const iv=[];for(const q
  iv.sort((a,b)=>a[0]-b[0]);let u=-L/2+hw;for(const [a,b] of iv){if(u+hw<=a+.01)break;u=Math.max(u,b+hw);}return u+hw<=L/2+.01?u:null;}
 function topBottom(){if(document.body.classList.contains('favcol')){let y=0;['top','docTabs'].forEach(id=>{const e=$(id);if(!e)return;const r=e.getBoundingClientRect();if(r.height&&r.top<innerHeight/2&&getComputedStyle(e).display!=='none')y=Math.max(y,r.bottom);});return y;}const f=$('favBar'),r=f&&f.getBoundingClientRect();return r&&r.height?r.bottom:$('top').getBoundingClientRect().bottom;}
 /* phones: the save state rides in the top row (the file / export row is hidden there) */
-const PHONE_MQ=matchMedia('(max-width:600px) and (min-height:501px)');
+/* display mode: auto (by the device) / phone / tablet / desktop — localStorage ohadcad.uimode. The phone layout's
+   CSS blocks (@media phone portrait, and their "not" partners) are rewritten once into body.dev-phone /
+   body:not(.dev-phone) rules in place, so the phone layout follows the chosen mode, not only the width; PHONE_MQ
+   keeps its .matches / change listener shape for the code that reads it. The shell gets html[data-dev]. */
+/* single-line labels sit close to their symbol: sLbl's block (g.slb) is moved in to 4 units right of the symbol's
+   own drawing (its rightmost ink, read from the drawn elements), never further out than before */
+function inkRight(str){let m=-1e9;const num=(a,k)=>{const r=a.match(new RegExp('(?:^|\\s)'+k+'="([-\\d.e]+)"'));return r?+r[1]:null;};
+ str.replace(/<(line|circle|ellipse|rect|path|polyline|polygon|text)\b([^>]*)>([^<]*)/g,(q,tag,a,inner)=>{
+  if(tag==='line')m=Math.max(m,num(a,'x1')??-1e9,num(a,'x2')??-1e9);
+  else if(tag==='circle'){const c=num(a,'cx')||0,r=num(a,'r')||0;m=Math.max(m,c+r);}
+  else if(tag==='ellipse'){const c=num(a,'cx')||0,r=num(a,'rx')||0;m=Math.max(m,c+r);}
+  else if(tag==='rect'){const x=num(a,'x'),w=num(a,'width');if(x!=null)m=Math.max(m,x+(w||0));}
+  else if(tag==='text'){const x=num(a,'x');if(x==null)return;const fs=num(a,'font-size')||6,n=String(inner).length,an=(a.match(/text-anchor="(\w+)"/)||[])[1]||'start';m=Math.max(m,an==='end'?x:an==='middle'?x+n*fs*.3:x+n*fs*.6);}
+  else if(tag==='polyline'||tag==='polygon'){const P=((a.match(/points="([^"]*)"/)||[])[1]||'').trim().split(/[\s,]+/).map(Number);for(let i=0;i<P.length;i+=2)if(isFinite(P[i]))m=Math.max(m,P[i]);}
+  else{const d=(a.match(/\sd="([^"]*)"/)||[])[1];if(!d)return;const T=d.match(/[a-zA-Z]|-?[\d.]+(?:e-?\d+)?/g)||[];let c='M',x=0,y=0,i=0;const nx=()=>+T[i++];
+   while(i<T.length){if(/[a-zA-Z]/.test(T[i])){c=T[i++];if(c==='z'||c==='Z')continue;}const rel=c===c.toLowerCase(),C=c.toUpperCase();
+    if(C==='M'||C==='L'||C==='T'){const a1=nx(),b1=nx();x=rel?x+a1:a1;y=rel?y+b1:b1;m=Math.max(m,x);}
+    else if(C==='H'){const a1=nx();x=rel?x+a1:a1;m=Math.max(m,x);}
+    else if(C==='V'){const b1=nx();y=rel?y+b1:b1;}
+    else if(C==='C'){const v=[nx(),nx(),nx(),nx(),nx(),nx()];m=Math.max(m,rel?x+Math.max(v[0],v[2],v[4]):Math.max(v[0],v[2],v[4]));x=rel?x+v[4]:v[4];y=rel?y+v[5]:v[5];}
+    else if(C==='S'||C==='Q'){const v=[nx(),nx(),nx(),nx()];m=Math.max(m,rel?x+Math.max(v[0],v[2]):Math.max(v[0],v[2]));x=rel?x+v[2]:v[2];y=rel?y+v[3]:v[3];}
+    else if(C==='A'){const v=[nx(),nx(),nx(),nx(),nx(),nx(),nx()];const ex=rel?x+v[5]:v[5];m=Math.max(m,ex,Math.min(x,ex)+v[0]*2>Math.max(x,ex)?(x+ex)/2+v[0]:Math.max(x,ex));x=ex;y=rel?y+v[6]:v[6];}
+    else i++;}}});return m;}
+function lblTight(out){const k=out.indexOf('<g class="slb" data-bx="');if(k<0)return out;const e=out.indexOf('</g>',k);if(e<0)return out;const rest=out.slice(0,k)+out.slice(e+4),bx=+(out.slice(k).match(/data-bx="([-\d.]+)"/)||[])[1];
+ const ir=inkRight(rest);if(!isFinite(ir)||ir<-1e8||!isFinite(bx))return out;const nx=Math.max(ir+4,5);if(nx>=bx-.5)return out;
+ return out.slice(0,k)+`<g class="slb" transform="translate(${r2(nx-bx)} 0)"`+out.slice(k+'<g class="slb"'.length);}
+Object.keys(DEF).forEach(t=>{const D=DEF[t];if(!D||!D.sld||typeof D.draw!=='function'||D._lt)return;const f=D.draw;D.draw=o=>lblTight(f(o));D._lt=1;});
+const PHONE_MQ0=matchMedia('(max-width:600px) and (min-height:501px)'),DEVL=[];let UIMODE='auto';try{UIMODE=localStorage.getItem('ohadcad.uimode')||'auto';}catch(e){}
+function devCalc(){if(UIMODE==='phone'||UIMODE==='tablet'||UIMODE==='desktop')return UIMODE;if(PHONE_MQ0.matches)return 'phone';return matchMedia('(pointer:coarse)').matches&&Math.max(innerWidth,innerHeight)<=1400?'tablet':'desktop';}
+let DEV=devCalc();
+function devApply(){const d=devCalc(),ch=d!==DEV;DEV=d;['phone','tablet','desktop'].forEach(k=>document.body.classList.toggle('dev-'+k,k===d));try{parent.document.documentElement.dataset.dev=d;}catch(e){}
+ if(ch)DEVL.forEach(f=>{try{f();}catch(e){}});}
+(function devCss(){const PHQ=/max-width:\s*600px\)\s*and\s*\(min-height:\s*501px/;
+ const split=t=>{const o=[];let d=0,c='';for(const ch of t){if(ch==='('||ch==='[')d++;else if(ch===')'||ch===']')d--;if(ch===','&&!d){o.push(c);c='';}else c+=ch;}o.push(c);return o.map(x=>x.trim()).filter(Boolean);};
+ const pref=(sel,pre)=>split(sel).map(x=>/^:root\b/.test(x)?pre+x.slice(5):/^body(?![-\w])/.test(x)?pre+x.slice(4):pre+' '+x).join(',');
+ const conv=(r,pre)=>r.type===1?`${pref(r.selectorText,pre)}{${r.style.cssText}}`:r.type===4?`@media ${r.conditionText||r.media.mediaText}{${[...r.cssRules].map(q=>conv(q,pre)).join('')}}`:r.cssText;
+ for(const sh of document.styleSheets){let R;try{R=sh.cssRules;}catch(e){continue;}for(let i=R.length-1;i>=0;i--){const r=R[i];if(r.type!==4)continue;const c=r.conditionText||r.media.mediaText;if(!PHQ.test(c))continue;
+  const pre=/^\s*not\b/.test(c)?'body:not(.dev-phone)':'body.dev-phone',L=[...r.cssRules].map(q=>conv(q,pre));sh.deleteRule(i);for(let k=L.length-1;k>=0;k--){try{sh.insertRule(L[k],i);}catch(e){}}}}})();
+const PHONE_MQ={get matches(){return DEV==='phone';},addEventListener:(t,f)=>DEVL.push(f)};
+devApply();addEventListener('resize',devApply);try{PHONE_MQ0.addEventListener('change',devApply);}catch(e){}
+function uiModeDialog(){const L=[['auto','🔄 אוטומטי — לפי המכשיר'],['phone','📱 טלפון'],['tablet','📲 טאבלט'],['desktop','🖥 מחשב']];
+ modal('תצוגה',`<div class="hint">איך לסדר את המסך. עכשיו: ${({phone:'טלפון',tablet:'טאבלט',desktop:'מחשב'})[DEV]}${UIMODE==='auto'?' (אוטומטי)':''}</div>`,L.map(([k,t])=>({t:(UIMODE===k?'✓ ':'')+t,cls:UIMODE===k?'pri':'',fn:()=>{UIMODE=k;try{localStorage.setItem('ohadcad.uimode',k);}catch(e){}setTimeout(()=>{devApply();try{phoneLayout();}catch(e){}try{layPos();}catch(e){}try{fit();}catch(e){}if(HOME_OPEN)homeOpen(1);},30);}})).concat([{t:'סגור'}]));}
 function phoneLayout(){const st=$('saveSt'),D=$('docTabs'),R=$('rail'),tb=document.querySelector('#top .tbtns');if(!st||!D||!tb||!R)return;
  if(PHONE_MQ.matches){if(st.parentNode!==$('top'))$('top').insertBefore(st,tb);[...D.children].forEach(el=>{if(el.classList.contains('ddbtn')||el===st)return;el.dataset.ph='1';R.appendChild(el);});}
  else{R.querySelectorAll('[data-ph]').forEach(el=>{delete el.dataset.ph;D.appendChild(el);});if(st.parentNode!==document.body)document.body.appendChild(st);try{layPos();}catch(e){}}}
@@ -4654,7 +4718,7 @@ function buildSheet(){buildTabs();const q=libQ.trim().toLowerCase();
  const T=LIB[curTab]||{groups:[]};let h=`<div class="libview"><button data-lv="list" class="${LIBLIST?'on':''}">☰ רשימה</button><button data-lv="grid" class="${LIBLIST?'':'on'}">▦ משבצות</button></div><div class="hint ldhint">✋ ${matchMedia('(pointer:coarse)').matches?'החזק רגע על רכיב וגרור אותו':'גרור רכיב'} אל השרטוט כדי למקם אותו בדיוק — או ${matchMedia('(pointer:coarse)').matches?'הקש':'לחץ'} עליו להוספה אוטומטית</div>`+`<div class="libtools"><button data-fold="open">פתח הכל</button><button data-fold="close">סגור הכל</button></div>`;
  // phones: the recent parts head the library (there is no recents strip there)
  if(PHONE_MQ.matches){const ks=state.tab==='both'?['panel','sld']:[state.tab==='sld'?'sld':state.tab==='top'?'top':'panel'],R=[];ks.forEach(k=>recList(k).forEach(n=>{const f=favFind(k,n);if(f)R.push(f);}));
-  if(R.length)h+=`<div class="grp">🕘 אחרונים</div><div class="grid">`+R.map(([ti,gi,ii,e])=>itemBtn(ti,gi,ii,e)).join('')+`</div>`;}
+  if(R.length)h+=`<div class="grp nost">🕘 אחרונים</div><div class="grid">`+R.map(([ti,gi,ii,e])=>itemBtn(ti,gi,ii,e)).join('')+`</div>`;}
  // every section of this view as a folding heading; open ones show their groups
  const tabs=LIB.map((t,i)=>[t,i]).filter(([t])=>inDoc(t)&&!t.draw);
  tabs.forEach(([T2,ti])=>{const open=LOPEN.has(T2.tab),cnt=T2.groups.reduce((n,g)=>n+g.items.length,0);
@@ -4854,7 +4918,7 @@ async function homeOpen(keepSide){HOME_OPEN=true;HOME_ST=state;document.body.cla
  const mine=me?ds.filter(d=>d.createdBy===me.label).length:0,lk=Object.keys(loc);
  const row=(k,ic,lb,st,on)=>`<button class="srow" data-hs="${k}"><span class="ic">${ic}</span><span class="lb">${lb}</span>${st!=null?`<span class="st${on?' on':''}">${st}</span>`:''}</button>`;
  const shm=SH&&SH.menu?SH.menu():[];HSM=shm;
- const side=`<div class="shade" data-h="sclose"></div><div class="side"><button class="sclose" data-h="sclose">✕ סגור</button><div class="box"><h4>⚙ הגדרות</h4>${row('ui',uiLight()?'☀':'🌙','צבע האפליקציה',uiLight()?'בהיר':'כהה',true)}${row('pro','🎨','עיצוב',uiPro()?'חדש':'קלאסי',uiPro())}${row('lang','🌐','שפה',uiLang()==='en'?'English':'עברית',true)}${row('disp','🔤','גופן והגדלה',null)}${row('tb','🧰','סידור כפתורי הסרגלים',null)}${row('terms','◉','הדגשת נקודות חיבור',showTerms?'דלוק':'כבוי',showTerms)}${row('axes','✛','צירים וסרגלים',showAxes?'דלוק':'כבוי',showAxes)}${SH&&SH.prefs&&SH.prefs.test?row('sync','☁','בדיקת סנכרון בין מכשירים',null):''}</div>
+ const side=`<div class="shade" data-h="sclose"></div><div class="side"><button class="sclose" data-h="sclose">✕ סגור</button><div class="box"><h4>⚙ הגדרות</h4>${row('dev','📲','תצוגה',UIMODE==='auto'?'אוטומטי':({phone:'טלפון',tablet:'טאבלט',desktop:'מחשב'})[UIMODE],true)}${row('ui',uiLight()?'☀':'🌙','צבע האפליקציה',uiLight()?'בהיר':'כהה',true)}${row('pro','🎨','עיצוב',uiPro()?'חדש':'קלאסי',uiPro())}${row('lang','🌐','שפה',uiLang()==='en'?'English':'עברית',true)}${row('disp','🔤','גופן והגדלה',null)}${row('tb','🧰','סידור כפתורי הסרגלים',null)}${row('terms','◉','הדגשת נקודות חיבור',showTerms?'דלוק':'כבוי',showTerms)}${row('axes','✛','צירים וסרגלים',showAxes?'דלוק':'כבוי',showAxes)}${SH&&SH.prefs&&SH.prefs.test?row('sync','☁','בדיקת סנכרון בין מכשירים',null):''}</div>
   ${shm.length?`<div class="box"><h4>👤 חשבון</h4>${shm.map((m,i)=>row('acc'+i,/התנתק/.test(m[0])?'⎋':/משתמש/.test(m[0])?'👥':/ייבוא/.test(m[0])?'⬇':/שנמחקו/.test(m[0])?'♻':'•',esc(String(m[0]).replace(/^[^\p{L}\d(]+/u,'')),null)).join('')}</div>`:''}
   <div class="box" style="font-size:12.5px;color:var(--mut);line-height:1.7">${me&&me.label?esc(me.label)+'<br>':''}${SH&&SH.version?'גרסה '+esc(SH.version):''}</div></div>`;
  H.innerHTML=`<div class="hwrap"><div class="htop"><img src="icons/${uiLight()?'wordmark-light':'wordmark-dark'}.svg" alt="OhadCad"><div class="hello">${me&&me.label?'שלום, '+esc(me.label):''}</div><button class="hset" data-h="set" title="הגדרות וחשבון">${ico('gear')}</button></div>
@@ -4882,7 +4946,7 @@ function homeSettings(){homeOpen(1);const H=$('home');if(H)H.classList.add('sope
 async function homeClick(e){const hd=e.target.closest('[data-hdel]');if(hd){e.stopPropagation();homeDel(hd.dataset.hdel);return;}const mv=e.target.closest('[data-hmv]');if(mv){e.stopPropagation();foldPick(mv.dataset.hmv,homeRefresh);return;}const hs=e.target.closest('[data-hstar]');if(hs){e.stopPropagation();favDocToggle(hs.dataset.hstar);homeRefresh();return;}
  const hf=e.target.closest('[data-hf]');if(hf){HOME_FOLD=HOME_FOLD===hf.dataset.hf?null:hf.dataset.hf;homeRefresh();return;}const sr=e.target.closest('[data-hs]');if(sr){const k=sr.dataset.hs;
   if(k==='ui'){toggleUI();homeOpen(1);}else if(k==='pro'){togglePro();homeOpen(1);}else if(k==='lang')toggleLang();else if(k==='terms'){toggleTerms();homeOpen(1);}else if(k==='axes'){toggleAxes();homeOpen(1);}
-  else if(k==='disp')displayDialog();else if(k==='tb')tbEditor();else if(k==='sync')prefsCheck();
+  else if(k==='disp')displayDialog();else if(k==='dev')uiModeDialog();else if(k==='tb')tbEditor();else if(k==='sync')prefsCheck();
   else if(k.startsWith('acc')){const m=HSM[+k.slice(3)];if(m&&m[1])m[1]();}return;}
  const b=e.target.closest('[data-h],[data-hopen],[data-hloc]');if(!b)return;
  if(b.dataset.hopen){const id=b.dataset.hopen;homeClose();if(id!==cloudId)await openCloudDoc(id).catch(()=>toast('לא הצלחתי לפתוח את השרטוט'));return;}
@@ -6758,7 +6822,7 @@ function openDrawer(){const T=(ic,n,fn,tip,on)=>({ic,n,fn,tip:tip||n,on:!!on});
    T('num','מספור חוטים',numberWires,'מספר חוטים לפי נקודות פוטנציאל'),T('tag','מספרי חוטים',toggleWN,'הצג / הסתר את מספרי החוטים',state.wnShow),T('table','טבלאות',()=>wireTables(),'טבלאות חוטים, מהדקים וכבלים'),T('labels','מדבקות',printLabels,'מדבקות מספרי חוטים'),
    T('cloudr','As-Built',abList,state.ab&&state.ab.on?'As-Built פעיל — רשימת שינויים / קבלה':'התחל As-Built: סימון שינויים בענן',state.ab&&state.ab.on)]},
   {k:'bg',t:'רקע לשרטוט',it:[T('png','ייבוא רקע',ulImport,'ייבוא תמונה / PDF / DXF כרקע'),T('layers','ניהול רקעים',ulManager,'תמונות רקע — נעילה, שקיפות, כיול')]},
-  {k:'view',t:'תצוגה',it:[T('gear','הגדרות',displayDialog,'גופן והגדלה'),T(uiLight()?'moon':'sun',uiLight()?'מצב כהה':'מצב בהיר',toggleUI,'צבע האפליקציה: בהיר / כהה'),T('palette','עיצוב קלאסי',togglePro,'מעבר בין העיצוב החדש לקלאסי (כתום־שחור)',!uiPro()),T('lang',uiLang()==='en'?'עברית':'English',toggleLang,uiLang()==='en'?'Switch the app to Hebrew':'החלף את שפת האפליקציה לאנגלית'),T('tools','כפתורים',tbEditor,'הסתרת כפתורים / איפוס הסרגלים'),
+  {k:'view',t:'תצוגה',it:[T('view','טלפון / טאבלט / מחשב',uiModeDialog,'סידור המסך: אוטומטי לפי המכשיר, או טלפון / טאבלט / מחשב'),T('gear','הגדרות',displayDialog,'גופן והגדלה'),T(uiLight()?'moon':'sun',uiLight()?'מצב כהה':'מצב בהיר',toggleUI,'צבע האפליקציה: בהיר / כהה'),T('palette','עיצוב קלאסי',togglePro,'מעבר בין העיצוב החדש לקלאסי (כתום־שחור)',!uiPro()),T('lang',uiLang()==='en'?'עברית':'English',toggleLang,uiLang()==='en'?'Switch the app to Hebrew':'החלף את שפת האפליקציה לאנגלית'),T('tools','כפתורים',tbEditor,'הסתרת כפתורים / איפוס הסרגלים'),
    T('dots','נקודות חיבור',toggleTerms,'הדגשת נקודות החיבור',showTerms),T('axes','צירים',toggleAxes,'צירים וסרגלים',showAxes),T('origin','ראשית לרכיב',setOrigin,'קבע ראשית צירים בפינת הרכיב הנבחר'),T('reset','איפוס ראשית',resetOrigin,'ראשית צירים בפינת השרטוט')]},
   ...(sh.length||(SH&&SH.prefs&&SH.prefs.test)?[{k:'acc',t:'חשבון',it:[...sh.map(x=>T(x[2]||shIc(x[0]),shN(x[0]),x[1],String(x[0]).replace(/^[^\p{L}\d(]+/u,''))),...(SH&&SH.prefs&&SH.prefs.test?[T('sync','סנכרון',prefsCheck,'בדיקת סנכרון מועדפים בין מכשירים')]:[])]}]:[])];
  const O=dsecOpen(),fl=[];let h=`<div class="dhead"><img src="icons/wordmark-${uiLight()?'light':'dark'}.svg" alt="OhadCad" height="24"><button class="dx" data-x="1" title="סגור">✕</button></div><div class="dproj"><b>${esc(state.name)}</b><span>${[state.dwgno?'מס׳ '+esc(state.dwgno):'',state.rev!=null&&state.rev!==''?'Rev '+esc(String(state.rev)):''].filter(Boolean).join(' · ')||'&nbsp;'}</span></div>`;
