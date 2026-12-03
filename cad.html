@@ -5515,7 +5515,7 @@ function layManager(){laySync();const STD=[1,2,2.5,5,10,15,20,25,50,75,100,200],
 let LYSIG='';function buildLayTabs(){const B=$('lyTabs');if(!B)return;laysInit();laySync();const a=layActive(),one=state.tab!=='both';const sig=JSON.stringify([SHL,SHL?[panelObjs().length>0,topObjs().length>0,sldObjs().length>0]:0,a,curDoc(),state.lays.map(e=>[e.id,e.d,e.name,e.paper,e.scale])]);if(sig===LYSIG&&B.firstChild)return;LYSIG=sig;
  const cd=curDoc();let h=SHL?[['panel','🗄','חזית לוח',()=>panelObjs()],['top','📐','היטל על',()=>topObjs()],['sld','⚡','חד קווי',()=>sldObjs()]].filter(([d,,,f])=>!state.lays.some(l=>l.d===d)&&f().length).map(([d,ic,l0])=>`<button data-ly="m:${d}" class="doc${cd===d&&!a?' on':''}" title="ל${l0} עוד אין דף — לחיצה מניחה עליו דף">${ic}<span class="lyl"> ${l0} ＋דף</span></button>`).join(''):[['panel','🗄','חזית לוח'],['top','📐','היטל על'],['sld','⚡','חד קווי'],['both','◧','משולב']].map(([d,ic,l0])=>`<button data-ly="m:${d}" class="doc${cd===d&&!a?' on':''}${cd===d&&a?' cur':''}" title="${{panel:'חזית לוח',sld:'חד קווי',top:'היטל על — תוכנית החדרים מלמעלה',both:'חזית וחד קווי יחד'}[d]} — השרטוט עצמו, בלי דף">${ic}<span class="lyl"> ${l0}</span></button>`).join('')+'<span class="lysep"></span>';
  state.lays.forEach((e,li)=>{h+=`<button data-ly="${e.id}" class="${a===e.id?'on':''}" title="${esc(e.name)} — ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל על':'חזית לוח'} · ${e.paper} 1:${e.scale}\nלחיצה כפולה: שם, הגדרות, מחיקה">${e.d==='sld'?'⚡':e.d==='top'?'📐':'🗄'} <b class="lyn" dir="ltr">${li+1}/${state.lays.length}</b> <bdi>${esc(e.name)}</bdi> <span class="lyk">· ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל על':'חזית לוח'}</span><span class="lyks">· ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל':'חזית'}</span><small dir="ltr">${e.paper} 1:${e.scale}</small></button>`;});
- h+=`<button class="add" data-ly="add" title="דף חדש — חד קווי / היטל על / חזית לוח">＋</button><button class="add lyshare" data-ly="share" title="שיתוף — PDF או תמונה של הדף">⋮</button>`+(SHL?'':`<button class="add" data-ly="mgr" title="ניהול דפים — שיוך למסמך, שם, גודל, קנה מידה, סדר ומחיקה">📑</button>`);B.innerHTML=h;layPos();}
+ h+=`<button class="add" data-ly="add" title="דף חדש — חד קווי / היטל על / חזית לוח">＋</button><button class="add lyshare" data-ly="share" title="שיתוף — PDF או תמונה של הדף" aria-label="שיתוף"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button>`+(SHL?'':`<button class="add" data-ly="mgr" title="ניהול דפים — שיוך למסמך, שם, גודל, קנה מידה, סדר ומחיקה">📑</button>`);B.innerHTML=h;layPos();}
 // the page tabs sit along the top of the drawing area (like QElectroTech), under the top bars and the ruler
 function layPos(){const B=$('lyTabs');if(!B)return;document.body.classList.toggle('favcol',!PHONE_MQ.matches);const FC=document.body.classList.contains('favcol');let y=0;['top','docTabs',...(FC?[]:['favBar']),'tabs','rulX'].forEach(id=>{const e=$(id);if(!e)return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||!r.height||r.top>innerHeight/2)return;y=Math.max(y,r.bottom);});
  const fw=FC?($('favBar').getBoundingClientRect().width||0):0;B.style.top=Math.round(y)+'px';B.style.bottom='auto';B.style.left='0';B.style.right=Math.round(fw)+'px';B.style.height='';B.classList.remove('glued');B.classList.add('qtop');B.style.maxWidth='none';const sb=$('sbar'),ph=PHONE_MQ.matches;if(sb){sb.classList.toggle('qtop',!ph);if(!ph){const bh=B.offsetHeight||34,sh=sb.offsetHeight||30;sb.style.top=Math.round(y+(bh-sh)/2)+'px';sb.style.setProperty('right',Math.round(fw+10)+'px','important');B.style.setProperty('padding-right',(sb.getBoundingClientRect().width+20)+'px','important');}else{sb.style.top='';B.style.paddingRight='';}}
@@ -5581,19 +5581,22 @@ function layAddMenu(btn){let m=$('lyAddM');if(m){m.parentNode.removeChild(m);ret
 // (WhatsApp, mail…); where there is none it downloads. The file is made first, then a tap on "שתף" shares it,
 // so the share keeps a fresh user tap however long the file took
 function layShareMenu(btn){let m=$('lyAddM');if(m){m.parentNode.removeChild(m);return;}m=document.createElement('div');m.id='lyAddM';
- m.innerHTML=`<button data-sh="pdf">📄 שתף PDF</button><button data-sh="img">🖼 שתף תמונה של הדף</button>`;const r=btn.getBoundingClientRect();
+ m.innerHTML=`<button data-sh="pdf">📄 שתף PDF</button><button data-sh="img">🖼 שתף תמונה של הדף</button><button data-sh="wa">🟢 וואטסאפ — תמונה של הדף</button>`;const r=btn.getBoundingClientRect();
  Object.assign(m.style,{top:Math.round(r.bottom+2)+'px',left:Math.round(Math.min(r.left,innerWidth-170))+'px'});document.body.appendChild(m);
  const close=()=>{document.removeEventListener('pointerdown',off,true);m.parentNode&&m.parentNode.removeChild(m);},off=e=>{if(!m.contains(e.target))close();};
- m.addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;close();shareDoc(b.dataset.sh);});setTimeout(()=>document.addEventListener('pointerdown',off,true),0);}
-async function shareDoc(kind){toast(kind==='pdf'?'מכין PDF…':'מכין תמונה…');let file;
+ m.addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;close();shareDoc(b.dataset.sh==='pdf'?'pdf':'img',b.dataset.sh==='wa');});setTimeout(()=>document.addEventListener('pointerdown',off,true),0);}
+async function shareDoc(kind,wa){toast(kind==='pdf'?'מכין PDF…':'מכין תמונה…');let file;
  try{const P=await makePdf(Object.assign(pdfDefaults(),{_ret:1}));if(!P||!P.svgs||!P.svgs.length){toast('אין מה לשתף');return;}const base=P.fname.replace(/\.pdf$/,'');
   if(kind==='pdf')file=new File([await pdfBlob(P)],P.fname,{type:'application/pdf'});
   else{const a=layActive(),ix=Math.max(0,Math.min(P.svgs.length-1,(state.lays||[]).filter(l=>P.svgs.length>=1).findIndex(l=>l.id===a))),[w,h]=P.SZ[ix];
    const url=await svgToJpeg(P.svgs[ix],w,h,Math.max(120,Math.min(220,Math.floor(25.4*Math.sqrt(24e6/(w*h)))))),bl=await (await fetch(url)).blob();file=new File([bl],base+'.jpg',{type:'image/jpeg'});}}
  catch(e){toast('לא הצלחתי להכין את הקובץ');return;}
  const can=navigator.canShare&&navigator.canShare({files:[file]});
- if(!can){saveFile(file.name,file);return;}
- modal('שיתוף',`<div class="hint">${esc(file.name)} מוכן.</div>`,[{t:'📤 שתף',cls:'pri',fn:()=>{navigator.share({files:[file],title:state.name||file.name}).catch(()=>{});}},{t:'⬇ הורד',fn:()=>saveFile(file.name,file)},{t:'סגור'}]);}
+ if(!can){saveFile(file.name,file);toast(wa?'שיתוף קבצים לא זמין כאן — הקובץ ירד; שלח אותו מהקבצים בוואטסאפ':'הקובץ ירד: '+file.name);return;}
+ if(wa)toast('בחר וואטסאפ ברשימת השיתוף');
+ // straight to the device's share sheet; if the browser refuses (the file took too long to make), it downloads instead
+ try{await navigator.share({files:[file],title:state.name||file.name});}
+ catch(e){if(e&&e.name==='AbortError')return;saveFile(file.name,file);toast('הקובץ ירד: '+file.name);}}
 let lyLast=null,lyT=0;
 $('lyTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ly]');if(!b)return;const k=b.dataset.ly,now=Date.now();
  if(k==='mgr'){layManager();return;}
@@ -6328,7 +6331,7 @@ function boundsX(o){const e=DEF[o.type]&&DEF[o.type].ext&&DEF[o.type].ext(o);if(
 function boundsAll(noUl){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;state.objs.forEach(o=>(noUl&&o.type==='underlay'&&(o.p.exp!=='1'||o.p.hide==='1'))?0:boundsX(o).forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}));if(x0>x1)return {x:-100,y:-100,w:200,h:200};return {x:x0,y:y0,w:x1-x0,h:y1-y0};}
 // in page mode "fit" fits the drawing into the page: the page takes the standard scale that holds it and is centred on it
 // the "fit" button: in page mode the page fits the drawing (pageEmpty → just the page); otherwise the drawing fills the screen
-function fitBtn(){if(shActive()&&!SHHIDE&&shFitDrawing())return;fit();}
+function fitBtn(){if(shActive()&&!SHHIDE&&shFitDrawing()){renderNow();shFit();renderNow();return;}fit();}
 // the parts this page holds: those on it, or — when none is — every part not on another page of this document
 function pageExt(){const R=layoutRect(),a=layActive();if(!R)return null;const d=curDoc(),others=(state.lays||[]).filter(l=>l.d===d&&l.id!==a&&l.org).map(l=>{let [W,H]=PAPER[l.paper]||PAPER.A3;if(l.orient==='P')[W,H]=[H,W];const n=+l.scale||1;return {x0:l.org.x,y0:l.org.y-H*n,x1:l.org.x+W*n,y1:l.org.y};});
  const hit=(b,r)=>b.x1>r.x0&&b.x0<r.x1&&b.y1>r.y0&&b.y0<r.y1,P=state.objs.filter(o=>o.type!=='wire'&&o.type!=='underlay');let L=P.filter(o=>hit(bbW(o),R));if(!L.length)L=P.filter(o=>!others.some(r=>hit(bbW(o),r)));if(!L.length)return null;
