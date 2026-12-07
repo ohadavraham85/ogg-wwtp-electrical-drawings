@@ -1978,7 +1978,9 @@ function lpoleDraw(o){const G=lpGeo(o),{H,reach,hd,n,lampW,cross,arm}=G,k='#111'
   for(let i=0;i<n;i++){const x=-cw/2+cw/(n)*(i+.5);s+=`<path d="M${r2(x)} ${top-60}v${-lampW*.25}" stroke="#4b5563" stroke-width="${sw*2}"/><g transform="translate(${r2(x)} ${r2(top-60-lampW*.25-lampW*.45)})">${floodSVG(lampW,lampW*.82,o.p.fcol,12)}</g>`;}}
  else{const arms=arm==='double'?[-1,1]:[1];arms.forEach(sg=>{s+=`<path d="M0 ${top+100}L${sg*reach} ${top-100}" stroke="#9ca3af" stroke-width="${dt*.7}" stroke-linecap="round"/><g transform="translate(${sg*reach} ${top-100+lampW*.45})">${floodSVG(lampW,lampW*.82,o.p.fcol,sg*20)}</g>`;});}
  s+=txt(db*2+40,gb-H*.5,`${H/1000} מ'`,Math.max(60,H*.012),'#9ca3af',800,'start');
- if(o.p.tag)s+=txt(db*2+40,gb-H*.5-Math.max(90,H*.016),o.p.tag,Math.max(60,H*.012),'#9ca3af',800,'start');return s;}
+ if(o.p.tag)s+=txt(db*2+40,gb-H*.5-Math.max(90,H*.016),o.p.tag,Math.max(60,H*.012),'#9ca3af',800,'start');
+ if(o.p.from)s+=txt(db*2+40,gb-H*.5+Math.max(90,H*.016),'⁨'+'מוזן מ: '+o.p.from+'⁩',Math.max(50,H*.01),'#9ca3af',600,'start');
+ return s;}
 /* Schneider Electric Harmony HMI touch panels for the door (front, approximate
    outline in mm and screen size): ST6, GTO and GTU series. */
 const HMIM={
@@ -3151,7 +3153,7 @@ const FDEF={
  hbay:{layer:4.5,edit:['tag','hw'],def:{tag:'',hw:'150'},size:o=>hbDim(o),draw:o=>hbayDraw(o)},
  batten:{layer:4.5,edit:['tag','blen'],def:{tag:'',blen:'1200'},size:o=>({w:+o.p.blen||1200,h:90}),draw:o=>battenDraw(o)},
  shead:{layer:4.5,edit:['tag','fw'],def:{tag:'',fw:'100'},size:()=>({w:700,h:110}),draw:o=>shDraw(o)},
- lpole:{layer:4,edit:['tag','ph','parm','phead','pfn','fw','fcol'],def:{tag:'',ph:'6',parm:'none',phead:'flood',pfn:'1',fw:'200',fcol:'grey'},size:o=>{const G=lpGeo(o);return {w:G.w,h:G.h};},draw:o=>lpoleDraw(o)},
+ lpole:{layer:4,edit:['tag','ph','parm','phead','pfn','fw','fcol','from'],def:{tag:'',ph:'6',parm:'none',phead:'flood',pfn:'1',fw:'200',fcol:'grey',from:''},size:o=>{const G=lpGeo(o);return {w:G.w,h:G.h};},draw:o=>lpoleDraw(o)},
  mvtx:{layer:4,edit:['tag','nm','lbx','kva','kv','tk','ds'],def:{tag:'T1',nm:'',lbx:'1',kva:'800',kv:'33',tk:'oil'},lbl:{tag:'תג',nm:'שם',lbx:'תיבת טקסט על השנאי',kva:'הספק (kVA)',kv:'מתח ראשוני (ק"ו)',tk:'סוג',ds:'קנה מידה לתצוגה'},
   sel:{ds:[['100','100% — גודל אמיתי'],['75','75%'],['60','60%'],['50','50%'],['40','40%'],['30','30%']],kva:Object.keys(MVTX).map(k=>[k,k+' kVA']),kv:[['33','33 ק"ו'],['22','22 ק"ו'],['12.6','12.6 ק"ו']],tk:[['oil','שמן, הרמטי (ONAN)'],['dry','יבש (יציקת שרף)']],lbx:[['1','הצג תג ושם על השנאי'],['0','בלי']]},
   size:o=>{const d=mvtxDim(o),k=mvtxK(o);return {w:r2(d.W*k),h:r2(d.H*k)};},
@@ -6615,7 +6617,7 @@ function editDialog(){const o=sel&&get(sel);
   else if(k==='orient')h+=`<div class="fld"><label>${FL[k]}</label><select id="f_orient"><option value="h" ${o.rot%180?'':'selected'}>אופקי</option><option value="v" ${o.rot%180?'selected':''}>אנכי</option></select></div>`;
   else if(k==='dw')h+=`<div class="fld"><label>${FL[k]}</label><select id="f_dw">${[...new Set([...DUCTW,+v])].sort((a,b)=>a-b).map(d=>`<option value="${d}" ${d==v?'selected':''}>${d} מ"מ</option>`).join('')}</select></div>`;
   else if(k==='frame')h+=`<div class="fld"><label>${FL[k]}</label><select id="f_frame">${[['c72','קומפקטי 72×143'],['c105','קומפקטי 105×142'],['b45','ספרי 45×325'],['b60','ספרי 60×325']].map(([a,b])=>`<option value="${a}" ${a===v?'selected':''}>${b}</option>`).join('')}</select></div>`;
-  else if(k==='ph')h+=`<div class="fld"><label>${FL[k]}</label><select id="f_ph"><option value="1" ${v==1?'selected':''}>1</option><option value="3" ${v==3?'selected':''}>3</option></select></div>`;
+  else if(k==='ph'&&o.type!=='lpole')h+=`<div class="fld"><label>${FL[k]}</label><select id="f_ph"><option value="1" ${v==1?'selected':''}>1</option><option value="3" ${v==3?'selected':''}>3</option></select></div>`;
   else if(k==='cores')h+=`<div class="fld"><label>${FL[k]}</label><select id="f_cores">${[['2','2 גידים — L, N'],['3','3 גידים — L, N, PE'],['4','4 גידים — L1, L2, L3, PE'],['5','5 גידים — L1, L2, L3, N, PE']].map(([a,b])=>`<option value="${a}" ${a===String(v)?'selected':''}>${b}</option>`).join('')}</select></div>`;
   else if(k==='poles'&&DEF[o.type]?.sld)h+=`<div class="fld"><label>${FL[k]}</label><select id="f_poles">${(o.type==='smot'?[[1,'קו אחד'],[3,'3 הדקים (U V W)'],[6,'6 הדקים — כוכב-משולש (U1 V1 W1 / W2 U2 V2)']]:[[1,'קוטב אחד'],[2,'2 קטבים'],[3,'3 קטבים (תלת-פאזי)'],[4,'4 קטבים (3P+N)']]).map(([a,b])=>`<option value="${a}" ${a==(+v||1)?'selected':''}>${b}</option>`).join('')}</select></div>`;
   else if(k==='acs')h+=`<div class="fld"><label>סדרה</label><select id="f_acs">${Object.keys(ACBS).map(a=>`<option value="${a}" ${a===v?'selected':''}>MasterPacT ${a} (${ACBS[a].r[0]}-${ACBS[a].r[ACBS[a].r.length-1]}A)</option>`).join('')}</select></div>`;
