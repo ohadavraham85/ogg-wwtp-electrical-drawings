@@ -2577,8 +2577,13 @@ const DEF={
     case 'smoke':s=`<circle r="${r*.85}" ${st}/>`+txt(0,0,'S',r*.9,'#111827',800);break;
     case 'pnl':s=`<rect x="${-r}" y="${-r*.5}" width="${2*r}" height="${r}" fill="#111827"/><path d="M${-r} ${r*.5}L${r} ${-r*.5}" stroke="#fff" stroke-width="${z/30}"/>`;break;}
    const {h}=DEF.tsym.size(o);if(o.p.tag)s+=txt(0,h/2+z*.25,o.p.tag,z*.35,'#111827',700);return s;}},
- tnorth:{layer:7,resize:'box',minBox:200,fromBox:(o,nw,nh)=>{o.p.sz=r2(Math.max(nw,nh));},edit:['sz'],def:{sz:800},lbl:{sz:'גודל (מ"מ)'},num:['sz'],size:o=>({w:+o.p.sz,h:+o.p.sz}),
-  draw:o=>{const z=+o.p.sz,r=z/2;return `<circle r="${r*.9}" fill="#fff" stroke="#111827" stroke-width="${z/60}"/><path d="M0 ${-r*.8}L${r*.32} ${r*.5}L0 ${r*.25}L${-r*.32} ${r*.5}Z" fill="#111827"/>`+txt(0,-r*.55,'N',r*.38,'#fff',800);}},
+ tnorth:{layer:7,resize:'box',minBox:200,fromBox:(o,nw,nh)=>{o.p.sz=r2(Math.max(nw,nh));},edit:['sz','kind'],def:{sz:800,kind:'arrow'},lbl:{sz:'גודל (מ"מ)'},num:['sz'],sel:{kind:[['arrow','חץ צפון'],['rose','מצפן (N E S W)']]},size:o=>({w:+o.p.sz,h:+o.p.sz}),
+  draw:o=>{const z=+o.p.sz,r=z/2;
+   if(o.p.kind==='rose'){const ticks=[];for(let a=0;a<360;a+=30){const rad=a*Math.PI/180,x1=r2(Math.sin(rad)*r*.78),y1=r2(-Math.cos(rad)*r*.78),x2=r2(Math.sin(rad)*r*.9),y2=r2(-Math.cos(rad)*r*.9);ticks.push(`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#111827" stroke-width="${z/90}"/>`);}
+    let s=`<circle r="${r*.9}" fill="#fff" stroke="#111827" stroke-width="${z/60}"/><circle r="${r*.6}" fill="none" stroke="#111827" stroke-width="${z/150}"/>`+ticks.join('');
+    s+=`<path d="M0 ${-r*.55}L${r*.1} 0L0 ${r*.12}L${-r*.1} 0Z" fill="#111827"/><path d="M0 ${r*.55}L${r*.1} 0L0 ${-r*.12}L${-r*.1} 0Z" fill="#9ca3af" stroke="#111827" stroke-width="${z/200}"/>`;
+    return s+txt(0,-r*.72,'N',r*.26,'#111827',800)+txt(r*.72,0,'E',r*.26,'#111827',800)+txt(0,r*.72,'S',r*.26,'#111827',800)+txt(-r*.72,0,'W',r*.26,'#111827',800);}
+   return `<circle r="${r*.9}" fill="#fff" stroke="#111827" stroke-width="${z/60}"/><path d="M0 ${-r*.8}L${r*.32} ${r*.5}L0 ${r*.25}L${-r*.32} ${r*.5}Z" fill="#111827"/>`+txt(0,-r*.55,'N',r*.38,'#fff',800);}},
  wall:{layer:-.2,resize:'box',minBox:20,edit:['w','h','hk','hs','hc'],def:{w:2000,h:200,hk:'lines',hs:'1',hc:'grey'},size:o=>{const p=o.p;if(p.w==null&&p.len!=null){p.w=+p.len;p.h=+p.wt||200;delete p.len;delete p.wt;}return {w:+p.w||2000,h:+p.h||200};},
   draw:o=>{const {w:L,h:T}=DEF.wall.size(o),id='wh'+(o.id||'t'+(++floorSeq));
    const H=hatchDef(id,o.p.hk||'lines',o.p.hs||(o.p.hk?1:1.43),o.p.hc||'grey');return H.defs+`<rect x="${-L/2}" y="${-T/2}" width="${L}" height="${T}" fill="${H.fill}" stroke="#3a3a3a" stroke-width="3"/>`;}},
@@ -3800,7 +3805,7 @@ const LIB=[
    {tab:'סמלי חשמל בתוכנית',icon:'⏚',top:true,hint:'סמלים לתוכנית חשמל בהיטל: שקעים, מפסקים, תאורה, לחצנים. גודל הסמל במ"מ בעריכה.',groups:[
     {g:'סמלים',items:[['sock','שקע'],['sock3','שקע תלת־פאזי'],['sw','מפסק / מתג'],['light','גוף תאורה'],['lightf','גוף תאורה לד ארוך'],['emerg','תאורת חירום'],['jb','קופסת חיבורים'],['pbs','עמדת לחצנים'],['estop','לחצן חירום'],['mot','מנוע (סמל)'],['smoke','גלאי עשן'],['pnl','לוח חשמל (סמל)']].map(([k,n])=>({t:'tsym',n,p:{sk:k}}))},
     {g:'עמודי תאורה',items:[{t:'tpole',n:'עמוד תאורה 4 מ\' עם פרוז׳קטור',p:{ph:'4'}},{t:'tpole',n:'עמוד תאורה 6 מ\' עם 2 פרוז׳קטורים',p:{ph:'6'}},{t:'tpole',n:'עמוד תאורה 8 מ\' עם 4 פרוז׳קטורים',p:{ph:'8'}},{t:'tpole',n:'עמוד תאורה 10 מ\' — 2 זרועות עם פרוז׳קטורים',p:{ph:'10',parm:'double'}},{t:'tpole',n:'עמוד תאורה 8 מ\' — פנס רחוב',p:{ph:'8',parm:'single',phead:'street'}},{t:'tpole',n:'עמוד תאורה 12 מ\' — 2 פנסי רחוב',p:{ph:'12',parm:'double',phead:'street'}},{t:'ttray',n:'קו חיבור בין עמודים (עם כיתוב)',p:{tk:'cable',tw:40,len:3000}}]},
-    {g:'טקסט וסימון',items:[{t:'legend',n:'מקרא בהיטל',p:{fs:450}},{t:'tnorth',n:'חץ צפון'},{t:'label',n:'כיתוב בהיטל',p:{text:'כיתוב',fs:150}},{t:'callout',n:'הערה עם חץ בהיטל',p:{text:'הערה',fs:120,tx:-600,ty:-400}}]}]});})();
+    {g:'טקסט וסימון',items:[{t:'legend',n:'מקרא בהיטל',p:{fs:450}},{t:'tnorth',n:'חץ צפון'},{t:'tnorth',n:'מצפן (N E S W)',p:{kind:'rose'}},{t:'label',n:'כיתוב בהיטל',p:{text:'כיתוב',fs:150}},{t:'callout',n:'הערה עם חץ בהיטל',p:{text:'הערה',fs:120,tx:-600,ty:-400}}]}]});})();
 const DUCTW=[25,40,60,80,100,120];
 const THUMBP={m340rack:{slots:4},clxrack:{slots:4},nplate:{fs:12},wall:{w:600,h:200},shline:{len:120,lw:6},shrect:{w:160,h:110,lw:6},shellipse:{w:140,h:140,lw:6},callout:{text:'הערה',fs:20,tip:{x:-40,y:-40}},wsbox:{tag:''},floor:{len:900,tag:''},traysh:{len:500},traymesh:{len:500},rail:{len:110},partition:{len:110},mplate:{w:90,h:130},duct:{len:110},busbar:{len:110},comb:{mods:4},enclosure:{w:120,h:150},cabinet:{view:'front'}};
 
@@ -5545,19 +5550,22 @@ function layManager(){laySync();const STD=[1,2,2.5,5,10,15,20,25,50,75,100,200],
   <td style="white-space:nowrap" class="lmb"><button class="wbtn" data-la="up" ${i?'':'disabled'} title="למעלה">▲</button><button class="wbtn" data-la="dn" ${i<state.lays.length-1?'':'disabled'} title="למטה">▼</button><button class="wbtn" data-la="show" title="הצג את הדף">👁</button><button class="wbtn" data-la="del" title="מחק את הדף">🗑</button></td></tr>`).join('');
  modal('📑 ניהול דפים',`<style>#mBody .lmb .wbtn{padding:6px 8px;min-width:0}#mBody td{padding:3px 2px}</style><div class="hint" style="margin-top:0">כל דף הוא מסגרת הדפסה (עם טבלת כותרת ומקרא) שמונחת על אחד המסמכים: <b>חזית לוח</b>, <b>היטל על</b> או <b>חד קווי</b>. כאן משייכים כל דף למסמך, משנים שם, גודל, כיוון וקנה מידה, ומסדרים את הסדר — וכך הם יודפסו ב-PDF. 👁 מציג דף; את המיקום שלו על השרטוט מזיזים בגרירת המסגרת.</div>
   ${state.lays.length?`<div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="text-align:right;color:var(--mut,#999)"><th>מסמך</th><th>שם הדף</th><th>גודל</th><th>כיוון</th><th>קנה מידה</th><th></th></tr>${rows}</table></div>`:'<div class="hint">עוד אין דפים.</div>'}
-  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${Object.entries(LYDN).map(([d,l])=>`<button class="wbtn" data-ladd="${d}">＋ דף ${l}</button>`).join('')}</div>`,[{t:'סגור'}]);
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">${Object.entries(LYDN).map(([d,l])=>`<button class="wbtn" data-ladd="${d}">＋ דף ${l}</button>`).join('')}</div>
+  <div class="hint" style="margin-top:10px">כדי לעבוד במסמך בלי מסגרת דף (כמו "מודל"), ואת הקנה מידה והמיקום שמגדירים לדף לשמור קבועים — הסתירו את הדף הפעיל:</div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:4px">${Object.entries(LYDN).map(([d,l])=>`<button class="wbtn" data-lmodel="${d}">📝 מודל (בלי דף) — ${l}</button>`).join('')}</div>`,[{t:'סגור'}]);
  try{const mb=$('modal').querySelector('.mbox');mb.style.width='min(900px,96vw)';mb.style.maxWidth='96vw';}catch(err){}
  const B=$('mBody');
  B.onchange=ev=>{const r=ev.target.closest('[data-lm]'),k=ev.target.dataset.k;if(!r||!k)return;const e=state.lays.find(x=>x.id===r.dataset.lm);if(!e)return;const v=ev.target.value;
   if(k==='name'){e.name=v.trim()||e.name;}else if(k==='d'){laySet(e,{d:v,org:null});}else laySet(e,{[k]:k==='scale'?+v:v});commit();renderNow();buildLayTabs();if(k==='d')layManager();};
  B.onclick=ev=>{const ad=ev.target.closest('[data-ladd]');if(ad){closeModal();setTimeout(()=>layAdd(ad.dataset.ladd),30);return;}
+  const md=ev.target.closest('[data-lmodel]');if(md){const d=md.dataset.lmodel;if(curDoc()!==d)switchDoc(d);layModel();closeModal();toast('עברת למודל — בלי מסגרת דף');return;}
   const b=ev.target.closest('[data-la]'),r=ev.target.closest('[data-lm]');if(!b||!r)return;const id=r.dataset.lm,i=state.lays.findIndex(x=>x.id===id),act=b.dataset.la;
   if(act==='show'){closeModal();layShow(id);return;}
   if(act==='del'){if(!confirm('למחוק את הדף "'+state.lays[i].name+'"? (השרטוט עצמו לא נמחק)'))return;layDel(id);buildLayTabs();layManager();return;}
   const j=act==='up'?i-1:i+1;if(j<0||j>=state.lays.length)return;const t=state.lays[i];state.lays[i]=state.lays[j];state.lays[j]=t;commit();buildLayTabs();layManager();};}
 let LYSIG='';function buildLayTabs(){const B=$('lyTabs');if(!B)return;laysInit();laySync();const a=layActive(),one=state.tab!=='both';const sig=JSON.stringify([SHL,SHL?[panelObjs().length>0,topObjs().length>0,sldObjs().length>0]:0,a,curDoc(),state.lays.map(e=>[e.id,e.d,e.name,e.paper,e.scale])]);if(sig===LYSIG&&B.firstChild)return;LYSIG=sig;
  const cd=curDoc();let h=SHL?[['panel','🗄','חזית לוח',()=>panelObjs()],['top','📐','היטל על',()=>topObjs()],['sld','⚡','חד קווי',()=>sldObjs()]].filter(([d,,,f])=>!state.lays.some(l=>l.d===d)&&f().length).map(([d,ic,l0])=>`<button data-ly="m:${d}" class="doc${cd===d&&!a?' on':''}" title="ל${l0} עוד אין דף — לחיצה מניחה עליו דף">${ic}<span class="lyl"> ${l0} ＋דף</span></button>`).join(''):[['panel','🗄','חזית לוח'],['top','📐','היטל על'],['sld','⚡','חד קווי'],['both','◧','משולב']].map(([d,ic,l0])=>`<button data-ly="m:${d}" class="doc${cd===d&&!a?' on':''}${cd===d&&a?' cur':''}" title="${{panel:'חזית לוח',sld:'חד קווי',top:'היטל על — תוכנית החדרים מלמעלה',both:'חזית וחד קווי יחד'}[d]} — השרטוט עצמו, בלי דף">${ic}<span class="lyl"> ${l0}</span></button>`).join('')+'<span class="lysep"></span>';
- state.lays.forEach((e,li)=>{h+=`<button data-ly="${e.id}" class="${a===e.id?'on':''}" title="${esc(e.name)} — ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל על':'חזית לוח'} · ${e.paper} 1:${e.scale}\nלחיצה כפולה: שם, הגדרות, מחיקה">${e.d==='sld'?'⚡':e.d==='top'?'📐':'🗄'} <b class="lyn" dir="ltr">${li+1}/${state.lays.length}</b> <bdi>${esc(e.name)}</bdi> <span class="lyk">· ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל על':'חזית לוח'}</span><span class="lyks">· ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל':'חזית'}</span><small dir="ltr">${e.paper} 1:${e.scale}</small></button>`;});
+ state.lays.forEach((e,li)=>{h+=`<button data-ly="${e.id}" draggable="true" class="${a===e.id?'on':''}" title="${esc(e.name)} — ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל על':'חזית לוח'} · ${e.paper} 1:${e.scale}\nלחיצה כפולה: שינוי שם · קליק ימני: עוד אפשרויות · גרירה: סדר">${e.d==='sld'?'⚡':e.d==='top'?'📐':'🗄'} <b class="lyn" dir="ltr">${li+1}/${state.lays.length}</b> <bdi>${esc(e.name)}</bdi> <span class="lyk">· ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל על':'חזית לוח'}</span><span class="lyks">· ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל':'חזית'}</span><small dir="ltr">${e.paper} 1:${e.scale}</small></button>`;});
  h+=`<button class="add" data-ly="add" title="דף חדש — חד קווי / היטל על / חזית לוח">＋</button><button class="add lyshare" data-ly="share" title="שיתוף — PDF או תמונה של הדף" aria-label="שיתוף"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button>`+(SHL?'':`<button class="add" data-ly="mgr" title="ניהול דפים — שיוך למסמך, שם, גודל, קנה מידה, סדר ומחיקה">📑</button>`);B.innerHTML=h;layPos();}
 // the page tabs sit along the top of the drawing area (like QElectroTech), under the top bars and the ruler
 function layPos(){const B=$('lyTabs');if(!B)return;document.body.classList.toggle('favcol',!PHONE_MQ.matches);const FC=document.body.classList.contains('favcol');let y=0;['top','docTabs',...(FC?[]:['favBar']),'tabs','rulX'].forEach(id=>{const e=$(id);if(!e)return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||!r.height||r.top>innerHeight/2)return;y=Math.max(y,r.bottom);});
@@ -5643,9 +5651,29 @@ async function shareDoc(kind,wa,dl){toast(kind==='pdf'?'מכין PDF…':'מכי
  try{await navigator.share({files:[file],title:state.name||file.name});}
  catch(e){if(e&&e.name==='AbortError')return;saveFile(file.name,file);toast('הקובץ ירד: '+file.name);}}
 let lyLast=null,lyT=0;
+function lyRename(btn,e){const old=btn.innerHTML;btn.innerHTML=`<input type="text" value="${esc(e.name)}" style="width:90px;font:inherit;background:transparent;border:1px solid currentColor;border-radius:3px;color:inherit;padding:2px 4px" dir="auto">`;
+ const inp=btn.querySelector('input');inp.focus();inp.select();
+ const done=save=>{if(save){const v=inp.value.trim();if(v&&v!==e.name){e.name=v;commit();}}buildLayTabs();};
+ inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter')done(true);else if(ev.key==='Escape')done(false);});
+ inp.addEventListener('blur',()=>done(true));
+ inp.addEventListener('pointerdown',ev=>ev.stopPropagation());}
+function lyContextMenu(btn,e,x,y){const m=document.createElement('div');m.id='lyAddM';
+ m.innerHTML=`<button data-lc="rename">✏ שינוי שם</button><button data-lc="props">⚙ מאפיינים</button><button data-lc="del">🗑 מחיקה</button>`;
+ Object.assign(m.style,{top:Math.round(y)+'px',left:Math.round(Math.min(x,innerWidth-170))+'px'});document.body.appendChild(m);
+ const close=()=>{document.removeEventListener('pointerdown',off,true);m.parentNode&&m.parentNode.removeChild(m);},off=ev=>{if(!m.contains(ev.target))close();};
+ m.addEventListener('click',ev=>{const b=ev.target.closest('[data-lc]');if(!b)return;close();const act=b.dataset.lc;
+  if(act==='rename')lyRename(btn,e);else if(act==='props')layEdit(e.id);else if(act==='del'){if(confirm('למחוק את הדף "'+e.name+'"? (השרטוט עצמו לא נמחק)'))layDel(e.id);buildLayTabs();}});
+ setTimeout(()=>document.addEventListener('pointerdown',off,true),0);}
+let LYDRAG=null;
+$('lyTabs').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-ly]');if(!b)return;const ent=state.lays.find(x=>x.id===b.dataset.ly);if(!ent)return;e.preventDefault();lyContextMenu(b,ent,e.clientX,e.clientY);});
+$('lyTabs').addEventListener('dragstart',e=>{const b=e.target.closest('[data-ly]');if(!b||!state.lays.some(x=>x.id===b.dataset.ly)){e.preventDefault();return;}LYDRAG=b.dataset.ly;e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',LYDRAG);}catch(_){}});
+$('lyTabs').addEventListener('dragover',e=>{if(!LYDRAG)return;const b=e.target.closest('[data-ly]');if(!b||!state.lays.some(x=>x.id===b.dataset.ly))return;e.preventDefault();});
+$('lyTabs').addEventListener('drop',e=>{if(!LYDRAG)return;const b=e.target.closest('[data-ly]');const id=LYDRAG;LYDRAG=null;if(!b)return;const toId=b.dataset.ly;if(!toId||toId===id)return;
+ const i=state.lays.findIndex(x=>x.id===id),j=state.lays.findIndex(x=>x.id===toId);if(i<0||j<0)return;e.preventDefault();
+ const [moved]=state.lays.splice(i,1);state.lays.splice(j,0,moved);commit();buildLayTabs();});
 $('lyTabs').addEventListener('click',e=>{const b=e.target.closest('[data-ly]');if(!b)return;const k=b.dataset.ly,now=Date.now();
  if(k==='mgr'){layManager();return;}
- if(k===lyLast&&now-lyT<450&&k!=='add'&&!k.startsWith('m:')){lyLast=null;layManager();return;}lyLast=k;lyT=now;
+ if(k===lyLast&&now-lyT<450&&k!=='add'&&!k.startsWith('m:')){lyLast=null;const ent=state.lays.find(x=>x.id===k);if(ent){lyRename(b,ent);return;}layManager();return;}lyLast=k;lyT=now;
  if(k==='share'){layShareMenu(b);return;}
  if(k==='add'&&SHL){layAddMenu(b);return;}
  if(SHL&&k.startsWith('m:')){const d=k.slice(2);if(curDoc()!==d)switchDoc(d);layAddBlank();return;}
