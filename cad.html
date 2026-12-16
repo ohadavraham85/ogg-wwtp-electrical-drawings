@@ -1013,6 +1013,73 @@ function ab194Draw(o){const S=ab194Sz(o),F=AB194FN[o.p.fn]||AB194FN.io,red=o.p.h
 /* Phoenix Contact DIN-rail power supplies, front view at 1:1 with the maker's sizes (W × H × D mm, phoenixcontact.com).
    PXPS: model → [family, order no., W, H, D, A, W(atts)]. Input L N ⏚ on top, output + + − − below (drawing order;
    check the maker's terminal layout for the exact side). */
+/* Allen-Bradley Stratix 5700 managed switches, per technical data 1783-TD002H (port table and dimensions) and
+   installation instructions 1783-IN016C. STX5K: model -> [text, RJ45 FE, RJ45 GE, combo (RJ45 + SFP), combo speed
+   'F' / 'G', PoE (counted inside the RJ45 FE ports, the last ones), SFP FE, SFP GE, width, depth] in mm; height 129.5.
+   Faceplate as drawn in the technical data: copper ports in blocks of 2 × 4 with link lights above / below, the SFP-only
+   and the combo ports (SFP + RJ45) under them, and a right column with the Allen-Bradley / Stratix 5700 header, Express
+   Setup, console RJ45 + USB, power A and B connectors (DC− ⏚ DC+), Setup / EIP Net / EIP Mod lights, alarm lights,
+   SD card and the alarm terminal block (+, Com, ⏚, IN2, Ref, IN1). */
+const STX5K={'1783-BMS4S2SGL':['6 SFP — 4 FE + 2 GE, Lite',0,0,0,'',0,4,2,80,114.5],'1783-BMS4S2SGA':['6 SFP — 4 FE + 2 GE, Full',0,0,0,'',0,4,2,80,114.5],
+ '1783-BMS06SL':['6 פורטים — 4 RJ45 + 2 SFP (FE), Lite',4,0,0,'',0,2,0,74.8,109.2],'1783-BMS06SA':['6 פורטים — 4 RJ45 + 2 SFP (FE), Full',4,0,0,'',0,2,0,74.8,109.2],
+ '1783-BMS06TL':['6 פורטים RJ45 (FE), Lite',6,0,0,'',0,0,0,74.8,109.2],'1783-BMS06TA':['6 פורטים RJ45 (FE), Full',6,0,0,'',0,0,0,74.8,109.2],
+ '1783-BMS06SGL':['6 פורטים — 4 RJ45 + 2 SFP גיגה, Lite',4,0,0,'',0,0,2,74.8,109.2],'1783-BMS06SGA':['6 פורטים — 4 RJ45 + 2 SFP גיגה, Full',4,0,0,'',0,0,2,74.8,109.2],
+ '1783-BMS06TGL':['6 פורטים — 4 RJ45 + 2 RJ45 גיגה, Lite',4,2,0,'',0,0,0,74.8,109.2],'1783-BMS06TGA':['6 פורטים — 4 RJ45 + 2 RJ45 גיגה, Full',4,2,0,'',0,0,0,74.8,109.2],
+ '1783-BMS10CL':['10 פורטים — 8 RJ45 + 2 משולבים (FE), Lite',8,0,2,'F',0,0,0,91.4,109.2],'1783-BMS10CA':['10 פורטים — 8 RJ45 + 2 משולבים (FE), Full',8,0,2,'F',0,0,0,91.4,109.2],
+ '1783-BMS10CGL':['10 פורטים — 8 RJ45 + 2 משולבים גיגה, Lite',8,0,2,'G',0,0,0,91.4,109.2],'1783-BMS10CGA':['10 פורטים — 8 RJ45 + 2 משולבים גיגה, Full',8,0,2,'G',0,0,0,91.4,109.2],
+ '1783-BMS10CGP':['10 פורטים — 8 RJ45 + 2 משולבים גיגה, PTP / DLR',8,0,2,'G',0,0,0,91.4,128.3],'1783-BMS10CGN':['10 פורטים — 8 RJ45 + 2 משולבים גיגה, NAT / PTP / DLR',8,0,2,'G',0,0,0,91.4,128.3],
+ '1783-BMS12T4E2CGL':['18 פורטים — 12 RJ45 + 4 PoE + 2 משולבים גיגה, Lite',16,0,2,'G',4,0,0,127,128.3],'1783-BMS12T4E2CGP':['18 פורטים — 12 RJ45 + 4 PoE + 2 משולבים גיגה, PTP',16,0,2,'G',4,0,0,127,128.3],
+ '1783-BMS12T4E2CGNK':['18 פורטים — 12 RJ45 + 4 PoE + 2 משולבים גיגה, NAT (מצופה)',16,0,2,'G',4,0,0,127,128.3],
+ '1783-BMS20CL':['20 פורטים — 16 RJ45 + 2 משולבים + 2 SFP, Lite',16,0,2,'F',0,2,0,127,128.3],'1783-BMS20CA':['20 פורטים — 16 RJ45 + 2 משולבים + 2 SFP, Full',16,0,2,'F',0,2,0,127,128.3],
+ '1783-BMS20CGL':['20 פורטים — 16 RJ45 + 2 משולבים גיגה + 2 SFP, Lite',16,0,2,'G',0,2,0,127,128.3],'1783-BMS20CGP':['20 פורטים — 16 RJ45 + 2 משולבים גיגה + 2 SFP, PTP',16,0,2,'G',0,2,0,127,128.3],
+ '1783-BMS20CGN':['20 פורטים — 16 RJ45 + 2 משולבים גיגה + 2 SFP, NAT',16,0,2,'G',0,2,0,127,128.3],'1783-BMS20CGPK':['20 פורטים — 16 RJ45 + 2 משולבים גיגה + 2 SFP, PTP (מצופה)',16,0,2,'G',0,2,0,127,128.3]};
+const STX_SEL=Object.entries(STX5K).map(([k,v])=>[k,k+' — '+v[0]+' ('+v[8]+'×129.5×'+v[9]+')']);
+const STXH=129.5,stxOf=o=>STX5K[o.p.sm]||STX5K['1783-BMS10CGL'];
+const stxN=M=>M[1]+M[2]+M[3]+M[6]+M[7];
+const stxRC=M=>M[8]>=110?38:M[8]>=90?40:44;
+/* power terminals on the right edge, beside the A / B connectors (DC− top, DC+ bottom) */
+function stxTerms(o){const M=stxOf(o),w=M[8],y0=-STXH/2;return [[w/2,y0+17.6,'DC−A'],[w/2,y0+26.4,'DC+A'],[w/2,y0+40.6,'DC−B'],[w/2,y0+49.4,'DC+B']];}
+function stxDraw(o){const M=stxOf(o),w=M[8],h=STXH,x0=-w/2,y0=-h/2,RC=stxRC(M),rx=x0+w-RC,ink='#2b2b2b',lt='#555',face='#f1f1ee';let s='';
+ const T=(x,y,t,fs,an,fw,c)=>`<text x="${x}" y="${y}" font-size="${fs}" fill="${c||ink}" font-family="Arial" ${an?`text-anchor="${an}"`:''} ${fw?`font-weight="${fw}"`:''}>${t}</text>`;
+ const led=(x,y)=>`<circle cx="${x}" cy="${y}" r="1.25" fill="#fff" stroke="${ink}" stroke-width=".45"/>`;
+ const rj=(x,y,poe)=>`<rect x="${x}" y="${y}" width="10" height="9.5" rx=".6" fill="#262626"/><path d="M${x+2} ${y+1.6}h6v4.6h-1.2v1.6h-3.6v-1.6H${x+2}z" fill="#0c0c0c"/>`+(poe?`<rect x="${x}" y="${y+9.7}" width="10" height="1" fill="#f2c200"/>`:'');
+ const sfp=(x,y)=>`<rect x="${x}" y="${y}" width="9" height="10.5" rx=".4" fill="#fff" stroke="${ink}" stroke-width=".5"/><rect x="${x+8.2}" y="${y+3.5}" width="1.4" height="3.5" fill="#fff" stroke="${ink}" stroke-width=".4"/>`;
+ s+=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="3" fill="${face}" stroke="${ink}" stroke-width="1.1"/>`;
+ // copper blocks of 2 × 4 (6-port: one column of 4, then 5-6 below)
+ let n=1,bx=x0+5;const by=y0+12,PW=11.5,PH=11;
+ const block=(cnt,poeFrom)=>{const cols=cnt>4||M[8]>=90?2:1,rows=Math.ceil(cnt/cols),bw=cols*PW+1.5;s+=`<rect x="${bx-1.2}" y="${by-1.2}" width="${bw}" height="${rows*PH+1.4}" fill="none" stroke="${lt}" stroke-width=".35"/>`;
+  for(let i=0;i<Math.min(4,cnt);i++)s+=led(bx+1+i*(bw-3)/3,by-4.2);
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const k=r*cols+c;if(k>=cnt)break;const no=n+k;s+=rj(bx+c*PW,by+r*PH,poeFrom&&no>=poeFrom)+T(c?bx+c*PW+11.3:bx-1.6,by+r*PH+5.5,no,2.6,c?'start':'end',700);}
+  if(cnt>4)for(let i=0;i<4;i++)s+=led(bx+1+i*(bw-3)/3,by+rows*PH+3);
+  n+=cnt;bx+=bw+5;};
+ const fe=M[1],poe=M[5],poeFrom=poe?fe-poe+1:0;
+ if(M[8]<80){if(fe)block(Math.min(4,fe),0);}else{if(fe)block(Math.min(8,fe),poeFrom);if(fe>8)block(fe-8,poeFrom);}
+ // lower row: 6-port extras (5-6), SFP-only ports, combo ports
+ let ly=by+4*PH+8,lx=x0+5;
+ if(M[8]<80){const ex=(fe>4?fe-4:0)+M[2];for(let i=0;i<ex;i++){s+=led(x0+8,ly-2.2)+rj(lx,ly,0)+T(lx-1.6,ly+5.5,n++,2.6,'end',700);ly+=14;}
+  for(let i=0;i<M[6]+M[7];i++){s+=sfp(lx,ly)+T(lx-1.6,ly+6,n++,2.6,'end',700);ly+=13;}}
+ else if(M[1]===0){let yy=by;for(let i=0;i<M[6];i++){s+=sfp(lx,yy)+T(lx-1.6,yy+6,i+1,2.6,'end',700);yy+=12.5;}yy+=6;for(let i=0;i<M[7];i++){s+=sfp(lx,yy)+T(lx-1.6,yy+6,i+1,2.6,'end',700);yy+=12.5;}}
+ else{if(M[6]){for(let i=0;i<M[6];i++)s+=sfp(lx+(fe>8?6:0),ly+i*14)+T(lx-1.6+(fe>8?6:0),ly+i*14+6,fe+i+1,2.6,'end',700);lx+=fe>8?22:16;}
+  for(let i=0;i<M[3];i++){const yy=ly+i*14;s+=sfp(lx,yy)+rj(lx+11,yy+.5,0)+T(lx+22.5,yy+6,i+1,2.6,'start',700)+(i===0?led(lx+3,yy+12.3)+led(lx+14,yy+12.3)+led(lx+18,yy+12.3):'');}
+  if(M[3])s+=T(lx,ly+30,M[4]==='G'?'10/100/1000':'10/100',2.4,'',0,lt);}
+ // right column
+ s+=T(x0+w-3,y0+5.5,'Allen-Bradley',3.6,'end',700)+T(x0+w-3,y0+9.6,'Stratix<tspan font-size="1.8" dy="-1.2">®</tspan><tspan dy="1.2"> 5700</tspan>',3,'end',700);
+ s+=`<path d="M${rx+4} ${y0+9}l1.1 1.1-1.1 1.1-1.1-1.1z" fill="${ink}"/>`+T(rx+4,y0+14.3,'Express',2.4,'middle')+T(rx+4,y0+16.6,'Setup',2.4,'middle');
+ s+=`<rect x="${rx+1}" y="${y0+18}" width="12" height="11" rx=".6" fill="#262626"/><path d="M${rx+3} ${y0+20}h8v5h-1.5v2h-5v-2H${rx+3}z" fill="#0c0c0c"/>`;
+ s+=`<rect x="${rx+2.5}" y="${y0+31.5}" width="5" height="8" rx="2" fill="#fff" stroke="${ink}" stroke-width=".5"/>`+`<text x="${rx}" y="${y0+36}" font-size="2.3" fill="${ink}" font-family="Arial" transform="rotate(-90 ${rx} ${y0+36})" text-anchor="middle">Console</text>`+led(rx+11,y0+35.5);
+ const pwr=(yy,lab)=>{const cx=x0+w-RC+20;let q=`<rect x="${cx}" y="${yy}" width="6" height="14" rx=".5" fill="#fff" stroke="${ink}" stroke-width=".5"/>`;[0,1,2].forEach(j=>{q+=`<circle cx="${cx+3}" cy="${yy+2.6+j*4.4}" r="1.5" fill="#fff" stroke="${ink}" stroke-width=".45"/><path d="M${cx+2} ${yy+3.6+j*4.4}l2-2" stroke="${ink}" stroke-width=".4"/>`;});
+  return q+T(cx+7.5,yy+3.6,'DC−',2.5)+T(cx+7.5,yy+8,lab,2.5)+T(cx+7.5,yy+12.5,'DC+',2.5);};
+ s+=pwr(y0+15,'Pwr A')+pwr(y0+38,'Pwr B');
+ ['Setup','EIP Net','EIP Mod'].forEach((l,i)=>{s+=led(rx+2+i*4.6,y0+43)+T(rx+2+i*4.6,y0+47,l.split(' ')[0],1.8,'middle')+(l.includes(' ')?T(rx+2+i*4.6,y0+49,l.split(' ')[1],1.8,'middle'):'');});
+ s+=`<path d="M${rx+10} ${y0+52}l3 5.2h-6z" fill="none" stroke="${ink}" stroke-width=".5"/>`+T(rx+10,y0+56.6,'!',3,'middle',700);
+ s+=`<rect x="${rx+1}" y="${y0+59}" width="15" height="3.4" fill="none" stroke="${ink}" stroke-width=".4"/>`+T(rx+8.5,y0+61.6,'Alarm',2.3,'middle')+T(rx+8.5,y0+64.6,'IN1 IN2 OUT',2,'middle')+[0,1,2,3].map(j=>led(rx+3+j*3.6,y0+67.2)).join('');
+ s+=`<rect x="${rx+1}" y="${y0+71}" width="9" height="40" rx=".6" fill="#fff" stroke="${ink}" stroke-width=".5"/><circle cx="${rx+5.5}" cy="${y0+76}" r="2.8" fill="#fff" stroke="${ink}" stroke-width=".5"/><path d="M${rx+3.6} ${y0+76}h3.8M${rx+5.5} ${y0+74.1}v3.8" stroke="${ink}" stroke-width=".45"/><rect x="${rx+3}" y="${y0+102}" width="5" height="6" fill="#ddd" stroke="${ink}" stroke-width=".4"/>`+T(rx+5.5,y0+114,'SD',2.2,'middle');
+ {const ax=rx+13;s+=`<rect x="${ax}" y="${y0+71}" width="6" height="28" rx=".5" fill="#fff" stroke="${ink}" stroke-width=".5"/>`;['','+','Com','⏚','IN2','Ref','IN1'].forEach((l,j)=>{if(!j)return;const yy=y0+71+2.2+(j-1)*4.3+2;s+=`<circle cx="${ax+3}" cy="${yy}" r="1.4" fill="#fff" stroke="${ink}" stroke-width=".45"/><path d="M${ax+2} ${yy+1}l2-2" stroke="${ink}" stroke-width=".4"/>`+T(ax+7.2,yy+1,l,2.3);});}
+ s+=`<rect x="${x0+w-11}" y="${y0+73}" width="8" height="5" rx=".6" fill="#2b2b2b"/>`+T(x0+w-7,y0+76.3,'cisco',1.8,'middle',700,'#fff');
+ s+=`<rect x="${x0+w-10}" y="${y0+86}" width="7" height="14" rx="3.5" fill="#fff" stroke="${ink}" stroke-width=".45"/><circle cx="${x0+w-6.5}" cy="${y0+90}" r="1.7" fill="#fff" stroke="${ink}" stroke-width=".4"/><circle cx="${x0+w-6.5}" cy="${y0+96}" r="1.7" fill="#fff" stroke="${ink}" stroke-width=".4"/>`+T(x0+w-6.5,y0+h-5,'⏚',3.6,'middle');
+ if(o.p.tag)s+=`<rect x="${x0+4}" y="${y0+h-10}" width="${Math.min(34,6+String(o.p.tag).length*3.8)}" height="7" rx="1" fill="#fff" stroke="${ink}" stroke-width=".4"/>`+T(x0+7,y0+h-4.6,esc(o.p.tag),4.4,'',700);
+ s+=`<text x="0" y="${y0+h+6.5}" font-size="4.6" fill="#777" font-family="Arial" text-anchor="middle">${esc(o.p.sm||'')}</text>`;
+ return s;}
 const PXPS={'QUINT4-PS/1AC/24DC/5':['QUINT','2904600',36,130,125,5,120],'QUINT4-PS/1AC/24DC/10':['QUINT','2904601',50,130,125,10,240],'QUINT4-PS/1AC/24DC/20':['QUINT','2904602',70,130,125,20,480],'QUINT4-PS/1AC/24DC/40':['QUINT','2904603',120,130,140,40,960],
  'TRIO-PS-2G/1AC/24DC/5':['TRIO','2903148',35,130,115,5,120],'TRIO-PS-2G/1AC/24DC/10':['TRIO','2903149',42,130,160,10,240],'TRIO-PS-2G/1AC/24DC/20':['TRIO','2903151',68,130,160,20,480],
  'UNO-PS/1AC/24DC/60W':['UNO','2902992',35,90,84,2.5,60],'UNO-PS/1AC/24DC/100W':['UNO','2902993',55,90,84,4.2,100],'UNO-PS/1AC/24DC/150W':['UNO','2904376',37,130,125,6.25,150],'UNO-PS/1AC/24DC/240W':['UNO','2904372',45,130,125,10,240]};
@@ -2073,6 +2140,8 @@ const DEF={
   size:()=>DIN(72),terms:()=>dinTerms(72,['L','N','PE'],['+','+','−','−']),
   face:(o,w)=>{let s='';for(let i=0;i<7;i++)s+=`<rect x="${-26+i*8}" y="-19" width="4" height="1.2" fill="#bbb"/>`;
    return s+`<circle cx="-27" cy="-11" r="1.6" fill="#22c55e"/><circle cx="27" cy="-11" r="2.6" fill="#ddd" stroke="#777" stroke-width=".5"/>`+txt(0,-7,'POWER SUPPLY',3.4,'#333',700)+txt(0,5,o.p.rating,5,'#1d4ed8',700);}},
+ stx5k:{layer:4,rail:true,edit:['tag','sm'],def:{tag:'A20',sm:'1783-BMS10CGL'},lbl:{sm:'דגם Stratix 5700'},sel:{sm:STX_SEL},
+  size:o=>({w:stxOf(o)[8],h:STXH}),terms:o=>stxTerms(o),draw:o=>stxDraw(o)},
  pxps:{layer:4,rail:true,edit:['tag','pm'],def:{tag:'',pm:'QUINT4-PS/1AC/24DC/10'},lbl:{pm:'דגם Phoenix Contact'},sel:{pm:Object.entries(PXPS).map(([k,v])=>[k,k+' — '+v[1]+' ('+v[2]+'×'+v[3]+'×'+v[4]+')'])},
   size:o=>{const M=pxOf(o);return {w:M[2],h:M[3]};},terms:o=>pxTerms(o),draw:o=>pxpsDraw(o)},
  meter:{layer:4,rail:true,edit:['tag','rating'],ratings:['3×230/400V 80A','1×230V 40A'],def:{rating:'3×230/400V 80A'},
@@ -2863,6 +2932,13 @@ const SDEF={
   draw:o=>sL(0,-30,0,-9)+sL(0,9,0,30)+sC(0,0,9,o.p.color&&o.p.color!=='white'?COLORS[o.p.color]+'55':'#fff')+sL(-6.4,-6.4,6.4,6.4)+sL(-6.4,6.4,6.4,-6.4)+sLbl(o,40)},
  shorn:{layer:4,sld:true,edit:['tag','rating','desc'],def:{tag:'H5',rating:'230V',desc:'צופר / זמזם'},size:()=>({w:40,h:60}),terms:IO,
   draw:o=>sL(0,-30,0,-6)+sL(0,8,0,30)+`<path d="M-10 -6h20a10 12 0 0 1 -20 0z" fill="#fff" stroke="${SK}" stroke-width="2"/>`+sL(-10,8,10,8)+sLbl(o,40)},
+ sstx5k:{layer:4,sld:true,edit:['tag','sm','desc'],def:{tag:'A20',sm:'1783-BMS10CGL',desc:'מתג רשת'},lbl:{sm:'דגם Stratix 5700'},sel:{sm:STX_SEL},
+  size:o=>({w:Math.max(60,stxN(stxOf(o))*9+16),h:60}),
+  terms:o=>{const M=stxOf(o),N=stxN(M),W=Math.max(60,N*9+16);return [[-W/2+10,-30,'DC+'],[-W/2+22,-30,'DC−'],...Array.from({length:N},(_,i)=>[r2(-W/2+12+i*9),30,'P'+(i+1)])];},
+  draw:o=>{const M=stxOf(o),N=stxN(M),W=Math.max(60,N*9+16);let s=`<rect x="${-W/2}" y="-20" width="${W}" height="40" fill="#fff" stroke="${SK}" stroke-width="1.4"/><rect x="${-W/2+.7}" y="-19.3" width="${W-1.4}" height="3" fill="#2f6fb5"/>`;
+   s+=txt(0,-5,'Stratix 5700',5,SK,700,'middle')+txt(0,3,String(o.p.sm||'').replace('1783-',''),4,SK,400,'middle');
+   DEF.sstx5k.terms(o).forEach(([x,y,l])=>{s+=sL(x,y,x,y<0?-20:20)+txt(x,y<0?-14:16.5,l,l.length>3?2.6:3,SK,700);});
+   return s+sLbl(o,W);}},
  sf5k:{layer:4,sld:true,edit:['tag','fm','desc'],def:{tag:'A1',fm:'5094-IB16',desc:''},lbl:{fm:'דגם'},sel:{fm:F5K_SEL},
   size:o=>{const T=f5kTerms(o),xs=T.map(t=>t[0]);return {w:Math.max(60,Math.max(...xs)-Math.min(...xs)+24),h:60};},terms:o=>f5kTerms(o),
   draw:o=>{const M=F5KM[o.p.fm]||['di','',16],{w}=DEF.sf5k.size(o),T=f5kTerms(o);let s=`<rect x="${-w/2}" y="-20" width="${w}" height="40" fill="#fff" stroke="${SK}" stroke-width="1.4"/>`;if(F5KCOL[M[0]])s+=`<rect x="${-w/2+.7}" y="-19.3" width="${w-1.4}" height="3" fill="${F5KCOL[M[0]]}"/>`;
@@ -3587,6 +3663,7 @@ const LIB=[
   {g:'ממסר חוסר מתח NVR (U<) — עם מגע מחליף',items:[{t:'snvr',n:'ממסר חוסר מתח NVR תלת-פאזי'},{t:'snvr',n:'ממסר חוסר מתח NVR חד-פאזי',p:{nph:'1',rating:'RM17UBE15'}}]},
   {g:'מגעים מחליפים (Change-over · C/O) — מספרים ומפעיל בעריכה',items:[{t:'sco',n:'מגע מחליף של ממסר / מגען'},{t:'sco',n:'מגע מחליף 21-22-24',p:{cn:'21-22-24'}},{t:'sco',n:'לחצן מחליף',p:{tag:'S1',cact:'push',desc:'לחצן מחליף'}},{t:'sco',n:'בורר מחליף',p:{tag:'S2',cact:'turn',desc:'בורר'}},{t:'sco',n:'מפסק גבול מחליף',p:{tag:'B1',cact:'limit',desc:'מפסק גבול'}},{t:'sco',n:'מצוף מחליף',p:{tag:'B2',cact:'float',desc:'מצוף'}},{t:'sco',n:'מפסק לחץ מחליף',p:{tag:'B3',cact:'press',desc:'מפסק לחץ'}},{t:'sco',n:'תרמוסטט מחליף',p:{tag:'B4',cact:'temp',desc:'תרמוסטט'}},{t:'sco',n:'מגע מחליף של טיימר',p:{tag:'KT1',cact:'delay',cn:'15-16-18',desc:'טיימר'}},{t:'sco',n:'מגע מחליף של ממסר תרמי',p:{tag:'F1',cn:'95-96-98',desc:'ממסר תרמי'}}]},
   {g:'סלילים וממסרים',items:[{t:'scoil',n:'סליל מגען / ממסר'},{t:'splc',n:'כניסה / יציאה PLC'}]},
+  {g:'Allen-Bradley Stratix 5700 — מתגי רשת',items:Object.keys(STX5K).map(k=>({t:'sstx5k',n:'Stratix 5700 '+k+' — '+STX5K[k][0],p:{sm:k}}))},
   {g:'Allen-Bradley FLEX 5000 I/O',items:Object.keys(F5KB).map(k=>({t:'sf5k',n:'FLEX 5000 '+k+' — '+F5KM[k][1],p:{fm:k,tag:f5kAd(k)?'A10':'A11'}}))},
   {g:'טיימרים ושעונים',items:[{t:'stcoil',n:'טיימר השהיה בהפעלה'},{t:'stcoiloff',n:'טיימר השהיה בניתוק'},{t:'stno',n:'מגע טיימר NO'},{t:'stnc',n:'מגע טיימר NC'},{t:'sclock',n:'שעון שבת / שעון זמן'},{t:'sclockc',n:'מגע שעון'}]},
   {g:'בקרת כניסה לדלת',items:[{t:'smaglock',n:'מנעול אלקטרומגנטי (אלקטרומגנט)'},{t:'scardr',n:'קורא כרטיסים (סמל)'}]},
@@ -3705,6 +3782,7 @@ const LIB=[
    {g:'נורית 22 מ"מ עם מד מתח / זרם — ומשנה הזרם הקטן שלה',items:[{t:'pl22m',n:'נורית 22 עם מד מתח + זרם'},{t:'pl22m',n:'נורית 22 עם מד מתח',p:{mm:'v',rating:'AC 60-500V'}},{t:'pl22m',n:'נורית 22 עם מד זרם',p:{mm:'a',rating:'AC 0-100A'}},{t:'pl22m',n:'נורית 22 ירוקה עם מד מתח + זרם',p:{color:'green',dc:'green'}},{t:'ctmini',n:'משנה זרם קטן לנורית (טבעת)'}]}]},
   {tab:'בקרים (PLC)',icon:'▣',hint:'מוסיפים קודם שאסי (Rack), ואז ספק, מעבד וכרטיסים — כל אחד נתפס לחריץ הקרוב בשאסי (הספק לחריץ PS). הדגם נבחר במאפיינים.',groups:[
    {g:'Allen-Bradley FLEX 5000 I/O (על פס DIN)',items:Object.keys(F5KB).map(k=>({t:'f5k',n:k+' — '+F5KM[k][1],p:{fm:k,tag:f5kAd(k)?'A10':''}}))},
+   {g:'Allen-Bradley Stratix 5700 — מתגי רשת מנוהלים לפס DIN (מידות לפי 1783-TD002)',items:Object.keys(STX5K).map(k=>({t:'stx5k',n:'Stratix 5700 '+k+' — '+STX5K[k][0],p:{sm:k}}))},
    {g:'Schneider Modicon M340 — שאסי',items:[{t:'m340rack',n:'שאסי M340 BMXXBP0400 (4 חריצים)',p:{slots:4}},{t:'m340rack',n:'שאסי M340 BMXXBP0600 (6 חריצים)',p:{slots:6}},{t:'m340rack',n:'שאסי M340 BMXXBP0800 (8 חריצים)',p:{slots:8}},{t:'m340rack',n:'שאסי M340 BMXXBP1200 (12 חריצים)',p:{slots:12}}]},
    {g:'M340 — ספקי כוח',items:[{t:'m340mod',n:'BMXCPS2000 — ספק 100-240VAC 20W',p:{model:'BMXCPS2000'}},{t:'m340mod',n:'BMXCPS3500 — ספק 100-240VAC 36W',p:{model:'BMXCPS3500'}},{t:'m340mod',n:'BMXCPS2010 — ספק 24VDC',p:{model:'BMXCPS2010'}}]},
    {g:'M340 — מעבדים ותקשורת',items:[{t:'m340mod',n:'BMXP341000 — מעבד Modbus',p:{model:'BMXP341000'}},{t:'m340mod',n:'BMXP342020 — מעבד Ethernet',p:{model:'BMXP342020'}},{t:'m340mod',n:'BMXP342030 — מעבד CANopen',p:{model:'BMXP342030'}},{t:'m340mod',n:'BMXNOE0100 — תקשורת Ethernet',p:{model:'BMXNOE0100'}},{t:'m340mod',n:'BMXNOM0200 — תקשורת טורית',p:{model:'BMXNOM0200'}}]},
@@ -4200,7 +4278,9 @@ function patchWorld(items){const seen=new Map();for(const n of [...world.childre
   if(n.__s!==str){n.innerHTML=str;n.__s=str;}
   if(n!==cur)world.insertBefore(n,cur);else cur=cur.nextSibling;}
  while(cur){const nx=cur.nextSibling;cur.remove();cur=nx;}}
-function renderNow(){if(HOME_OPEN&&HOME_ST&&state!==HOME_ST)homeClose();docNamePush();ADIC=null;world.style.color=isLight()?'#1f2937':'#e5e7eb';XRI=state.xrShow?xrIndex():null;try{busAlign();}catch(e){}try{auxSync();}catch(e){}XZI=xzIndex();ABI=state.ab&&state.ab.on?abIndex():null;if(state.tab!=='sld')glandAuto();drawnS=view.s;try{wireLayout();}catch(e){WL=new Map();WG=new Map();}
+/* item 107: the simulation ends by itself when another drawing / document comes on screen or home opens */
+function simGuard(){try{if(!SIM)return;if(SIM.doc!==state||SIM.cid!==cloudId||(state.tab!=='sld'&&state.tab!=='both')||HOME_OPEN){clearInterval(SIM.iv);SIM=null;try{simBtn();}catch(e){}}}catch(e){}}
+function renderNow(){simGuard();if(HOME_OPEN&&HOME_ST&&state!==HOME_ST)homeClose();docNamePush();ADIC=null;world.style.color=isLight()?'#1f2937':'#e5e7eb';XRI=state.xrShow?xrIndex():null;try{busAlign();}catch(e){}try{auxSync();}catch(e){}XZI=xzIndex();ABI=state.ab&&state.ab.on?abIndex():null;if(state.tab!=='sld')glandAuto();drawnS=view.s;try{wireLayout();}catch(e){WL=new Map();WG=new Map();}
  const fast=state.tab!=='both'&&!(state.tab==='sld'&&sldDark);LODMIN=2.2/view.s;let s,P=null;
  try{if(fast){PIECES=[];content({sel:true});P=PIECES;}else s=layoutSVG()+axesSVG()+content({sel:true});}finally{PIECES=null;}
  const pre=fast?layoutSVG()+axesSVG():'';
@@ -4700,7 +4780,7 @@ async function openShared(){let ds=[];try{ds=await SH.list();}catch(e){toast('ל
    drives and motor breakers to a motor, the rest to a load named after the part.
    The panel doesn't say what feeds what, so it's a draft to correct. */
 ELEV_T.forEach(t=>{const D=DEF[t];if(!D||!D.edit||D.edit.includes('el'))return;D.edit=[...D.edit,'el'];D.lbl=Object.assign({},D.lbl||{},{el:'גובה מהרצפה (מ"מ) — ריק = בלי סימון'});});
-const SLD_MAP={mcb:'sbrk',rcd:'srcd',mpcb:'smpcb',gv2:'smpcb',vsd:'svfd',atv630:'svfd',cont:'scont',lc1d:'scont',lc1k:'scont',lc2d:'srev',lc2k:'srev',nsx:'sbrk',nsxm:'sbrk',acb:'sacb',ats480:'sats480',spd:'sspd',psu:'spsu',f5k:'sf5k',ab800f:'ssel',ab194l:'ssel',pxps:'spsu',dblk:'sbusm'};
+const SLD_MAP={mcb:'sbrk',rcd:'srcd',mpcb:'smpcb',gv2:'smpcb',vsd:'svfd',atv630:'svfd',cont:'scont',lc1d:'scont',lc1k:'scont',lc2d:'srev',lc2k:'srev',nsx:'sbrk',nsxm:'sbrk',acb:'sacb',ats480:'sats480',spd:'sspd',psu:'spsu',f5k:'sf5k',stx5k:'sstx5k',ab800f:'ssel',ab194l:'ssel',pxps:'spsu',dblk:'sbusm'};
 function sldFromPanel(){if(curView()!=='sld')switchDoc('sld');genSld();}
 function genSld(){if(state.tab==='both')switchDoc('sld');delete state.originS;const P=panelObjs().filter(o=>o.type!=='wire'&&o.type!=='label').slice().sort((a,b)=>a.y-b.y||a.x-b.x);
  if(!P.length){toast('אין רכיבים בחזית הלוח');return;}
@@ -4959,7 +5039,7 @@ function docThumb(data,key){if(key&&HTHC.has(key))return HTHC.get(key);let out='
    if(x1>x0){const pd=Math.max(x1-x0,y1-y0)*.04;out=`<svg viewBox="${r2(x0-pd)} ${r2(y0-pd)} ${r2(x1-x0+2*pd)} ${r2(y1-y0+2*pd)}" preserveAspectRatio="xMidYMid meet" style="direction:ltr;color:#111">${b.replace(/\sdata-[a-z0-9-]+="[^"]*"/g,'')}</svg>`;}}}catch(e){}
  if(key)HTHC.set(key,out);return out;}
 let HOME_OPEN=false,HOME_TAB='rec',HOME_VIEW='list';try{HOME_TAB=localStorage.getItem('ohadcad.htab')||'rec';HOME_VIEW=localStorage.getItem('ohadcad.hview')||'list';}catch(e){}
-async function homeOpen(keepSide){HOME_OPEN=true;HOME_ST=state;document.body.classList.add('homeon');let H=$('home');if(!H){H=document.createElement('div');H.id='home';document.body.appendChild(H);H.addEventListener('click',homeClick);H.addEventListener('input',homeFilter);homeDnD(H);}const sTop=H.scrollTop;
+async function homeOpen(keepSide){HOME_OPEN=true;HOME_ST=state;simGuard();document.body.classList.add('homeon');let H=$('home');if(!H){H=document.createElement('div');H.id='home';document.body.appendChild(H);H.addEventListener('click',homeClick);H.addEventListener('input',homeFilter);homeDnD(H);}const sTop=H.scrollTop;
  H.classList.remove('hidden');H.style.display='';H.classList.toggle('sopen',!!keepSide);const me=SH&&SH.me&&(typeof SH.me==='function'?SH.me():SH.me);
  let ds=[];if(SH)try{ds=await SH.list();}catch(e){}const byId=new Map(ds.map(d=>[d.id,d])),loc=loadProjects();
  const cur=JSON.stringify(state),curTh=docThumb(cur,null),curD=cloudId&&byId.get(cloudId);
@@ -7208,7 +7288,7 @@ function simSVG(){if(!SIM||!SIM.R)return '';const {W,L,Nn,f}=SIM.R;let s='<g poi
   const col=o.type==='slamp'?({red:'#ef4444',green:'#22c55e',yellow:'#facc15',white:'#f8fafc',blue:'#3b82f6',orange:'#f97316'}[o.p.color]||'#facc15'):'#facc15';
   s+=`<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(Math.max(b.x1-b.x0,b.y1-b.y0)*.45)}" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="1.2"/>`;});
  s+=`<text x="0" y="0" display="none"></text></g>`;return s;}
-function simStart(){if(state.tab!=='sld'&&state.tab!=='both'){toast('הסימולציה עובדת בחד קווי');return;}SIM={st:{},pressed:new Set(),ts:new Map(),tdone:new Set(),toff:new Set()};
+function simStart(){if(state.tab!=='sld'&&state.tab!=='both'){toast('הסימולציה עובדת בחד קווי');return;}SIM={st:{},pressed:new Set(),ts:new Map(),tdone:new Set(),toff:new Set(),doc:state,cid:cloudId};
  state.objs.forEach(o=>{if(SIM_TOG.has(o.type))SIM.st[o.id]={c:false};});sel=null;multi.clear();simSolve();renderNow();updateBar();simBtn();
  SIM.iv=setInterval(()=>{if(!SIM)return;if(SIM.ts.size){simSolve();render();}},200);toast('▶ סימולציה: לחץ על מפסקים, בוררים ולחצנים (לחצן — לחיצה ארוכה) · ■ לעצירה');}
 function simStop(){if(!SIM)return;clearInterval(SIM.iv);SIM=null;renderNow();simBtn();toast('■ הסימולציה נעצרה — השרטוט לא השתנה');}
@@ -7788,12 +7868,12 @@ async function templatesDialog(){let U=[];try{if(SH&&SH.templates)U=await SH.tem
 
 function newProject(){let k0='panel';try{k0=localStorage.getItem('ohadcad.newkind')||'panel';}catch(e){}
  const B=(k,ic,t,d)=>`<button type="button" class="npc${k===k0?' on':''}" data-np="${k}"><svg viewBox="0 0 24 24">${ic}</svg><b>${t}</b><small>${d}</small></button>`;
- modal('פרויקט חדש',`<div class="fld"><label>שם הלוח / הפרויקט</label><input id="f_pn" value="לוח חדש"></div><div class="nplab">איזה שרטוט?</div><div class="npcs">${B('panel','<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M7 8h10M7 13h10M7 18h10"/>','חזית לוח','ארון עם פסי DIN ותעלות')}${B('sld','<path d="M12 2v5M12 17v5M7 7h10M9 7v4l3 3 3-3V7"/><circle cx="12" cy="17" r="2.2"/>','חד קווי','דף חד קווי ריק')}${B('top','<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 12h8v8M11 4v5M15 12h6"/>','היטל על','תוכנית קומה ריקה')}</div><a href="#" class="nptpl" data-np="tpl">או התחל מתבנית…</a><div class="hint">${SH?'השרטוט החדש יישמר אוטומטית בתיקייה המשותפת, וגם השרטוט הנוכחי נשמר.':'מומלץ לשמור את השרטוט הנוכחי לפני כן.'}</div>`,[{t:'צור',cls:'pri',fn:()=>{const k=($('mBody').querySelector('.npc.on')||{}).dataset?.np||'panel';const n=$('f_pn').value||'לוח חדש';
+ modal('פרויקט חדש',`<div class="fld"><label>שם הלוח / הפרויקט</label><input id="f_pn" value="לוח חדש"></div><div class="nplab">איזה שרטוט?</div><div class="npcs">${B('panel','<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M7 8h10M7 13h10M7 18h10"/>','חזית לוח','דף חזית ריק')}${B('sld','<path d="M12 2v5M12 17v5M7 7h10M9 7v4l3 3 3-3V7"/><circle cx="12" cy="17" r="2.2"/>','חד קווי','דף חד קווי ריק')}${B('top','<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 12h8v8M11 4v5M15 12h6"/>','היטל על','תוכנית קומה ריקה')}</div><a href="#" class="nptpl" data-np="tpl">או התחל מתבנית…</a><div class="hint">${SH?'השרטוט החדש יישמר אוטומטית בתיקייה המשותפת, וגם השרטוט הנוכחי נשמר.':'מומלץ לשמור את השרטוט הנוכחי לפני כן.'}</div>`,[{t:'צור',cls:'pri',fn:()=>{const k=($('mBody').querySelector('.npc.on')||{}).dataset?.np||'panel';const n=$('f_pn').value||'לוח חדש';
    try{localStorage.setItem('ohadcad.newkind',k);}catch(e){}
    (async()=>{await flushSave();setCloud(null);lastSaved=null;cloudStamp=null;
-    if(k==='panel'){starter(false);state.name=n;}else{state={name:n,objs:[]};}
+    state={name:n,objs:[]};/* item 108: every new drawing starts empty (a cabinet comes from the library or a template) */
     sel=null;hist=[];hi=-1;
-    if(k!=='panel'){try{switchDoc(k);}catch(e){}}
+    try{switchDoc(k);}catch(e){}
     commit();renderNow();try{if(!state.lays||!state.lays.some(l=>l.d===curDoc()))layAddBlank(curDoc());}catch(e){}
     fitBtn();flushSave();})();}},{t:'ביטול'}]);
  $('mBody').onclick=e=>{const c=e.target.closest('[data-np]');if(!c)return;e.preventDefault();if(c.dataset.np==='tpl'){closeModal();setTimeout(templatesDialog,0);return;}$('mBody').querySelectorAll('.npc').forEach(x=>x.classList.toggle('on',x===c));};
