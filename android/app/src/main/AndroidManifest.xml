@@ -145,6 +145,8 @@
                 <data android:scheme="https"
                     android:host="@string/hostName"
                 
+                    android:pathPrefix="/ogg-wwtp-electrical-drawings/"
+                
                 />
             </intent-filter>
 

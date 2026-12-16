@@ -34,7 +34,7 @@
         \"relation\": [\"delegate_permission/common.handle_all_urls\"],
         \"target\": {
             \"namespace\": \"web\",
-            \"site\": \"https://ohadcad.web.app\"
+            \"site\": \"https://ohadavraham85.github.io\"
         }
     }]
     
