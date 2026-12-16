@@ -142,6 +142,8 @@ html.uil .panel p,html.uil .tag{color:#374151;font-weight:500}html.uil .btn{font
  #topbar .tbBrand img.tbWm{height:22px}#topbar .tbBrand img.tbIcon{height:30px;width:30px;border-radius:5px}
  #topbar .tbSave{font-size:12px;padding:4px 7px}#topbar .tbTheme,#topbar .tbRefresh{width:34px;height:34px;font-size:17px}}
 /* calm, flat top bar (like a desktop CAD title row) */
+#topbar .tbBrand img.tbIcon{display:none}
+@media (max-width:520px){#topbar .tbBrand img.tbIcon{display:block}#topbar .tbBrand img.tbWm{display:none}}
 :root{--topbar-h:46px}
 #topbar{border-bottom:1px solid var(--line)!important;box-shadow:none}
 #topbar.pull{box-shadow:0 3px 0 var(--amber)}
@@ -201,7 +203,7 @@ html.uil #topbar .tbWho,html.uil #topbar .tbClock{color:var(--mut)}html.uil #top
   </div>
 </div>
 <div id="topbar" hidden>
-  <span class="tbNav"><button id="tbMenu" class="tbNavB" title="תפריט" aria-label="תפריט"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button id="tbHome" class="tbNavB" title="מסך הבית — שרטוטים אחרונים, חדש, פתח והגדרות" aria-label="מסך הבית"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg></button><button id="tbSet" class="tbNavB" title="הגדרות וחשבון" aria-label="הגדרות"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></span>
+  <span class="tbNav"><button id="tbMenu" class="tbNavB" title="תפריט" aria-label="תפריט"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><button id="tbHome" class="tbNavB" title="מסך הבית — שרטוטים אחרונים, חדש, פתח והגדרות" aria-label="מסך הבית"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/></svg></button><button id="tbSet" class="tbNavB" title="הגדרות וחשבון" aria-label="הגדרות"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><button id="tbFb" class="tbNavB" title="משוב — צילום של השרטוט, סימון ומה לתקן (Ctrl+Shift+F)" aria-label="משוב"><svg viewBox="0 0 24 24"><path d="M20 15.5a2 2 0 0 1-2 2H8.5L4 21V5.5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path d="M8.5 9h7M8.5 12.5h4.5"/></svg></button></span>
   <span class="tbDocW"><button id="tbDoc" class="tbDoc" hidden title="מאפייני השרטוט — שם, מספר שרטוט, גרסה"><svg viewBox="0 0 24 24"><path d="M6 2.8h8l4.5 4.5V21.2H6z"/><path d="M14 2.8v4.5h4.5"/><path d="M9 12h6M9 15.5h6"/></svg><b id="tbDocN"></b><span id="tbDocS"></span></button></span>
   <span class="tbWho"><span>שלום, <b id="tbName"></b></span><span class="sep">·</span><span id="tbClock"></span><span class="sep">·</span><span>גרסה <b id="tbVer"></b></span></span>
   <span class="tbBrand"><img class="tbIcon" src="icons/icon.svg" alt=""><img class="tbWm" src="icons/wordmark-dark.svg" alt="OhadCad"></span>
@@ -217,11 +219,11 @@ html.uil #topbar .tbWho,html.uil #topbar .tbClock{color:var(--mut)}html.uil #top
 <script src="vendor/firebase/firebase-firestore-compat.js"></script>
 <script>
 'use strict';
-const VERSION = 396;
+const VERSION = 397;
 // Shown at the bottom of the sign-in screen, and as a popup the first time this
 // version runs on a device — update this string whenever VERSION is bumped, to a
 // short line describing what changed.
-const WHATS_NEW = 'ניגודיות חזקה יותר (שחור על לבן / לבן על שחור), ותפריטי לשוניות הדפים לא יוצאים מהמסך';
+const WHATS_NEW = 'הדף במרכז המסך, לשונית מודל בולטת, גרירת שרטוטים לתיקיות, פרויקט חדש לפי סוג שרטוט, משוב בשורה העליונה, גופנים וצבעים אחידים ואייקון נפרד לכל פעולה';
 const LAST_VER_KEY = 'ohadcad-last-seen-version';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -623,6 +625,7 @@ function start() {
   $('tbMenu').onclick = () => toolCall('openDrawer');
   $('tbHome').onclick = () => toolCall('homeOpen');
   $('tbSet').onclick = () => toolCall('homeSettings');
+  $('tbFb').onclick = () => toolCall('fbCapture');
   document.querySelector('#topbar .tbBrand').onclick = () => toolCall('homeOpen');
   $('tbDoc').onclick = () => toolCall('docProps');
   f.title = 'OhadCad';

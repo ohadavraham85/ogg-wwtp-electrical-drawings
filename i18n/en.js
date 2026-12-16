@@ -35,3 +35,5 @@ Object.assign(OHAD_EN,{"המשך לעבוד": "Continue working", "מכשיר": 
 Object.assign(OHAD_EN,{"חיפוש לפי שם, מספר שרטוט, תיקייה או מי שערך…":"Search by name, drawing number, folder or editor…"});
 OHAD_EN_RX.push([/^(\d+) עותקים$/,'$1 copies']);
 Object.assign(OHAD_EN,{"פתח…":"Open…"});
+Object.assign(OHAD_EN,{"איזה שרטוט?":"Which drawing?","או התחל מתבנית…":"or start from a template…","דף חד קווי ריק":"Empty single-line page","תוכנית קומה ריקה":"Empty floor plan","ארון עם פסי DIN ותעלות":"Cabinet with DIN rails and ducts","נוסף למועדפים":"Added to favourites","כבר במועדפים":"Already in favourites","השאר פתוח בצד":"Keep open at the side","מודל":"Model","הוצא מהתיקייה":"Removed from the folder","הוצאו מהתיקייה":"Removed from the folder","העבר לתיקייה":"Move to folder","תיקייה חדשה":"New folder"});
+OHAD_EN_RX.push([/^הועבר לתיקייה "(.*)"$/,'Moved to folder "$1"'],[/^(\d+) שרטוטים הועברו לתיקייה "(.*)"$/,'$1 drawings moved to folder "$2"'],[/^(\d+) שרטוטים הוצאו מהתיקייה$/,'$1 drawings removed from the folder']);
