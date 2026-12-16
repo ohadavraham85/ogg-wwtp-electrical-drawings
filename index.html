@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<script>
+/* Android app (Capacitor): without viewport-fit=cover the app's web view is placed between the
+   phone's status bar and its navigation bar, so nothing hides under them (the drawing tool runs in
+   an iframe, where the safe-area insets are always 0). */
+try { if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) document.querySelector('meta[name=viewport]').content = 'width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no'; } catch (e) {}
+</script>
 <title>OhadCad</title>
 <meta name="description" content="OhadCad — תכנון לוחות חשמל ותרשימים חד-קוויים">
 <link rel="manifest" href="manifest.webmanifest">
@@ -229,11 +235,11 @@ html.uil #topbar .tbWho,html.uil #topbar .tbClock{color:var(--mut)}html.uil #top
 <script src="vendor/firebase/firebase-firestore-compat.js"></script>
 <script>
 'use strict';
-const VERSION = 400;
+const VERSION = 401;
 // Shown at the bottom of the sign-in screen, and as a popup the first time this
 // version runs on a device — update this string whenever VERSION is bumped, to a
 // short line describing what changed.
-const WHATS_NEW = 'אפליקציית אנדרואיד במסך מלא, כמו ביומן צפרות — נבנית אוטומטית ב-GitHub';
+const WHATS_NEW = 'מסך בית חדש ומסודר בטלפון, החלקות באצבע, אייקונים פשוטים בהגדרות, והכפתורים מעל פס הטלפון';
 const LAST_VER_KEY = 'ohadcad-last-seen-version';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

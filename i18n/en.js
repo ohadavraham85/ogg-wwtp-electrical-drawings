@@ -41,3 +41,5 @@ Object.assign(OHAD_EN,{"התג לא יכול להיות ריק":"The tag can't b
 OHAD_EN_RX.push([/^תג — Enter לשמירה, Esc לביטול$/,'Tag — Enter to save, Esc to cancel'],[/^גודל חשמלי — Enter לשמירה, Esc לביטול$/,'Rating — Enter to save, Esc to cancel'],[/^תיאור — Enter לשמירה, Esc לביטול$/,'Description — Enter to save, Esc to cancel'],[/^תוצאות \((\d+)\)$/,'Results ($1)']);
 Object.assign(OHAD_EN,{"דף חזית ריק":"Empty panel front page","Stratix 5700":"Stratix 5700"});
 Object.assign(OHAD_EN,{"Allen-Bradley Stratix 5700 — מתגי רשת מנוהלים לפס DIN (מידות לפי 1783-TD002)":"Allen-Bradley Stratix 5700 — managed DIN-rail switches (sizes per 1783-TD002)","Allen-Bradley Stratix 5700 — מתגי רשת":"Allen-Bradley Stratix 5700 — network switches","מתג רשת":"Network switch","דגם Stratix 5700":"Stratix 5700 model"});
+Object.assign(OHAD_EN,{"פתוח עכשיו":"Open now","אפשרויות":"Options","עוד":"More","הוסף למועדפים":"Add to favourites","נוסף למועדפים":"Added to favourites","שרטוטים":"drawings","תיקייה":"Folder"});
+OHAD_EN_RX.push([/^(\d+) שרטוטים$/,'$1 drawings']);
