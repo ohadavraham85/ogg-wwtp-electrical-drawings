@@ -8276,7 +8276,7 @@ body.acad #ribbon{display:flex;flex-direction:column;position:fixed;top:0;left:0
 #ribbon .rtabs .qa:first-child{border-left:1px solid var(--line);margin-left:6px;padding-left:8px}
 #ribbon .rtabs .fill{flex:1}
 #ribbon .qa button{width:30px;height:28px;display:flex;align-items:center;justify-content:center;background:transparent;border:1px solid transparent;border-radius:4px;color:var(--txt);cursor:pointer;padding:0}
-#ribbon .qa button:hover:not(:disabled){background:var(--hov,#262b33)}
+#ribbon .qa button:hover:not(:disabled){background:color-mix(in srgb,currentColor 11%,transparent)}
 #ribbon .qa button:disabled{opacity:.35}
 #ribbon .qa svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 #ribbon .qa #rbApp{width:auto;gap:6px;padding:0 10px;font:700 13px Heebo,Arial,sans-serif;color:var(--acc-light,#ffb24d)}
@@ -8299,7 +8299,7 @@ body.acad #ribbon .rsm span{font:500 12px Heebo,Arial,sans-serif!important;color
 body.acad #ribbon .rsm b{height:16px!important;font-size:12px;min-width:16px;justify-content:center}
 body.acad #ribbon .rbig svg,body.acad #ribbon .rsm svg{stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 body.acad #ribbon .rbig svg.lic,body.acad #ribbon .rsm svg.lic{stroke-width:1.7}
-@media (hover:hover){body.acad #ribbon .rbig:not(:disabled):hover,body.acad #ribbon .rsm:not(:disabled):hover{background:var(--hov,#262b33)!important;border-color:var(--line)!important}}
+@media (hover:hover){body.acad #ribbon .rbig:not(:disabled):hover,body.acad #ribbon .rsm:not(:disabled):hover{background:color-mix(in srgb,currentColor 11%,transparent)!important;border-color:var(--line)!important}}
 body.acad #ribbon .rbig.on,body.acad #ribbon .rsm.on,body.acad #ribbon #rAdd.on{background:var(--acc-tint,rgba(255,154,31,.14))!important;border-color:transparent!important;box-shadow:inset 0 -2px 0 var(--acc)!important}
 body.acad #ribbon #rAdd.on{background:transparent!important;box-shadow:none!important}
 body.acad #ribbon .rbig.on span,body.acad #ribbon .rsm.on span{color:var(--txt)!important}
@@ -8322,7 +8322,7 @@ body.acad #pClose{width:34px!important;height:34px!important;border:0!important;
 body.acad #dkStrip{display:flex;flex-direction:column;gap:4px;position:fixed;right:0;top:var(--rbH);bottom:28px;width:28px;z-index:5;background:var(--card);border-left:1px solid var(--line);padding-top:6px}
 body.acad:has(#panel:not(.hidden)) #dkStrip{display:none}
 #dkStrip button{writing-mode:vertical-rl;padding:10px 0;background:transparent;border:0;color:var(--mut);font:600 12px Heebo,Arial,sans-serif;cursor:pointer;border-radius:3px}
-#dkStrip button:hover{background:var(--hov,#262b33);color:var(--txt)}
+#dkStrip button:hover{background:color-mix(in srgb,currentColor 11%,transparent);color:var(--txt)}
 /* command line */
 body.acad #acCmd{display:flex;align-items:center;gap:8px;position:fixed;left:0;right:var(--dkw,var(--dockw));bottom:28px;height:34px;z-index:6;background:var(--bg);border-top:1px solid var(--line);padding:0 10px;font:13px 'JetBrains Mono',Consolas,monospace;direction:rtl}
 #acCmd .cp{color:var(--mut);white-space:nowrap;font-family:Heebo,Arial,sans-serif;font-size:12.5px;max-width:46%;overflow:hidden;text-overflow:ellipsis}
@@ -8336,17 +8336,17 @@ body.acad #acHist{display:flex;flex-direction:column;position:fixed;left:0;right
 #acSug{position:fixed;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.4);padding:3px;min-width:280px;max-height:50vh;overflow:auto;font:13px Heebo,Arial,sans-serif;direction:rtl}
 #acSug.hidden{display:none}
 #acSug div{display:flex;gap:10px;align-items:center;padding:5px 8px;border-radius:3px;cursor:pointer;color:var(--txt)}
-#acSug div.on,#acSug div:hover{background:var(--hov,#262b33)}
+#acSug div.on,#acSug div:hover{background:color-mix(in srgb,currentColor 11%,transparent)}
 #acSug code{font:600 12px 'JetBrains Mono',Consolas,monospace;color:var(--acc-light,#ffb24d);min-width:56px;direction:ltr;text-align:left}
 /* status bar: page tabs (left), view switches, save state */
 body.acad #acStat{display:flex;align-items:stretch;position:fixed;left:0;right:0;bottom:0;height:28px;z-index:7;background:var(--card);border-top:1px solid var(--line);direction:ltr;font-family:Heebo,Arial,sans-serif}
 body.acad #acStat #lyTabs{position:static!important;flex:1;min-width:0;height:28px!important;border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:0 6px!important;gap:1px;align-items:flex-start!important;direction:ltr;inset:auto!important}
 body.acad #acStat #lyTabs button{border-radius:0 0 5px 5px!important;border:1px solid transparent!important;border-top:0!important;background:transparent!important;padding:3px 12px 4px!important;font:500 12px Heebo,Arial,sans-serif!important;color:var(--mut)!important;opacity:1!important;height:24px;margin:0!important;direction:rtl}
-body.acad #acStat #lyTabs button:hover{color:var(--txt)!important;background:var(--hov,#262b33)!important}
+body.acad #acStat #lyTabs button:hover{color:var(--txt)!important;background:color-mix(in srgb,currentColor 11%,transparent)!important}
 body.acad #acStat #lyTabs button.on{background:var(--bg)!important;color:var(--txt)!important;border-color:var(--line)!important;border-bottom:2px solid var(--acc)!important;margin-top:-1px!important}
 body.acad #acStat #sbar{position:static!important;inset:auto!important;display:flex!important;align-items:center;gap:1px;padding:0 6px!important;border:0!important;border-left:1px solid var(--line)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;height:28px;max-width:none!important}
 body.acad #acStat #sbar button{height:22px;padding:0 8px!important;font:500 12px Heebo,Arial,sans-serif!important;background:transparent!important;border:1px solid transparent!important;border-radius:3px!important;color:var(--mut)!important;box-shadow:none!important}
-body.acad #acStat #sbar button:hover{background:var(--hov,#262b33)!important;color:var(--txt)!important}
+body.acad #acStat #sbar button:hover{background:color-mix(in srgb,currentColor 11%,transparent)!important;color:var(--txt)!important}
 body.acad #acStat #sbar button.on{color:var(--acc-light,#ffb24d)!important;background:var(--acc-tint,rgba(255,154,31,.14))!important}
 body.acad #acStat #sbar [data-sb=sim]{color:#22c55e!important;animation:none}
 body.acad #acStat #sbar [data-sb=sim].on{color:#ef4444!important;background:rgba(239,68,68,.12)!important;animation:simblink 1s ease-in-out infinite}
@@ -8368,7 +8368,7 @@ body.acad.homeon #ribbon,body.acad.homeon #acStat,body.acad.homeon #acCmd,body.a
 #acCtx{position:fixed;z-index:30;background:var(--card);border:1px solid var(--line);border-radius:5px;box-shadow:0 12px 32px rgba(0,0,0,.45);padding:4px;min-width:210px;font:13px Heebo,Arial,sans-serif;direction:rtl}
 #acCtx.show{display:block}
 #acCtx button{display:flex;align-items:center;gap:10px;width:100%;padding:6px 10px;background:transparent;border:0;border-radius:3px;color:var(--txt);font:inherit;text-align:right;cursor:pointer}
-#acCtx button:hover:not(:disabled){background:var(--hov,#262b33)}
+#acCtx button:hover:not(:disabled){background:color-mix(in srgb,currentColor 11%,transparent)}
 #acCtx button:disabled{opacity:.35;cursor:default}
 #acCtx button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #acCtx button kbd{margin-inline-start:auto;font:11px 'JetBrains Mono',Consolas,monospace;color:var(--mut);direction:ltr}
@@ -8392,7 +8392,7 @@ body:not(.dev-phone) #drawer .dgrid{display:flex!important;flex-direction:column
 body:not(.dev-phone) #drawer .dt{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;height:32px!important;min-height:0!important;width:100%!important;padding:0 10px!important;border-radius:4px!important;background:transparent!important;border:1px solid transparent!important;text-align:right}
 body:not(.dev-phone) #drawer .dt span{font-size:13px!important;font-weight:500!important;white-space:nowrap;line-height:1!important;color:var(--txt)}
 body:not(.dev-phone) #drawer .dt svg{width:17px!important;height:17px!important;flex:none}
-@media (hover:hover){body:not(.dev-phone) #drawer .dt:hover{background:var(--hov,#262b33)!important}}
+@media (hover:hover){body:not(.dev-phone) #drawer .dt:hover{background:color-mix(in srgb,currentColor 11%,transparent)!important}}
 body:not(.dev-phone) #drawer .dt.on{background:var(--acc-tint,rgba(255,154,31,.14))!important;border-color:transparent!important}
 </style>
 </body>
