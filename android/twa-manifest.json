@@ -1,0 +1,43 @@
+{
+  "packageId": "app.web.ohadcad.twa",
+  "host": "ohadcad.web.app",
+  "name": "OhadCad",
+  "launcherName": "OhadCad",
+  "display": "standalone",
+  "themeColor": "#0B0B0C",
+  "themeColorDark": "#0B0B0C",
+  "navigationColor": "#0B0B0C",
+  "navigationColorDark": "#0B0B0C",
+  "navigationDividerColor": "#0B0B0C",
+  "navigationDividerColorDark": "#0B0B0C",
+  "backgroundColor": "#0B0B0C",
+  "enableNotifications": false,
+  "startUrl": "/",
+  "iconUrl": "http://localhost:8765/app/icons/ohadcad-512.png",
+  "maskableIconUrl": "http://localhost:8765/app/icons/ohadcad-maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./ohadcad-android.keystore",
+    "alias": "ohadcad"
+  },
+  "appVersionCode": 1,
+  "shortcuts": [],
+  "generatorApp": "bubblewrap-cli",
+  "fallbackType": "customtabs",
+  "features": {},
+  "alphaDependencies": {
+    "enabled": false
+  },
+  "enableSiteSettingsShortcut": true,
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://ohadcad.web.app/",
+  "minSdkVersion": 24,
+  "orientation": "default",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "protocolHandlers": [],
+  "fileHandlers": [],
+  "displayOverride": []
+}
