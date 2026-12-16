@@ -30,3 +30,8 @@ Object.assign(window.OHAD_EN,{'בית':'Home','פרויקט':'Project','חיוו
  'פרויקט חדש':'New project','פתח שרטוט':'Open drawing','משוב':'Feedback','מסך הבית':'Home screen','תפריט השרטוט':'Drawing menu','ייצוא PDF':'Export PDF','ייצוא תמונה':'Export image','ייצוא DXF':'Export DXF','העתקה / שכפול':'Copy / duplicate'});
 window.OHAD_EN_RX.push([/^נבחרו (\d+) — פקודה:$/,'$1 selected — Command:'],[/^פקודה: (.+)$/,'Command: $1'],[/^פקודה לא מוכרת: "(.*)" — הקלד \? לרשימה$/,'Unknown command: "$1" — type ? for the list']);
 Object.assign(window.OHAD_EN,{'ממשק במחשב':'Computer layout','סרט כלים (כמו CAD)':'Ribbon (CAD style)'});
+
+Object.assign(OHAD_EN,{"המשך לעבוד": "Continue working", "מכשיר": "Device", "מתי": "When", "עודכן ע״י": "Updated by", "שנה שם": "Rename", "→ חזרה": "→ Back", "עותק אחד": "1 copy", "כל המאפיינים": "All properties", "פתח את כל המאפיינים בחלונית שבצד": "Open all properties in the side pane", "סגור (Esc)": "Close (Esc)", "השאר פתוח בצד": "Keep docked", "ריק": "Empty", "דף נקי, בלי רכיבים": "A clean sheet, no parts", "עם ארון ופסים": "With cabinet and rails", "ארון עם פסי DIN ותעלות": "A cabinet with DIN rails and ducts", "מתבנית…": "From template…", "דוגמאות ותבניות שלנו": "Samples and our templates", "כרטיסים": "Cards", "מצב בהיר או כהה": "Light or dark", "התיקייה ריקה — גרור אליה שרטוט, או השתמש בכפתור התיקייה שבשורת השרטוט.": "The folder is empty — drag a drawing onto it, or use the folder button on the drawing row."});
+Object.assign(OHAD_EN,{"חיפוש לפי שם, מספר שרטוט, תיקייה או מי שערך…":"Search by name, drawing number, folder or editor…"});
+OHAD_EN_RX.push([/^(\d+) עותקים$/,'$1 copies']);
+Object.assign(OHAD_EN,{"פתח…":"Open…"});
