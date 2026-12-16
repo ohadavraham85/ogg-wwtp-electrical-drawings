@@ -163,6 +163,16 @@ html.uil .panel p,html.uil .tag{color:#374151;font-weight:500}html.uil .btn{font
 #topbar .tbWho,#topbar .tbClock{font-weight:500;font-size:13px}
 html.uil #topbar .tbWho,html.uil #topbar .tbClock{color:var(--mut)}html.uil #topbar .tbWho b{color:var(--txt)}
 @media (max-width:600px){#topbar .tbBrand img.tbIcon{height:22px;width:22px}#topbar .tbBrand img.tbWm{height:18px}}
+/* item 102: the logo (mark + name) centred in the top row; greeting / clock / version small at the side */
+#topbar .tbBrand{position:absolute;left:50%;top:calc(50% + env(safe-area-inset-top) / 2);transform:translate(-50%,-50%);z-index:1}
+#topbar .tbBrand img.tbWm{height:24px!important;display:block!important}
+#topbar .tbBrand img.tbIcon{display:none!important}
+#topbar .tbDocW{max-width:calc(50% - 130px)!important}#topbar .tbDocW{overflow:hidden;margin-inline-end:auto}#topbar .tbDocW .tbDoc{min-width:0;max-width:100%;overflow:hidden}#topbar .tbDoc>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#topbar .tbWho{flex:0 1 auto!important;max-width:calc(50% - 260px)!important;margin-inline-start:auto;justify-content:flex-end!important;font-size:12px!important;font-weight:400!important;gap:6px!important}
+#topbar .tbWho,#topbar .tbWho b,html.uil #topbar .tbWho,html.uil #topbar .tbWho b{color:var(--mut)!important;font-weight:500!important}
+@media (max-width:1250px){#topbar #tbClock,#topbar .tbWho>.sep:first-of-type{display:none}}
+@media (max-width:950px){#topbar .tbWho{display:none!important}}
+@media (max-width:620px){#topbar .tbDocW{max-width:calc(50% - 90px)!important}#topbar .tbBrand img.tbWm{height:19px!important}}
 </style>
 </head>
 <body>
@@ -219,11 +229,11 @@ html.uil #topbar .tbWho,html.uil #topbar .tbClock{color:var(--mut)}html.uil #top
 <script src="vendor/firebase/firebase-firestore-compat.js"></script>
 <script>
 'use strict';
-const VERSION = 397;
+const VERSION = 398;
 // Shown at the bottom of the sign-in screen, and as a popup the first time this
 // version runs on a device — update this string whenever VERSION is bumped, to a
 // short line describing what changed.
-const WHATS_NEW = 'הדף במרכז המסך, לשונית מודל בולטת, גרירת שרטוטים לתיקיות, פרויקט חדש לפי סוג שרטוט, משוב בשורה העליונה, גופנים וצבעים אחידים ואייקון נפרד לכל פעולה';
+const WHATS_NEW = 'הלוגו במרכז השורה העליונה, קווי יישור בשכפול, בחירת כמה חוטים במסגרת או ב-Ctrl, עריכת תג וגודל בלחיצה כפולה בחד קווי, ותיקון כותרת החיפוש בספרייה';
 const LAST_VER_KEY = 'ohadcad-last-seen-version';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
