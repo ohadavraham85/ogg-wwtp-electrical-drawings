@@ -5,7 +5,7 @@
 
 ## ממתין
 
-(אין)
+- 110 — אפליקציה לאנדרואיד (קובץ APK / AAB): עטיפה של האפליקציה כ-TWA (Trusted Web Activity — נפתחת ב-Chrome בלי שורת כתובת, הכניסה עם גוגל עובדת כרגיל). בנייה כאן עם Bubblewrap + Android SDK. כתובת: https://ohadcad.web.app (ב-github.io אי אפשר לשים את קובץ האימות בשורש הדומיין). צריך: מפתח חתימה (נוצר כאן, אוהד שומר אותו — בלעדיו אי אפשר לעדכן את האפליקציה), קובץ `.well-known/assetlinks.json` עם טביעת המפתח, ולהוציא את `.well-known` מה-ignore ב-`firebase.json`; אוהד מעלה ב-`firebase deploy --only hosting`. תוצאה: APK להתקנה ישירה בטלפון, ו-AAB אם ירצה בעתיד את Google Play. התצוגה בטלפון — אותה תצוגת טלפון של היום.
 
 ## בוצע
 
