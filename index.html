@@ -123,7 +123,7 @@ html[data-dev=phone]{--topbar-h:0px!important}html[data-dev=phone] #topbar{displ
 #topbar{transition:transform .15s}#topbar.pull{box-shadow:0 4px 0 var(--amber)}
 #updBar{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 8px);z-index:40;background:linear-gradient(180deg,var(--amber-light),var(--amber));color:#000;font-weight:700;font-size:15px;border:2px solid #000;border-radius:4px;padding:10px 16px;box-shadow:0 0 0 1px var(--amber),0 6px 20px rgba(0,0,0,.7);max-width:92vw}
 /* light app theme (set from the drawing tool's menu or the ☀ button) */
-html.uil{--bg:#f2f3f5;--card:#ffffff;--card2:#eceef1;--line:#c9ccd2;--line-acc:rgba(234,120,0,.8);--txt:#111317;--mut:#4b5563;--ink:#ffffff;--grid:#e3e5e9}
+html.uil{--bg:#f7f8f9;--card:#ffffff;--card2:#eceef1;--line:#b9bec6;--line-acc:rgba(234,120,0,.8);--txt:#000000;--mut:#2f3540;--ink:#ffffff;--grid:#e3e5e9}
 html.uil .btn,html.uil .sb,html.uil #topbar .tbRefresh,html.uil #topbar .tbTheme{background:linear-gradient(180deg,#ffffff,#e8eaee);border-color:#b7bcc4;border-bottom-color:#9aa0a8;color:#111317;box-shadow:0 1px 3px rgba(0,0,0,.15)}
 html.uil .btn.pri{background:linear-gradient(180deg,var(--amber-light),var(--amber));color:#000}
 html.uil #topbar .tbSave{background:#fff}html.uil .ver{color:#6b7280}
@@ -217,11 +217,11 @@ html.uil #topbar .tbWho,html.uil #topbar .tbClock{color:var(--mut)}html.uil #top
 <script src="vendor/firebase/firebase-firestore-compat.js"></script>
 <script>
 'use strict';
-const VERSION = 395;
+const VERSION = 396;
 // Shown at the bottom of the sign-in screen, and as a popup the first time this
 // version runs on a device — update this string whenever VERSION is bumped, to a
 // short line describing what changed.
-const WHATS_NEW = 'מראה מקצועי: מסך בית חדש, חלונות נקיים, חלון מאפיינים ליד הרכיב בקליק ימני, טאבלט כמו טלפון';
+const WHATS_NEW = 'ניגודיות חזקה יותר (שחור על לבן / לבן על שחור), ותפריטי לשוניות הדפים לא יוצאים מהמסך';
 const LAST_VER_KEY = 'ohadcad-last-seen-version';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

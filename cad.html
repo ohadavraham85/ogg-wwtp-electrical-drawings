@@ -5653,7 +5653,7 @@ function toggleSheets(){SHL=!SHL;try{localStorage.setItem('ohadcad.sheets',SHL?'
 // ＋ opens a small list right under it: which kind of page to add
 function layAddMenu(btn){let m=$('lyAddM');if(m){m.parentNode.removeChild(m);return;}m=document.createElement('div');m.id='lyAddM';
  m.innerHTML=[['sld','⚡','חד קווי'],['top','📐','היטל על'],['panel','🗄','חזית לוח']].map(([d,ic,l])=>`<button data-lad="${d}">${ic} ${l}</button>`).join('');
- const r=btn.getBoundingClientRect();Object.assign(m.style,{top:Math.round(r.bottom+2)+'px',left:Math.round(r.left)+'px'});document.body.appendChild(m);
+ const r=btn.getBoundingClientRect();Object.assign(m.style,{top:Math.round(r.bottom+2)+'px',left:Math.round(r.left)+'px'});document.body.appendChild(m);menuFit(m,r.top);
  const off=e=>{if(m.contains(e.target))return;close();},close=()=>{document.removeEventListener('pointerdown',off,true);document.removeEventListener('keydown',esc_,true);m.parentNode&&m.parentNode.removeChild(m);},esc_=e=>{if(e.key==='Escape')close();};
  m.addEventListener('click',e=>{const b=e.target.closest('[data-lad]');if(!b)return;close();layAddBlank(b.dataset.lad);});
  setTimeout(()=>{document.addEventListener('pointerdown',off,true);document.addEventListener('keydown',esc_,true);},0);}
@@ -5662,7 +5662,7 @@ function layAddMenu(btn){let m=$('lyAddM');if(m){m.parentNode.removeChild(m);ret
 // so the share keeps a fresh user tap however long the file took
 function layShareMenu(btn){let m=$('lyAddM');if(m){m.parentNode.removeChild(m);return;}m=document.createElement('div');m.id='lyAddM';
  m.innerHTML=`<button data-sh="pdf">📄 שתף PDF</button><button data-sh="img">🖼 שתף תמונה של הדף</button><button data-sh="wa">🟢 וואטסאפ — תמונה של הדף</button><button data-sh="dlpdf">⬇ הורד PDF</button><button data-sh="dlimg">⬇ הורד תמונה</button>`;const r=btn.getBoundingClientRect();
- Object.assign(m.style,{top:Math.round(r.bottom+2)+'px',left:Math.round(Math.min(r.left,innerWidth-170))+'px'});document.body.appendChild(m);
+ Object.assign(m.style,{top:Math.round(r.bottom+2)+'px',left:Math.round(Math.min(r.left,innerWidth-170))+'px'});document.body.appendChild(m);menuFit(m,r.top);
  const close=()=>{document.removeEventListener('pointerdown',off,true);m.parentNode&&m.parentNode.removeChild(m);},off=e=>{if(!m.contains(e.target))close();};
  m.addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;close();const v=b.dataset.sh;
   if(v==='dlpdf')shareDoc('pdf',false,true);else if(v==='dlimg')shareDoc('img',false,true);else shareDoc(v==='pdf'?'pdf':'img',v==='wa');});setTimeout(()=>document.addEventListener('pointerdown',off,true),0);}
@@ -5686,9 +5686,11 @@ function lyRename(btn,e){const old=btn.innerHTML;btn.innerHTML=`<input type="tex
  inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter')done(true);else if(ev.key==='Escape')done(false);});
  inp.addEventListener('blur',()=>done(true));
  inp.addEventListener('pointerdown',ev=>ev.stopPropagation());}
+// keep a small menu on screen: open it upward when there is no room below
+function menuFit(m,above){const r=m.getBoundingClientRect();let t=r.top,l=r.left;if(r.bottom>innerHeight-6)t=Math.max(6,(above==null?r.top:above)-r.height-2);if(r.right>innerWidth-6)l=Math.max(6,innerWidth-r.width-6);if(l<6)l=6;m.style.top=Math.round(t)+'px';m.style.left=Math.round(l)+'px';}
 function lyContextMenu(btn,e,x,y){const m=document.createElement('div');m.id='lyAddM';
  m.innerHTML=`<button data-lc="rename">✏ שינוי שם</button><button data-lc="props">⚙ מאפיינים</button><button data-lc="del">🗑 מחיקה</button>`;
- Object.assign(m.style,{top:Math.round(y)+'px',left:Math.round(Math.min(x,innerWidth-170))+'px'});document.body.appendChild(m);
+ Object.assign(m.style,{top:Math.round(y)+'px',left:Math.round(Math.min(x,innerWidth-170))+'px'});document.body.appendChild(m);menuFit(m,y);
  const close=()=>{document.removeEventListener('pointerdown',off,true);m.parentNode&&m.parentNode.removeChild(m);},off=ev=>{if(!m.contains(ev.target))close();};
  m.addEventListener('click',ev=>{const b=ev.target.closest('[data-lc]');if(!b)return;close();const act=b.dataset.lc;
   if(act==='rename')lyRename(btn,e);else if(act==='props')layEdit(e.id);else if(act==='del'){if(confirm('למחוק את הדף "'+e.name+'"? (השרטוט עצמו לא נמחק)'))layDel(e.id);buildLayTabs();}});
@@ -8561,6 +8563,16 @@ body.dev-phone #home .hrow .th{width:56px;height:40px}
 body.dev-phone #home .hrow .hc,body.dev-phone #home .hrow.hhd{display:none}
 body.dev-phone #home .hrow.sub{grid-template-columns:minmax(0,1fr) auto;padding-inline-start:12px}
 body.dev-phone #home .hgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+/* ================= contrast: black on white / white on black (item 90) ================= */
+body.uil{--bg:#f7f8f9;--line:#b9bec6;--txt:#000;--mut:#2f3540}
+body.pro{--bg:#0a0b0d;--card:#121418;--card2:#1a1d22;--line:#2c3138;--txt:#fff;--mut:#b9c1cc}
+body.pro.uil{--bg:#f7f8f9;--card:#fff;--card2:#f2f4f6;--line:#d0d4da;--txt:#000;--mut:#353c47}
+#stage,body.pro #stage{background-color:#000}
+body.sld #stage,body.pro.sld #stage{background-color:#fff}
+#shMask{box-shadow:0 0 0 9999px rgba(255,255,255,.07);outline:1px solid rgba(255,255,255,.4)}
+body.sld #shMask{box-shadow:0 0 0 9999px rgba(0,0,0,.09),0 2px 14px rgba(0,0,0,.18);outline:1px solid rgba(0,0,0,.45)}
+#ribbon .rgt,#acCmd .cp,#acHist{color:var(--mut)}
+body.uil #ribbon .rbig:disabled,body.uil #ribbon .rsm:disabled{opacity:.42}
 /* ================= dialogs: one clean, quiet look (every look, both devices) ================= */
 #modal .mbox{position:relative;border:1px solid var(--line)!important;border-radius:8px!important;box-shadow:0 18px 50px rgba(0,0,0,.45)!important;overflow:hidden}
 body.uil #modal .mbox{box-shadow:0 18px 50px rgba(0,0,0,.18)!important}
