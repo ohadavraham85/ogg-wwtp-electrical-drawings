@@ -1,0 +1,19 @@
+{
+  "name": "ohadcad-android",
+  "private": true,
+  "description": "OhadCad Android app (Capacitor). The website itself needs no build; this is only for the APK.",
+  "scripts": {
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor-firebase/authentication": "8.7.0",
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/filesystem": "8.1.6",
+    "@capacitor/share": "8.0.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "8.6.3",
+    "firebase": "^12.6.0"
+  }
+}

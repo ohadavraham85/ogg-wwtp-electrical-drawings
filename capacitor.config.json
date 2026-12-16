@@ -1,0 +1,19 @@
+{
+  "appId": "io.github.ohadcad.app",
+  "appName": "OhadCad",
+  "webDir": "capweb",
+  "server": {
+    "url": "https://ohadavraham85.github.io/ogg-wwtp-electrical-drawings/",
+    "errorPath": "index.html"
+  },
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0b0b0c"
+  },
+  "plugins": {
+    "FirebaseAuthentication": {
+      "skipNativeAuth": true,
+      "providers": ["google.com"]
+    }
+  }
+}

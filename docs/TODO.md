@@ -5,9 +5,13 @@
 
 ## ממתין
 
-- 111 — אפליקציית אנדרואיד בשיטה של "יומן צפרות" (Birds) במקום ה-TWA: Capacitor — קבצי האפליקציה בתוך ה-APK, מסך מלא בלי שורת כתובת; GitHub Actions בונה APK חתום בכל עדכון (מפתח החתימה בסודות המאגר ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD — אוהד מוסיף פעם אחת ב-GitHub) ומצרף אותו לגרסה (releases/latest/download/ohadcad.apk); האפליקציה בודקת אם יש גרסה חדשה ומציעה להוריד. האתר ב-GitHub Pages נשאר כמו היום. הבדל אחד מ-Birds: OhadCad נכנס עם גוגל, וגוגל חוסם כניסה בתוך אפליקציה כזו — צריך כניסה מקורית של אנדרואיד (תוסף Firebase Authentication ל-Capacitor), ואוהד מוסיף פעם אחת את טביעת המפתח של האפליקציה ב-Firebase Console.
+(אין)
 
 ## בוצע
+
+### גרסה 400
+
+- 111 — אפליקציית אנדרואיד בשיטה של "יומן צפרות" (Birds) במקום ה-TWA: Capacitor — קבצי האפליקציה בתוך ה-APK, מסך מלא בלי שורת כתובת; GitHub Actions בונה APK חתום בכל עדכון (מפתח החתימה בסודות המאגר ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD — אוהד מוסיף פעם אחת ב-GitHub) ומצרף אותו לגרסה (releases/latest/download/ohadcad.apk); האפליקציה בודקת אם יש גרסה חדשה ומציעה להוריד. האתר ב-GitHub Pages נשאר כמו היום. הבדל אחד מ-Birds: OhadCad נכנס עם גוגל, וגוגל חוסם כניסה בתוך אפליקציה כזו — צריך כניסה מקורית של אנדרואיד (תוסף Firebase Authentication ל-Capacitor), ואוהד מוסיף פעם אחת את טביעת המפתח של האפליקציה ב-Firebase Console.
 
 ### אפליקציית אנדרואיד (APK 1.0.0)
 

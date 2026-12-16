@@ -13,7 +13,13 @@
       "README.md",
       "docs/**",
       "legal/**",
-      "firestore.rules"
+      "firestore.rules",
+      "capweb/**",
+      "package.json",
+      "package-lock.json",
+      "capacitor.config.json",
+      ".github/**",
+      "node_modules/**"
     ],
     "headers": [
       {

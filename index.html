@@ -229,11 +229,11 @@ html.uil #topbar .tbWho,html.uil #topbar .tbClock{color:var(--mut)}html.uil #top
 <script src="vendor/firebase/firebase-firestore-compat.js"></script>
 <script>
 'use strict';
-const VERSION = 399;
+const VERSION = 400;
 // Shown at the bottom of the sign-in screen, and as a popup the first time this
 // version runs on a device — update this string whenever VERSION is bumped, to a
 // short line describing what changed.
-const WHATS_NEW = 'מתגי רשת Stratix 5700 בספרייה, סימולציה נעצרת במעבר שרטוט, חזית לוח חדשה ריקה';
+const WHATS_NEW = 'אפליקציית אנדרואיד במסך מלא, כמו ביומן צפרות — נבנית אוטומטית ב-GitHub';
 const LAST_VER_KEY = 'ohadcad-last-seen-version';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -297,14 +297,28 @@ function explain(err) {
   return map[code] || ('שגיאה: ' + esc((err && (err.message || err.code)) || err));
 }
 
+// Inside the Android app (Capacitor): Google blocks its sign-in page in an app's web view,
+// so the app signs in with Android's own Google account picker and hands the token to Firebase.
+const CAPN = (() => { try { return window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() ? Capacitor : null; } catch (e) { return null; } })();
+if (CAPN) document.documentElement.classList.add('capn');
 function signOut() {
   localStorage.removeItem(OK_KEY);
-  auth.signOut().finally(() => location.reload());
+  const nat = CAPN && CAPN.Plugins.FirebaseAuthentication ? CAPN.Plugins.FirebaseAuthentication.signOut().catch(() => {}) : Promise.resolve();
+  nat.then(() => auth.signOut()).finally(() => location.reload());
 }
 document.querySelectorAll('[data-out]').forEach((b) => b.addEventListener('click', signOut));
 
 $('bLogin').addEventListener('click', async () => {
   gateError('');
+  if (CAPN) {
+    try {
+      const r = await CAPN.Plugins.FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true });
+      const tok = r && r.credential && r.credential.idToken;
+      if (!tok) { gateError('הכניסה עם גוגל לא הושלמה'); return; }
+      await auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(tok));
+    } catch (e) { if (!/cancel/i.test(String(e && (e.message || e.code)))) gateError(explain(e) || String(e && e.message || e)); }
+    return;
+  }
   const p = new firebase.auth.GoogleAuthProvider();
   p.setCustomParameters({ prompt: 'select_account' });
   try {
@@ -316,7 +330,7 @@ $('bLogin').addEventListener('click', async () => {
     gateError(explain(e));
   }
 });
-auth.getRedirectResult().catch((e) => gateError(explain(e)));
+if (!CAPN) auth.getRedirectResult().catch((e) => gateError(explain(e)));
 
 $('bClaim').addEventListener('click', async () => {
   gateError('');
@@ -404,7 +418,7 @@ function deviceName() {
   const ua = navigator.userAgent || '', touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
   const os = /iPhone/.test(ua) ? 'iPhone' : (/iPad/.test(ua) || touchMac) ? 'iPad' : /Android/.test(ua) ? (/Mobile/.test(ua) ? 'טלפון Android' : 'טאבלט Android')
     : /Windows/.test(ua) ? 'מחשב Windows' : /Macintosh|Mac OS/.test(ua) ? 'מחשב Mac' : /CrOS/.test(ua) ? 'Chromebook' : /Linux/.test(ua) ? 'מחשב Linux' : 'מכשיר';
-  let app = false; try { app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
+  let app = !!CAPN; try { app = app || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) {}
   return os + (app ? ' · אפליקציה' : ' · דפדפן');
 }
 function keepVersion(ex) {
