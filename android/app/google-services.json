@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "493494621823",
+    "project_id": "ohadcad",
+    "storage_bucket": "ohadcad.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:493494621823:android:92b07d88a106a084a3514a",
+        "android_client_info": {
+          "package_name": "io.github.ohadcad.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "493494621823-i2f3673u81r1r09aa3k3gtp1p092mti6.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "io.github.ohadcad.app",
+            "certificate_hash": "aab1ff2185c43e0357726602cad22b8e7d1959ee"
+          }
+        },
+        {
+          "client_id": "493494621823-cnn4oj5kqfn0l6bv3ue1cc4qe7l6urvp.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBuhtKEH3fhA8AL-XYzXbDW6xas_CS8mYs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "493494621823-cnn4oj5kqfn0l6bv3ue1cc4qe7l6urvp.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
