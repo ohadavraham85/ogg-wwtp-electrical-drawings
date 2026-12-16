@@ -5042,7 +5042,7 @@ let HOME_OPEN=false,HOME_TAB='rec',HOME_VIEW='list';try{HOME_TAB=localStorage.ge
 async function homeOpen(keepSide){HOME_OPEN=true;HOME_ST=state;simGuard();document.body.classList.add('homeon');let H=$('home');if(!H){H=document.createElement('div');H.id='home';document.body.appendChild(H);H.addEventListener('click',homeClick);H.addEventListener('input',homeFilter);homeDnD(H);homeSwipe(H);}const sTop=H.scrollTop;
  H.classList.remove('hidden');H.style.display='';H.classList.toggle('sopen',!!keepSide);const me=SH&&SH.me&&(typeof SH.me==='function'?SH.me():SH.me);
  let ds=[];if(SH)try{ds=await SH.list();}catch(e){}const byId=new Map(ds.map(d=>[d.id,d])),loc=loadProjects();
- const cur=JSON.stringify(state),curTh=docThumb(cur,null),curD=cloudId&&byId.get(cloudId);
+
   /* start page (CAD style): actions + folders in a side column, one list of drawings with search, tabs and list / cards views.
      Copies made by the app ("(שינויים ממכשיר אחר שלא נשמרו)", "(גיבוי)") are folded under their original (data-hx). */
   const FN=SH?foldNames(ds):[];if(HOME_FOLD&&HOME_FOLD!=='★'&&!FN.includes(HOME_FOLD))HOME_FOLD=null;
@@ -5064,13 +5064,12 @@ async function homeOpen(keepSide){HOME_OPEN=true;HOME_ST=state;simGuard();docume
   const kidRows=d=>{const K=kids.get(d.id);if(!K||!K.length)return '';return `<div class="hkids" data-hxk="${esc(d.id)}" hidden>${K.map(k=>`<div class="hrow sub" data-hopen="${esc(k.id)}" data-hq="${hq(k)}"><div class="hnm"><b>${esc(k.name)}</b></div><div class="hc">${esc(k.updatedBy||'')}</div><div class="hc w">${when(k)}</div><div class="hc">${esc(k.updatedDevice||'')}</div>${ops(k)}</div>`).join('')}</div>`;};
   const nmCnt=new Map();ds.forEach(d=>nmCnt.set(d.name,(nmCnt.get(d.name)||0)+1));
   const pmeta=d=>`<small class="pmeta">${d.dwgno?`<b class="${nmCnt.get(d.name)>1?'dno':''}">${esc(d.dwgno)}</b> · `:''}${when(d)}${d.folder?' · '+esc(d.folder):''}</small>`;
-  const rowH=d=>`<div class="hrow" draggable="true" data-hopen="${esc(d.id)}" data-hid="${esc(d.id)}" data-hq="${hq(d)}">${thPh(d)}<div class="hnm"><b title="${esc(d.name)}">${esc(d.name)}</b>${pmeta(d)}<small class="dmeta">${[d.dwgno?'מס׳ '+esc(d.dwgno):'',d.folder?esc(d.folder):'',(d.parts||0)+' רכיבים'].filter(Boolean).join(' · ')}</small>${kidsH(d)}</div><button class="hmore" data-hmore="${esc(d.id)}" title="אפשרויות" aria-label="אפשרויות">${acIc('more')}</button><div class="hc">${esc(d.updatedBy||d.createdBy||'')}</div><div class="hc w">${when(d)}</div><div class="hc">${esc(d.updatedDevice||'')}</div>${ops(d)}</div>${kidRows(d)}`;
+  const rowH=d=>`<div class="hrow" draggable="true" data-hopen="${esc(d.id)}" data-hid="${esc(d.id)}" data-hq="${hq(d)}"><div class="hnm"><b title="${esc(d.name)}">${esc(d.name)}</b>${pmeta(d)}<small class="dmeta">${[d.dwgno?'מס׳ '+esc(d.dwgno):'',d.folder?esc(d.folder):'',(d.parts||0)+' רכיבים'].filter(Boolean).join(' · ')}</small>${kidsH(d)}</div><button class="hmore" data-hmore="${esc(d.id)}" title="אפשרויות" aria-label="אפשרויות">${acIc('more')}</button><div class="hc">${esc(d.updatedBy||d.createdBy||'')}</div><div class="hc w">${when(d)}</div><div class="hc">${esc(d.updatedDevice||'')}</div>${ops(d)}</div>${kidRows(d)}`;
   const cardH=d=>`<div class="hcard" draggable="true" data-hopen="${esc(d.id)}" data-hq="${hq(d)}">${thPh(d)}${ops(d)}<div class="nm" title="${esc(d.name)}">${esc(d.name)}</div><div class="sub">${esc(d.updatedBy||d.createdBy||'')} · ${when(d)}</div>${kidsH(d)}${kidRows(d)}</div>`;
   const locL=!SH?Object.keys(loc):[];
   const locH=locL.map(k=>`<div class="hrow" data-hloc="${esc(k)}" data-hq="${esc(k.toLowerCase())}"><div class="th">${docThumb(loc[k],'loc|'+k)}</div><div class="hnm"><b>${esc(k)}</b><small>${(loc[k].objs||[]).length} רכיבים · במכשיר הזה</small></div></div>`).join('');
-  const pcur=`<div class="hrow pcur" data-h="close"><div class="th">${curTh}</div><div class="hnm"><b>${esc(state.name||'לוח חדש')}</b><small><span class="now">פתוח עכשיו</span> · ${state.objs.length} רכיבים</small></div></div>`;
   const foldH=`<div class="hlist pfold">${[['★','star','מועדפים',favs.length]].concat(FN.map(f=>[f,'folder',f,ds.filter(d=>d.folder===f).length])).map(([k,ic,nm,n])=>`<div class="hrow" data-hf="${esc(k)}"><div class="fic">${acIc(ic)}</div><div class="hnm"><b>${esc(nm)}</b><small>${n} שרטוטים</small></div></div>`).join('')}${SH&&SH.setFolder?`<div class="hrow" data-h="fnew"><div class="fic">${acIc('foldnew')}</div><div class="hnm"><b>תיקייה חדשה</b></div></div>`:''}</div>`;
-  const listH=tab==='fold'?foldH:L.length?(view==='grid'?`<div class="hgrid">${L.map(cardH).join('')}</div>`:`<div class="hlist">${tab==='rec'&&!HOME_FOLD?pcur:''}<div class="hrow hhd"><div class="th"></div><div class="hnm">שם</div><div class="hc">עודכן ע״י</div><div class="hc w">מתי</div><div class="hc">מכשיר</div><span class="hops"></span></div>${L.map(rowH).join('')}</div>`)
+  const listH=tab==='fold'?foldH:L.length?(view==='grid'?`<div class="hgrid">${L.map(cardH).join('')}</div>`:`<div class="hlist"><div class="hrow hhd"><div class="hnm">שם</div><div class="hc">עודכן ע״י</div><div class="hc w">מתי</div><div class="hc">מכשיר</div><span class="hops"></span></div>${L.map(rowH).join('')}</div>`)
    :`<div class="empty">${HOME_FOLD==='★'||tab==='fav'?'סמן שרטוט בכוכב ☆ כדי שיופיע כאן.':HOME_FOLD?'התיקייה ריקה — גרור אליה שרטוט, או השתמש בכפתור התיקייה שבשורת השרטוט.':SH?'אין עדיין שרטוטים.':''}</div>`;
   const fr=(k,ic,nm,n)=>`<button class="hfold${HOME_FOLD===k?' on':''}" data-hf="${esc(k)}">${ic}<span>${esc(nm)}</span><i>${n}</i></button>`;
  const mine=me?ds.filter(d=>d.createdBy===me.label).length:0,lk=Object.keys(loc);
@@ -5085,8 +5084,7 @@ async function homeOpen(keepSide){HOME_OPEN=true;HOME_ST=state;simGuard();docume
    <div class="hacts"><button class="ha pri" data-h="new">${acIc('newp')}<span>שרטוט חדש</span></button><button class="ha" data-h="tpl">${acIc('tpl')}<span>מתבנית</span></button><button class="ha" data-h="open">${acIc('open')}<span>${SH?'פתח…':'פרויקטים'}</span></button><button class="ha" data-h="lib">${acIc('search')}<span>ספריית רכיבים</span></button><button class="ha" data-h="savetpl">${acIc('tplsave')}<span>שמור כתבנית</span></button></div>
    ${SH?`<div class="hsec">תיקיות</div><div class="hfolds">${fr('★',acIc('star'),'מועדפים',favs.length)}${FN.map(f=>fr(f,acIc('folder'),f,ds.filter(d=>d.folder===f).length)).join('')}${SH.setFolder?`<button class="hfold add" data-h="fnew">${acIc('foldnew')}<span>תיקייה חדשה</span></button>`:''}</div>`:''}
    <div class="hfoot"><button class="ha" data-h="set">${acIc('gear')}<span>הגדרות</span></button>${me&&me.label?`<div class="hme">${esc(me.label)}</div>`:''}</div></aside>
-   <main class="hmain"><div class="hpt"><img src="icons/${uiLight()?'wordmark-light':'wordmark-dark'}.svg" alt="OhadCad"><span class="sp"></span><button class="hpb" data-h="pmenu" title="עוד" aria-label="עוד">${acIc('more')}</button><button class="hpb" data-h="set" title="הגדרות" aria-label="הגדרות">${acIc('gear2')}</button></div>
-    <div class="hcur" data-h="close" title="המשך לעבוד על השרטוט הפתוח"><div class="th">${curTh}</div><div class="hnm"><small>השרטוט הפתוח</small><b>${esc(state.name||'לוח חדש')}</b><small>${state.objs.length} רכיבים${state.dwgno?' · מס׳ '+esc(state.dwgno):''}${curD?' · נערך ע״י '+esc(curD.updatedBy||'')+' · '+fmtWhen(curD.updatedAt):''}</small></div>${cloudId?`<span class="hop${isFavDoc(cloudId)?' on':''}" data-hstar="${esc(cloudId)}" title="מועדף">${isFavDoc(cloudId)?'★':'☆'}</span>`:''}<button class="ha pri hgo" data-h="close">המשך לעבוד</button></div>
+   <main class="hmain"><div class="hpt"><img src="icons/${uiLight()?'wordmark-light':'wordmark-dark'}.svg" alt="OhadCad"><span class="sp"></span><button class="hpb" data-h="set" title="הגדרות" aria-label="הגדרות">${acIc('gear2')}</button></div>
     <div class="hbar">${HOME_FOLD?`<div class="htabs"><button class="htab" data-h="fback">→ חזרה</button><b class="hfname">${HOME_FOLD==='★'?'מועדפים':esc(HOME_FOLD)}</b>${HOME_FOLD!=='★'?'<button class="htab" data-h="fren">שנה שם</button><button class="htab" data-h="fdel">מחק תיקייה</button>':''}</div>`:`<div class="htabs">${(SH?tabs:[]).map(([k,t,n])=>`<button class="htab${tab===k?' on':''}" data-ht="${k}">${t}${n!=null?` <i>${n}</i>`:''}</button>`).join('')}</div>`}
      <input class="hq" id="homeQ" placeholder="חיפוש לפי שם, מספר שרטוט, תיקייה או מי שערך…" autocomplete="off">
      <div class="hview"><button class="${view!=='grid'?'on':''}" data-hv="list" title="רשימה">${acIc('listv')}</button><button class="${view==='grid'?'on':''}" data-hv="grid" title="כרטיסים">${acIc('grid')}</button></div></div>
@@ -5118,24 +5116,23 @@ function homeDnD(H){
  const lpOff=e=>{if(lpXY&&e.type==='pointermove'&&Math.hypot(e.clientX-lpXY[0],e.clientY-lpXY[1])<10)return;clearTimeout(lp);lpXY=null;};['pointermove','pointerup','pointercancel'].forEach(t=>H.addEventListener(t,lpOff));
  H.addEventListener('click',e=>{if(Date.now()-HOME_LP<700){e.preventDefault();e.stopPropagation();}},true);}
 let HSEL=new Set(),HOME_LP=0;
-/* phones (item 113): swipe a drawing row left = star / folder / delete behind it; right = favourite on / off; a sideways swipe elsewhere on the list = next / previous tab */
-function homeSwipe(H){let S=null;const W=192;
- const close=(ex)=>H.querySelectorAll('.hsww.open').forEach(w=>{if(w===ex)return;w.classList.remove('open');const r=w.querySelector(':scope>.hrow');if(r)r.style.transform='';});
- H.addEventListener('touchstart',e=>{if(!document.body.classList.contains('dev-phone')||e.touches.length!==1||e.target.closest('#hSheet,.side,.hsw,.hmore'))return;const t=e.touches[0];
-  const r=e.target.closest('.hrow[data-hid]');S={x:t.clientX,y:t.clientY,r,ax:0,w:null,o:0};if(r){const w=r.parentNode.classList.contains('hsww')?r.parentNode:null;S.o=w&&w.classList.contains('open')?W:0;}},{passive:true});
+/* phones (item 118): swipe a drawing row right = add to favourites, left = delete (asks twice); a sideways swipe elsewhere on the list = next / previous tab */
+function homeSwipe(H){let S=null;const TH=90;
+ H.addEventListener('touchstart',e=>{if(!document.body.classList.contains('dev-phone')||e.touches.length!==1||e.target.closest('#hSheet,.side,.hmore'))return;const t=e.touches[0];
+  S={x:t.clientX,y:t.clientY,r:e.target.closest('.hrow[data-hid]'),ax:0,w:null,dx:0};},{passive:true});
  H.addEventListener('touchmove',e=>{if(!S)return;const t=e.touches[0],dx=t.clientX-S.x,dy=t.clientY-S.y;
-  if(!S.ax){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;S.ax=Math.abs(dx)>Math.abs(dy)*1.3?'x':'y';if(S.ax==='x'&&S.r){close(S.r.parentNode);let w=S.r.parentNode;if(!w.classList.contains('hsww')){w=document.createElement('div');w.className='hsww';S.r.parentNode.insertBefore(w,S.r);w.appendChild(S.r);
-     const id=S.r.dataset.hid,d=(HOME_LAST||[]).find(x=>x.id===id);w.insertAdjacentHTML('afterbegin',`<div class="hsw"><button class="s1" data-swk="star" title="מועדף">${acIc('star')}</button>${SH&&SH.setFolder?`<button class="s2" data-swk="fold" title="תיקייה">${acIc('folder')}</button>`:''}${d&&d.canDelete?`<button class="s3" data-swk="del" title="מחק">${acIc('del')}</button>`:''}</div>`);}S.w=w;w.classList.add('drag');}}
-  if(S.ax!=='x'||!S.w)return;const x=Math.max(-80,Math.min(W,S.o+(-dx)));S.cur=x;S.dx=dx;S.w.querySelector(':scope>.hrow').style.transform=`translateX(${-x}px)`;},{passive:true});
+  if(!S.ax){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;S.ax=Math.abs(dx)>Math.abs(dy)*1.3?'x':'y';
+   if(S.ax==='x'&&S.r){let w=S.r.parentNode;if(!w.classList.contains('hsww')){w=document.createElement('div');w.className='hsww';S.r.parentNode.insertBefore(w,S.r);w.appendChild(S.r);
+     const d=(HOME_LAST||[]).find(x=>x.id===S.r.dataset.hid);w.insertAdjacentHTML('afterbegin',`<div class="hsw"><span class="sf">${acIc('star')}</span>${d&&d.canDelete?`<span class="sd">${acIc('del')}</span>`:''}</div>`);}
+    S.w=w;S.can=!!w.querySelector('.sd');w.classList.add('drag');}}
+  if(S.ax!=='x'||!S.w)return;let x=dx;if(x<0&&!S.can)x=Math.max(x,-24);S.dx=x;S.w.classList.toggle('fav',x>0);S.w.classList.toggle('del',x<0);S.w.classList.toggle('arm',Math.abs(x)>=TH);
+  S.w.querySelector(':scope>.hrow').style.transform=`translateX(${x}px)`;},{passive:true});
  H.addEventListener('touchend',e=>{if(!S)return;const s=S;S=null;
-  if(s.ax==='x'&&s.w){const r=s.w.querySelector(':scope>.hrow');s.w.classList.remove('drag');HOME_LP=Date.now();
-   if(s.cur<-56){r.style.transform='';const id=r.dataset.hid,on=favDocToggle(id);toast(on?'נוסף למועדפים':'הוסר מהמועדפים');try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}homeRefresh();return;}
-   if(s.cur>W/2){r.style.transform=`translateX(${-W}px)`;s.w.classList.add('open');}else{r.style.transform='';s.w.classList.remove('open');}return;}
+  if(s.ax==='x'&&s.w){const r=s.w.querySelector(':scope>.hrow'),id=r.dataset.hid;s.w.classList.remove('drag','arm');r.style.transform='';HOME_LP=Date.now();
+   if(s.dx>=TH){try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}if(isFavDoc(id))toast('כבר במועדפים');else{favDocToggle(id);toast('נוסף למועדפים');homeRefresh();}}
+   else if(s.dx<=-TH&&s.can){try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}homeDel(id,1);}return;}
   if(s.ax==='x'&&!s.r){const t=e.changedTouches[0],dx=t.clientX-s.x;if(Math.abs(dx)<70||HOME_FOLD)return;const L=['rec','all','fav','fold'],i=L.indexOf(HOME_TAB);
-   const j=i+(dx<0?1:-1);/* RTL: a swipe to the left moves to the next tab on the left */if(j<0||j>=L.length)return;HOME_TAB=L[j];try{localStorage.setItem('ohadcad.htab',HOME_TAB);}catch(_){}homeRefresh();}},{passive:true});
- H.addEventListener('click',e=>{const b=e.target.closest('[data-swk]');if(b){e.stopPropagation();const w=b.closest('.hsww'),id=w.querySelector('.hrow').dataset.hid,k=b.dataset.swk;close();
-   if(k==='star'){const on=favDocToggle(id);toast(on?'נוסף למועדפים':'הוסר מהמועדפים');homeRefresh();}else if(k==='fold')foldPick(id,homeRefresh);else if(k==='del')homeDel(id);return;}
-  if(H.querySelector('.hsww.open')&&!e.target.closest('.hsww.open .hsw')){e.preventDefault();e.stopPropagation();close();}},true);}
+   const j=i+(dx<0?1:-1);if(j<0||j>=L.length)return;HOME_TAB=L[j];try{localStorage.setItem('ohadcad.htab',HOME_TAB);}catch(_){}homeRefresh();}},{passive:true});}
 function hselPaint(H){H=H||$('home');if(!H)return;H.querySelectorAll('[data-hopen]').forEach(r=>r.classList.toggle('hsel',HSEL.has(r.dataset.hopen)));}
 // move drawings into a folder ('' = out of any folder, '★' = favourites) with an undo
 async function homeMoveTo(ids,k){if(k==='★'){const was=ids.filter(id=>!isFavDoc(id));was.forEach(id=>favDocToggle(id));HSEL.clear();homeRefresh();undoToast(was.length?'נוסף למועדפים':'כבר במועדפים',was.length?()=>{was.forEach(id=>{if(isFavDoc(id))favDocToggle(id);});homeRefresh();}:null);return;}
@@ -5148,7 +5145,9 @@ async function homeMoveTo(ids,k){if(k==='★'){const was=ids.filter(id=>!isFavDo
 let UT=0;function undoToast(msg,fn){if(ACAD)try{cmdMsg(msg);}catch(e){}let t=$('undoT');if(!t){t=document.createElement('div');t.id='undoT';document.body.appendChild(t);}
  t.innerHTML='<span></span>'+(fn?'<button type="button">בטל</button>':'');t.querySelector('span').textContent=msg;if(fn)t.querySelector('button').onclick=()=>{t.classList.remove('show');fn();};t.classList.add('show');clearTimeout(UT);UT=setTimeout(()=>t.classList.remove('show'),6000);}
 /* delete a drawing from its home card (soft delete — the shell's "לוחות שנמחקו" restores it) */
-async function homeDel(id){let d=null;try{d=await SH.info(id);}catch(e){}if(!d)return;
+async function homeDel(id,twice){let d=null;try{d=await SH.info(id);}catch(e){}if(!d)return;
+ const go=async()=>{try{await SH.remove(id);}catch(e){}if(cloudId===id)setCloud(null);try{const L=favDocs().filter(x=>x!==id);localStorage.setItem(FAVD_KEY,JSON.stringify(L));}catch(e){}toast('השרטוט נמחק');homeRefresh();};
+ if(twice){modal('מחיקת שרטוט',`<div class="hint">למחוק את "${esc(d.name)}"?</div>`,[{t:'המשך',cls:'pri',fn:()=>setTimeout(()=>modal('בטוח?',`<div class="hint">"${esc(d.name)}" יימחק לכל המשתמשים.<br>אפשר להחזיר אותו אחר כך מ"לוחות שנמחקו — שחזור" (בהגדרות ⚙ ← חשבון).</div>`,[{t:'מחק',cls:'pri dng',fn:go},{t:'ביטול'}]),60)},{t:'ביטול'}]);return;}
  modal('מחיקת שרטוט',`<div class="hint">למחוק את "${esc(d.name)}" מהתיקייה המשותפת? הוא יימחק לכל המשתמשים.<br>אפשר להחזיר אותו אחר כך מ"לוחות שנמחקו — שחזור" (בהגדרות ⚙ ← חשבון).</div>`,[{t:'מחק',cls:'pri',fn:async()=>{try{await SH.remove(id);}catch(e){}if(cloudId===id)setCloud(null);try{const L=favDocs().filter(x=>x!==id);localStorage.setItem(FAVD_KEY,JSON.stringify(L));}catch(e){}toast('השרטוט נמחק');homeRefresh();}},{t:'ביטול'}]);}
 function homeRefresh(){if(!HOME_OPEN)return;const H=$('home');homeOpen(!!(H&&H.classList.contains('sopen')));}
 function homeClose(){HOME_OPEN=false;HOME_ST=null;document.body.classList.remove('homeon');const H=$('home');if(H)H.style.display='none';try{renderNow();fit();}catch(e){}}
@@ -5178,7 +5177,7 @@ async function homeClick(e){const hm=e.target.closest('[data-hmore]');if(hm){e.s
  if(b.dataset.hloc){homeClose();const P=loadProjects()[b.dataset.hloc];if(P){await flushSave();state=JSON.parse(JSON.stringify(P));state.name=b.dataset.hloc;setCloud(null);sel=null;hist=[];hi=-1;commit();renderNow();fit();}return;}
  const k=b.dataset.h;if(k==='set'||k==='sclose'){$('home').classList.toggle('sopen',k==='set');return;}
  // dialogs open over the home screen and come back to it; only opening a drawing (or the library / the drawing itself) leaves it
- if(k==='pnew'){homeSheet('',[['newp','שרטוט חדש',()=>newProject()],['tpl','מתבנית',()=>templatesDialog()]]);return;}
+ if(k==='pnew'){homeSheet('',[['newp','שרטוט חדש',()=>newProject()],['tpl','מתבנית',()=>templatesDialog()],['search','ספריית רכיבים',()=>{homeClose();try{openPanel('lib','ספרייה');}catch(e){}}],['tplsave','שמור כתבנית',()=>saveAsTemplate()]]);return;}
  if(k==='pmenu'){homeSheet('',[['open',SH?'פתח…':'פרויקטים',()=>{const x=document.querySelector('#home [data-h=open]');x&&x.click();}],['search','ספריית רכיבים',()=>{const x=document.querySelector('#home [data-h=lib]');x&&x.click();}],['tplsave','שמור כתבנית',()=>{const x=document.querySelector('#home [data-h=savetpl]');x&&x.click();}]].concat(SH&&SH.setFolder?[['foldnew','תיקייה חדשה',()=>foldNew(homeRefresh)]]:[]));return;}
  if(k==='fback'){HOME_FOLD=null;homeRefresh();return;}if(k==='fnew'){foldNew(homeRefresh);return;}if(k==='fren'){foldRename(HOME_FOLD,homeRefresh);return;}if(k==='fdel'){foldDelete(HOME_FOLD,homeRefresh);return;}
  if(k==='new'){newProject();return;}if(k==='tpl'){templatesDialog();return;}if(k==='open'){(SH?openShared:openProjects)();return;}if(k==='savetpl'){saveAsTemplate();return;}
@@ -8527,7 +8526,7 @@ function emText(n){const s=n.nodeValue;if(!s||!/\p{Extended_Pictographic}/u.test
  while((m=EM_RX.exec(s))){const em=m[0].trim();if(EM_KEEP.test(em))continue;ch=true;if(m.index>last)out.push(s.slice(last,m.index));const ic=emIcon(em);if(ic)out.push({ic,solo:!s.slice(0,m.index).trim()&&!s.slice(m.index+m[0].length).trim()});last=m.index+m[0].length;}
  if(!ch)return;if(last<s.length)out.push(s.slice(last));const f=document.createDocumentFragment();
  out.forEach(x=>{if(typeof x==='string'){if(x)f.appendChild(document.createTextNode(x));}else{const sv=document.createElementNS('http://www.w3.org/2000/svg','svg');sv.setAttribute('viewBox','0 0 24 24');sv.setAttribute('class','eic'+(x.solo?' solo':''));sv.setAttribute('aria-hidden','true');sv.innerHTML=x.ic;f.appendChild(sv);}});
- n.parentNode.replaceChild(f,n);}
+ if(n.parentNode)n.parentNode.replaceChild(f,n);}
 function emAttr(el){if(el.closest&&el.closest('#stage'))return;['placeholder'].forEach(a=>{const v=el.getAttribute&&el.getAttribute(a);if(v&&/\p{Extended_Pictographic}/u.test(v)){const nv=v.replace(EM_RX,m=>EM_KEEP.test(m.trim())?m:'').trim();if(nv!==v)el.setAttribute(a,nv);}});
  if(el.tagName==='OPTION'&&/\p{Extended_Pictographic}/u.test(el.textContent)){const nv=el.textContent.replace(EM_RX,m=>EM_KEEP.test(m.trim())?m:'').trim();if(nv!==el.textContent)el.textContent=nv;}}
 function emScan(root){if(!root)return;if(root.nodeType===3){emText(root);return;}if(root.nodeType!==1||root.id==='stage'||root.tagName==='svg')return;
@@ -8710,7 +8709,7 @@ body.acad.homeon #ribbon,body.acad.homeon #acStat,body.acad.homeon #acCmd,body.a
 #home .hbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;border-bottom:1px solid var(--line);padding-bottom:0}
 #home .htabs{display:flex;align-items:flex-end;gap:2px;align-self:stretch}
 #home .htab{height:36px;padding:0 14px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--mut);font:600 14px Heebo,Arial,sans-serif;cursor:pointer;margin-bottom:-1px}
-#home .htab i{font-style:normal;font-size:11.5px;opacity:.75;margin-inline-start:4px}
+#home .htab{display:inline-flex;align-items:center;justify-content:center;gap:6px;line-height:1}#home .htab i{font-style:normal;font-size:11px;font-weight:600;line-height:18px;min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:var(--ctl);color:var(--mut);text-align:center;vertical-align:middle;margin:0;opacity:1}#home .htab.on i{background:color-mix(in srgb,var(--acc) 22%,transparent);color:var(--txt)}
 #home .htab:hover{color:var(--txt)}#home .htab.on{color:var(--txt);border-bottom-color:var(--acc)}
 #home .hfname{font-size:15px;padding:0 10px 9px}
 #home .hq{flex:1;min-width:200px;height:34px;box-sizing:border-box;padding:0 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--txt);font:14px Heebo,Arial,sans-serif;margin-bottom:6px}
@@ -8721,7 +8720,7 @@ body.acad.homeon #ribbon,body.acad.homeon #acStat,body.acad.homeon #acCmd,body.a
 #home .hview svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 /* list */
 #home .hlist{display:flex;flex-direction:column}
-#home .hrow{display:grid;grid-template-columns:72px minmax(0,1fr) 150px 140px 170px 92px;align-items:center;gap:14px;padding:7px 8px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--txt)}
+#home .hrow{display:grid;grid-template-columns:minmax(0,1fr) 150px 140px 170px 92px;align-items:center;gap:14px;padding:7px 8px;border-bottom:1px solid var(--line);cursor:pointer;color:var(--txt)}
 #home .hrow:hover{background:color-mix(in srgb,currentColor 5%,transparent)}
 #home .hrow .th{width:72px;height:48px}
 #home .hrow .hnm{display:flex;flex-direction:column;gap:2px;min-width:0;align-items:flex-start}
@@ -8730,7 +8729,7 @@ body.acad.homeon #ribbon,body.acad.homeon #acStat,body.acad.homeon #acCmd,body.a
 #home .hrow .hc{font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #home .hrow.hhd{cursor:default;padding-top:4px;padding-bottom:6px}#home .hrow.hhd:hover{background:none}
 #home .hrow.hhd>*{font-size:12px!important;font-weight:600;color:var(--mut)}#home .hrow.hhd .th{height:0;border:0;background:none}
-#home .hrow.sub{grid-template-columns:minmax(0,1fr) 150px 140px 170px 92px;padding-inline-start:94px;background:color-mix(in srgb,currentColor 3%,transparent)}
+#home .hrow.sub{grid-template-columns:minmax(0,1fr) 150px 140px 170px 92px;padding-inline-start:24px;background:color-mix(in srgb,currentColor 3%,transparent)}
 #home .hops{display:flex;gap:2px;justify-content:flex-end;opacity:0;transition:opacity .12s}
 #home .hrow:hover .hops,#home .hcard:hover .hops,#home .hops:focus-within{opacity:1}
 #home .hop{width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;color:var(--mut);font-size:16px;cursor:pointer;line-height:1}
@@ -8753,7 +8752,7 @@ body.acad.homeon #ribbon,body.acad.homeon #acStat,body.acad.homeon #acCmd,body.a
 #home .hcard .hrow.sub{grid-template-columns:minmax(0,1fr);padding-inline-start:4px}#home .hcard .hrow.sub .hc,#home .hcard .hrow.sub .hops{display:none}
 #home .empty{color:var(--mut);font-size:14px;padding:18px 4px}
 @media (hover:none){#home .hops{opacity:1}#home .hops .hop{opacity:1!important}}
-@media (max-width:1100px){#home .hrow{grid-template-columns:64px minmax(0,1fr) 120px 92px}#home .hrow .hc:nth-of-type(n+3),#home .hrow .hc+.hc+.hc{display:none}#home .hrow .hc:last-of-type{display:none}#home .hrow.sub{grid-template-columns:minmax(0,1fr) 120px 92px}}
+@media (max-width:1100px){#home .hrow{grid-template-columns:minmax(0,1fr) 120px 92px}#home .hrow .hc:nth-of-type(n+3),#home .hrow .hc+.hc+.hc{display:none}#home .hrow .hc:last-of-type{display:none}#home .hrow.sub{grid-template-columns:minmax(0,1fr) 120px 92px}}
 /* phone: one column — actions as a small row, then the list */
 body.dev-phone #home .hw2{display:block}
 body.dev-phone #home .hside{position:static;height:auto;border:0;border-bottom:1px solid var(--line);padding:12px 12px 8px;flex-direction:column}
@@ -8798,7 +8797,7 @@ body.dev-phone #home .hpb{width:40px;height:40px;display:grid;place-items:center
 body.dev-phone #home [data-ht=fold]{display:inline-flex}
 body.dev-phone #home .htabs{flex:1 1 100%;display:flex;flex-wrap:nowrap}body.dev-phone #home .htab{flex:1;padding:0 4px;white-space:nowrap}body.dev-phone #home .hq{margin-top:8px}
 body.dev-phone #home.sopen .hfab{display:none}#home .sclose svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-body.dev-phone #home .hrow{grid-template-columns:56px minmax(0,1fr) 36px;position:relative;background:var(--bg);touch-action:pan-y}
+body.dev-phone #home .hrow{grid-template-columns:minmax(0,1fr) 36px;min-height:56px;position:relative;background:var(--bg);touch-action:pan-y}
 body.dev-phone #home .hrow .hnm b{font-size:15px;font-weight:600}
 body.dev-phone #home .pmeta{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}body.dev-phone #home .pmeta b{font-size:12px;font-weight:400;display:inline}body.dev-phone #home .pmeta b.dno{font-weight:700;color:var(--txt)}
 body.dev-phone #home .hmore{display:grid;place-items:center;width:36px;height:40px;border:0;background:none;color:var(--mut);border-radius:8px}
@@ -8809,11 +8808,12 @@ body.dev-phone #home .hfab{display:grid;place-items:center;position:fixed;left:1
 body.dev-phone #home .hfab svg{width:26px;height:26px;stroke-width:2}
 body.dev-phone #home .hmain{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 /* swipe: buttons revealed behind a row */
-#home .hsw{position:absolute;inset:0;display:flex;justify-content:flex-start;align-items:stretch;z-index:0}
-#home .hsw button{width:64px;border:0;display:grid;place-items:center;color:#fff}#home .hsw button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7}
-#home .hsw .s1{background:#c98a00}#home .hsw .s2{background:#3b6fd8}#home .hsw .s3{background:#d93a3f}
-#home .hsww{position:relative;overflow:hidden}#home .hsww>.hrow{z-index:1;transition:transform .18s}
-#home .hsww.drag>.hrow{transition:none}
+#home .hsww{position:relative;overflow:hidden}#home .hsww>.hrow{position:relative;z-index:1;transition:transform .18s}#home .hsww.drag>.hrow{transition:none}
+#home .hsw{position:absolute;inset:0;z-index:0;display:flex;align-items:center;justify-content:space-between;padding:0 22px;color:#fff;background:var(--ctl)}
+#home .hsw span{display:grid;place-items:center;opacity:0;transition:opacity .1s,transform .12s}#home .hsw svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#home .hsww.fav .hsw{background:#c98a00;flex-direction:row-reverse}#home .hsww.fav .sf{opacity:1}#home .hsww.del .hsw{background:#d93a3f}#home .hsww.del .sd{opacity:1}
+#home .hsww.fav .sd,#home .hsww.del .sf{display:none}#home .hsww.del .hsw{justify-content:flex-start}#home .hsww.fav .hsw{justify-content:flex-start}
+#home .hsww.arm .hsw span{transform:scale(1.25)}
 /* ================= contrast: black on white / white on black (item 90) ================= */
 body.uil{--bg:#f7f8f9;--line:#b9bec6;--txt:#000;--mut:#2f3540}
 body.pro{--bg:#0a0b0d;--card:#121418;--card2:#1a1d22;--line:#2c3138;--txt:#fff;--mut:#b9c1cc}
