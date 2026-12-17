@@ -45,3 +45,5 @@ Object.assign(OHAD_EN,{"פתוח עכשיו":"Open now","אפשרויות":"Opti
 OHAD_EN_RX.push([/^(\d+) שרטוטים$/,'$1 drawings']);
 Object.assign(OHAD_EN,{"כבר במועדפים":"Already in favourites","המשך":"Continue","בטוח?":"Are you sure?"});
 Object.assign(OHAD_EN,{"חד קווי חדש":"New single-line","תוכנית חדשה":"New plan"});
+Object.assign(OHAD_EN,{"אישור":"OK","מחיקת שרטוט":"Delete drawing","מועדף":"Favourite"});
+OHAD_EN_RX.push([/^למחוק את "(.+)"\?$/,'Delete "$1"?']);

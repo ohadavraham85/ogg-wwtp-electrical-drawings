@@ -5064,8 +5064,8 @@ async function homeOpen(keepSide){HOME_OPEN=true;HOME_ST=state;simGuard();docume
   const kidRows=d=>{const K=kids.get(d.id);if(!K||!K.length)return '';return `<div class="hkids" data-hxk="${esc(d.id)}" hidden>${K.map(k=>`<div class="hrow sub" data-hopen="${esc(k.id)}" data-hq="${hq(k)}"><div class="hnm"><b>${esc(k.name)}</b></div><div class="hc">${esc(k.updatedBy||'')}</div><div class="hc w">${when(k)}</div><div class="hc">${esc(k.updatedDevice||'')}</div>${ops(k)}</div>`).join('')}</div>`;};
   const nmCnt=new Map();ds.forEach(d=>nmCnt.set(d.name,(nmCnt.get(d.name)||0)+1));
   const pmeta=d=>`<small class="pmeta">${d.dwgno?`<b class="${nmCnt.get(d.name)>1?'dno':''}">${esc(d.dwgno)}</b> · `:''}${when(d)}${d.folder?' · '+esc(d.folder):''}</small>`;
-  const rowH=d=>`<div class="hrow" draggable="true" data-hopen="${esc(d.id)}" data-hid="${esc(d.id)}" data-hq="${hq(d)}"><div class="hnm"><b title="${esc(d.name)}">${esc(d.name)}</b>${pmeta(d)}<small class="dmeta">${[d.dwgno?'מס׳ '+esc(d.dwgno):'',d.folder?esc(d.folder):'',(d.parts||0)+' רכיבים'].filter(Boolean).join(' · ')}</small>${kidsH(d)}</div><button class="hmore" data-hmore="${esc(d.id)}" title="אפשרויות" aria-label="אפשרויות">${acIc('more')}</button><div class="hc">${esc(d.updatedBy||d.createdBy||'')}</div><div class="hc w">${when(d)}</div><div class="hc">${esc(d.updatedDevice||'')}</div>${ops(d)}</div>${kidRows(d)}`;
-  const cardH=d=>`<div class="hcard" draggable="true" data-hopen="${esc(d.id)}" data-hq="${hq(d)}">${thPh(d)}${ops(d)}<div class="nm" title="${esc(d.name)}">${esc(d.name)}</div><div class="sub">${esc(d.updatedBy||d.createdBy||'')} · ${when(d)}</div>${kidsH(d)}${kidRows(d)}</div>`;
+  const rowH=d=>`<div class="hrow" draggable="true" data-hopen="${esc(d.id)}" data-hid="${esc(d.id)}" data-hq="${hq(d)}"><div class="hnm"><b title="${esc(d.name)}">${isFavDoc(d.id)?FSTAR:''}${esc(d.name)}</b>${pmeta(d)}<small class="dmeta">${[d.dwgno?'מס׳ '+esc(d.dwgno):'',d.folder?esc(d.folder):'',(d.parts||0)+' רכיבים'].filter(Boolean).join(' · ')}</small>${kidsH(d)}</div><button class="hmore" data-hmore="${esc(d.id)}" title="אפשרויות" aria-label="אפשרויות">${acIc('more')}</button><div class="hc">${esc(d.updatedBy||d.createdBy||'')}</div><div class="hc w">${when(d)}</div><div class="hc">${esc(d.updatedDevice||'')}</div>${ops(d)}</div>${kidRows(d)}`;
+  const cardH=d=>`<div class="hcard" draggable="true" data-hopen="${esc(d.id)}" data-hq="${hq(d)}">${thPh(d)}${ops(d)}<div class="nm" title="${esc(d.name)}">${isFavDoc(d.id)?FSTAR:''}${esc(d.name)}</div><div class="sub">${esc(d.updatedBy||d.createdBy||'')} · ${when(d)}</div>${kidsH(d)}${kidRows(d)}</div>`;
   const locL=!SH?Object.keys(loc):[];
   const locH=locL.map(k=>`<div class="hrow" data-hloc="${esc(k)}" data-hq="${esc(k.toLowerCase())}"><div class="th">${docThumb(loc[k],'loc|'+k)}</div><div class="hnm"><b>${esc(k)}</b><small>${(loc[k].objs||[]).length} רכיבים · במכשיר הזה</small></div></div>`).join('');
   const foldH=`<div class="hlist pfold">${[['★','star','מועדפים',favs.length]].concat(FN.map(f=>[f,'folder',f,ds.filter(d=>d.folder===f).length])).map(([k,ic,nm,n])=>`<div class="hrow" data-hf="${esc(k)}"><div class="fic">${acIc(ic)}</div><div class="hnm"><b>${esc(nm)}</b><small>${n} שרטוטים</small></div></div>`).join('')}${SH&&SH.setFolder?`<div class="hrow" data-h="fnew"><div class="fic">${acIc('foldnew')}</div><div class="hnm"><b>תיקייה חדשה</b></div></div>`:''}</div>`;
@@ -5123,14 +5123,17 @@ function homeSwipe(H){let S=null;const TH=90;
  H.addEventListener('touchmove',e=>{if(!S)return;const t=e.touches[0],dx=t.clientX-S.x,dy=t.clientY-S.y;
   if(!S.ax){if(Math.abs(dx)<10&&Math.abs(dy)<10)return;S.ax=Math.abs(dx)>Math.abs(dy)*1.3?'x':'y';
    if(S.ax==='x'&&S.r){let w=S.r.parentNode;if(!w.classList.contains('hsww')){w=document.createElement('div');w.className='hsww';S.r.parentNode.insertBefore(w,S.r);w.appendChild(S.r);
-     const d=(HOME_LAST||[]).find(x=>x.id===S.r.dataset.hid);w.insertAdjacentHTML('afterbegin',`<div class="hsw"><span class="sf">${acIc('star')}</span>${d&&d.canDelete?`<span class="sd">${acIc('del')}</span>`:''}</div>`);}
+     const d=(HOME_LAST||[]).find(x=>x.id===S.r.dataset.hid);w.insertAdjacentHTML('afterbegin',`<div class="hsw"><span class="sf${isFavDoc(S.r.dataset.hid)?' rm':''}">${acIc('star')}</span>${d&&d.canDelete?`<span class="sd">${acIc('del')}</span>`:''}</div>`);}
     S.w=w;S.can=!!w.querySelector('.sd');w.classList.add('drag');}}
   if(S.ax!=='x'||!S.w)return;let x=dx;if(x<0&&!S.can)x=Math.max(x,-24);S.dx=x;S.w.classList.toggle('fav',x>0);S.w.classList.toggle('del',x<0);S.w.classList.toggle('arm',Math.abs(x)>=TH);
   S.w.querySelector(':scope>.hrow').style.transform=`translateX(${x}px)`;},{passive:true});
  H.addEventListener('touchend',e=>{if(!S)return;const s=S;S=null;
   if(s.ax==='x'&&s.w){const r=s.w.querySelector(':scope>.hrow'),id=r.dataset.hid;s.w.classList.remove('drag','arm');r.style.transform='';HOME_LP=Date.now();
-   if(s.dx>=TH){try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}if(isFavDoc(id))toast('כבר במועדפים');else{favDocToggle(id);toast('נוסף למועדפים');homeRefresh();}}
-   else if(s.dx<=-TH&&s.can){try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}homeDel(id,1);}return;}
+   if(s.dx>=TH){try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}favDocToggle(id);homeRefresh();}
+   else if(s.dx<=-TH&&s.can){try{navigator.vibrate&&navigator.vibrate(10);}catch(_){}const d=(HOME_LAST||[]).find(x=>x.id===id),w=s.w;
+    centerAsk('מחיקת שרטוט',`למחוק את "${d?d.name:'השרטוט'}"?`,'אישור',async()=>{w.style.height=w.offsetHeight+'px';w.classList.add('gone');
+     try{await SH.remove(id);}catch(e){}if(cloudId===id)setCloud(null);try{const L=favDocs().filter(x=>x!==id);localStorage.setItem(FAVD_KEY,JSON.stringify(L));}catch(e){}
+     requestAnimationFrame(()=>{w.style.height='0px';});setTimeout(()=>{toast('השרטוט נמחק');homeRefresh();},260);});}return;}
   if(s.ax==='x'&&!s.r){const t=e.changedTouches[0],dx=t.clientX-s.x;if(Math.abs(dx)<70||HOME_FOLD)return;const L=['rec','all','fav','fold'],i=L.indexOf(HOME_TAB);
    const j=i+(dx<0?1:-1);if(j<0||j>=L.length)return;HOME_TAB=L[j];try{localStorage.setItem('ohadcad.htab',HOME_TAB);}catch(_){}homeRefresh();}},{passive:true});}
 function hselPaint(H){H=H||$('home');if(!H)return;H.querySelectorAll('[data-hopen]').forEach(r=>r.classList.toggle('hsel',HSEL.has(r.dataset.hopen)));}
@@ -5164,6 +5167,15 @@ function homeRowMenu(id){const d=(HOME_LAST||[]).find(x=>x.id===id);const fav=is
  if(SH&&SH.setFolder)it.push(['folder','העבר לתיקייה',()=>foldPick(id,homeRefresh)]);
  if(d&&d.canDelete)it.push(['del','מחק',()=>homeDel(id),'dng']);homeSheet(d?d.name:'',it);}
 let HOME_LAST=[];
+const FSTAR='<svg class="hfs" viewBox="0 0 24 24" aria-label="מועדף"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>';
+/* a small dialog floating in the middle of the screen (phones too: not a bottom sheet) */
+function centerAsk(title,text,ok,fn){const old=$('cAsk');if(old)old.remove();const D=document.createElement('div');D.id='cAsk';
+ D.innerHTML=`<div class="cab" role="dialog" aria-modal="true"><h3></h3><p></p><div class="cbt"><button class="cno">ביטול</button><button class="cok"></button></div></div>`;
+ D.querySelector('h3').textContent=title;D.querySelector('p').textContent=text;D.querySelector('.cok').textContent=ok;document.body.appendChild(D);
+ const close=()=>{D.classList.add('out');setTimeout(()=>D.remove(),150);document.removeEventListener('keydown',kd,true);};
+ const kd=e=>{if(e.key==='Escape'){e.stopPropagation();e.preventDefault();close();}};document.addEventListener('keydown',kd,true);
+ D.addEventListener('click',e=>{if(e.target===D||e.target.closest('.cno'))close();else if(e.target.closest('.cok')){close();fn();}});
+ requestAnimationFrame(()=>D.classList.add('in'));setTimeout(()=>{const b=D.querySelector('.cok');b&&b.focus();},50);}
 async function homeClick(e){const nk=e.target.closest('[data-hnk]');if(nk){try{localStorage.setItem('ohadcad.newkind',nk.dataset.hnk);}catch(_){}newOfKind(nk.dataset.hnk);return;}const hm=e.target.closest('[data-hmore]');if(hm){e.stopPropagation();homeRowMenu(hm.dataset.hmore);return;}const hd=e.target.closest('[data-hdel]');if(hd){e.stopPropagation();homeDel(hd.dataset.hdel);return;}const mv=e.target.closest('[data-hmv]');if(mv){e.stopPropagation();foldPick(mv.dataset.hmv,homeRefresh);return;}const hs=e.target.closest('[data-hstar]');if(hs){e.stopPropagation();favDocToggle(hs.dataset.hstar);homeRefresh();return;}
   const ht=e.target.closest('[data-ht]');if(ht){HOME_TAB=ht.dataset.ht;try{localStorage.setItem('ohadcad.htab',HOME_TAB);}catch(_){}homeRefresh();return;}
   const hv=e.target.closest('[data-hv]');if(hv){HOME_VIEW=hv.dataset.hv;try{localStorage.setItem('ohadcad.hview',HOME_VIEW);}catch(_){}homeRefresh();return;}
@@ -8826,6 +8838,17 @@ body.dev-phone #home .hmain{padding-bottom:calc(96px + env(safe-area-inset-botto
 body.dev-phone #home .hqs{order:0;gap:8px;margin:4px 0 12px}body.dev-phone #home .hqk{flex-direction:column;gap:6px;padding:12px 4px;text-align:center}
 body.dev-phone #home .hqk span{align-items:center}body.dev-phone #home .hqk small{display:none}body.dev-phone #home .hqk svg{width:28px;height:28px}
 body.dev-phone #home .hmain{display:flex;flex-direction:column}body.dev-phone #home .hpt{order:-1}
+/* item 122 */
+#home .hfs{width:14px;height:14px;fill:var(--acc);stroke:var(--acc);stroke-width:1;vertical-align:-2px;margin-inline-end:6px;flex:none}
+#home .hsww.fav .sf:not(.rm) svg{fill:#fff}#home .hsww.fav .sf.rm{opacity:1}#home .hsww.fav:has(.sf.rm) .hsw{background:#6b7280}
+#home .hsww.gone{transition:height .22s ease,opacity .22s ease;opacity:0}#home .hsww.gone>.hrow{transform:translateX(-100%)!important;transition:transform .2s ease}
+#cAsk{position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:rgba(0,0,0,0);transition:background .15s;padding:24px}
+#cAsk.in{background:rgba(0,0,0,.45)}#cAsk.out{background:rgba(0,0,0,0)}
+#cAsk .cab{width:min(340px,100%);background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:14px;padding:20px 20px 14px;box-shadow:0 12px 40px rgba(0,0,0,.35);font-family:Heebo,Arial,sans-serif;transform:scale(.94);opacity:0;transition:transform .15s,opacity .15s}
+#cAsk.in .cab{transform:scale(1);opacity:1}#cAsk.out .cab{transform:scale(.96);opacity:0}
+#cAsk h3{margin:0 0 8px;font-size:17px;font-weight:600}#cAsk p{margin:0 0 18px;font-size:14.5px;line-height:1.5;color:var(--mut);word-break:break-word}
+#cAsk .cbt{display:flex;gap:10px;justify-content:flex-start}#cAsk button{flex:1;height:42px;border-radius:10px;font:600 15px Heebo,Arial,sans-serif;cursor:pointer}
+#cAsk button:focus{outline:none}#cAsk button:focus-visible{outline:2px solid color-mix(in srgb,currentColor 50%,transparent);outline-offset:2px}#cAsk .cno{background:transparent;border:1px solid var(--line);color:var(--txt)}#cAsk .cok{background:#d93a3f;border:1px solid #d93a3f;color:#fff}
 /* ================= contrast: black on white / white on black (item 90) ================= */
 body.uil{--bg:#f7f8f9;--line:#b9bec6;--txt:#000;--mut:#2f3540}
 body.pro{--bg:#0a0b0d;--card:#121418;--card2:#1a1d22;--line:#2c3138;--txt:#fff;--mut:#b9c1cc}
