@@ -47,3 +47,4 @@ Object.assign(OHAD_EN,{"כבר במועדפים":"Already in favourites","המש
 Object.assign(OHAD_EN,{"חד קווי חדש":"New single-line","תוכנית חדשה":"New plan"});
 Object.assign(OHAD_EN,{"אישור":"OK","מחיקת שרטוט":"Delete drawing","מועדף":"Favourite"});
 OHAD_EN_RX.push([/^למחוק את "(.+)"\?$/,'Delete "$1"?']);
+Object.assign(OHAD_EN,{"פאנל קיסטונים Cat7 24 פורט 1U":"Keystone panel Cat7 24-port 1U","פאץ' פאנל אופטי 2 כבלים × 12 LC 1U":"Fibre patch panel 2 cables × 12 LC 1U","כבל A (צד שמאל)":"Cable A (left side)","כבל B (צד ימין)":"Cable B (right side)"});
