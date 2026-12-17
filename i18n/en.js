@@ -44,3 +44,4 @@ Object.assign(OHAD_EN,{"Allen-Bradley Stratix 5700 — מתגי רשת מנוה�
 Object.assign(OHAD_EN,{"פתוח עכשיו":"Open now","אפשרויות":"Options","עוד":"More","הוסף למועדפים":"Add to favourites","נוסף למועדפים":"Added to favourites","שרטוטים":"drawings","תיקייה":"Folder"});
 OHAD_EN_RX.push([/^(\d+) שרטוטים$/,'$1 drawings']);
 Object.assign(OHAD_EN,{"כבר במועדפים":"Already in favourites","המשך":"Continue","בטוח?":"Are you sure?"});
+Object.assign(OHAD_EN,{"חד קווי חדש":"New single-line","תוכנית חדשה":"New plan"});

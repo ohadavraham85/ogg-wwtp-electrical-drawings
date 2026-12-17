@@ -5084,7 +5084,7 @@ async function homeOpen(keepSide){HOME_OPEN=true;HOME_ST=state;simGuard();docume
    <div class="hacts"><button class="ha pri" data-h="new">${acIc('newp')}<span>שרטוט חדש</span></button><button class="ha" data-h="tpl">${acIc('tpl')}<span>מתבנית</span></button><button class="ha" data-h="open">${acIc('open')}<span>${SH?'פתח…':'פרויקטים'}</span></button><button class="ha" data-h="lib">${acIc('search')}<span>ספריית רכיבים</span></button><button class="ha" data-h="savetpl">${acIc('tplsave')}<span>שמור כתבנית</span></button></div>
    ${SH?`<div class="hsec">תיקיות</div><div class="hfolds">${fr('★',acIc('star'),'מועדפים',favs.length)}${FN.map(f=>fr(f,acIc('folder'),f,ds.filter(d=>d.folder===f).length)).join('')}${SH.setFolder?`<button class="hfold add" data-h="fnew">${acIc('foldnew')}<span>תיקייה חדשה</span></button>`:''}</div>`:''}
    <div class="hfoot"><button class="ha" data-h="set">${acIc('gear')}<span>הגדרות</span></button>${me&&me.label?`<div class="hme">${esc(me.label)}</div>`:''}</div></aside>
-   <main class="hmain"><div class="hpt"><img src="icons/${uiLight()?'wordmark-light':'wordmark-dark'}.svg" alt="OhadCad"><span class="sp"></span><button class="hpb" data-h="set" title="הגדרות" aria-label="הגדרות">${acIc('gear2')}</button></div>
+   <main class="hmain">${HOME_FOLD?'':`<div class="hqs">${[['panel','חזית לוח'],['sld','חד קווי'],['top','היטל על']].map(([k,t])=>`<button class="hqk" data-hnk="${k}"><svg viewBox="0 0 24 24">${NK_ICON[k]}</svg><span><b>${t}</b><small>שרטוט חדש</small></span></button>`).join('')}</div>`}<div class="hpt"><img src="icons/${uiLight()?'wordmark-light':'wordmark-dark'}.svg" alt="OhadCad"><span class="sp"></span><button class="hpb" data-h="set" title="הגדרות" aria-label="הגדרות">${acIc('gear2')}</button></div>
     <div class="hbar">${HOME_FOLD?`<div class="htabs"><button class="htab" data-h="fback">→ חזרה</button><b class="hfname">${HOME_FOLD==='★'?'מועדפים':esc(HOME_FOLD)}</b>${HOME_FOLD!=='★'?'<button class="htab" data-h="fren">שנה שם</button><button class="htab" data-h="fdel">מחק תיקייה</button>':''}</div>`:`<div class="htabs">${(SH?tabs:[]).map(([k,t,n])=>`<button class="htab${tab===k?' on':''}" data-ht="${k}">${t}${n!=null?` <i>${n}</i>`:''}</button>`).join('')}</div>`}
      <input class="hq" id="homeQ" placeholder="חיפוש לפי שם, מספר שרטוט, תיקייה או מי שערך…" autocomplete="off">
      <div class="hview"><button class="${view!=='grid'?'on':''}" data-hv="list" title="רשימה">${acIc('listv')}</button><button class="${view==='grid'?'on':''}" data-hv="grid" title="כרטיסים">${acIc('grid')}</button></div></div>
@@ -5164,7 +5164,7 @@ function homeRowMenu(id){const d=(HOME_LAST||[]).find(x=>x.id===id);const fav=is
  if(SH&&SH.setFolder)it.push(['folder','העבר לתיקייה',()=>foldPick(id,homeRefresh)]);
  if(d&&d.canDelete)it.push(['del','מחק',()=>homeDel(id),'dng']);homeSheet(d?d.name:'',it);}
 let HOME_LAST=[];
-async function homeClick(e){const hm=e.target.closest('[data-hmore]');if(hm){e.stopPropagation();homeRowMenu(hm.dataset.hmore);return;}const hd=e.target.closest('[data-hdel]');if(hd){e.stopPropagation();homeDel(hd.dataset.hdel);return;}const mv=e.target.closest('[data-hmv]');if(mv){e.stopPropagation();foldPick(mv.dataset.hmv,homeRefresh);return;}const hs=e.target.closest('[data-hstar]');if(hs){e.stopPropagation();favDocToggle(hs.dataset.hstar);homeRefresh();return;}
+async function homeClick(e){const nk=e.target.closest('[data-hnk]');if(nk){try{localStorage.setItem('ohadcad.newkind',nk.dataset.hnk);}catch(_){}newOfKind(nk.dataset.hnk);return;}const hm=e.target.closest('[data-hmore]');if(hm){e.stopPropagation();homeRowMenu(hm.dataset.hmore);return;}const hd=e.target.closest('[data-hdel]');if(hd){e.stopPropagation();homeDel(hd.dataset.hdel);return;}const mv=e.target.closest('[data-hmv]');if(mv){e.stopPropagation();foldPick(mv.dataset.hmv,homeRefresh);return;}const hs=e.target.closest('[data-hstar]');if(hs){e.stopPropagation();favDocToggle(hs.dataset.hstar);homeRefresh();return;}
   const ht=e.target.closest('[data-ht]');if(ht){HOME_TAB=ht.dataset.ht;try{localStorage.setItem('ohadcad.htab',HOME_TAB);}catch(_){}homeRefresh();return;}
   const hv=e.target.closest('[data-hv]');if(hv){HOME_VIEW=hv.dataset.hv;try{localStorage.setItem('ohadcad.hview',HOME_VIEW);}catch(_){}homeRefresh();return;}
   const hx=e.target.closest('[data-hx]');if(hx){e.stopPropagation();const k=document.querySelector(`#home [data-hxk="${CSS.escape(hx.dataset.hx)}"]`);if(k){k.hidden=!k.hidden;hx.classList.toggle('open',!k.hidden);}return;}
@@ -7898,16 +7898,19 @@ async function templatesDialog(){let U=[];try{if(SH&&SH.templates)U=await SH.tem
   const ud=e.target.closest('[data-utd]');if(ud){const t=U.find(x=>x.id===ud.dataset.utd);modal('מחיקת תבנית',`<div class="hint">למחוק את התבנית "${esc(t?t.name:'')}"? שרטוטים שנפתחו ממנה לא נפגעים.</div>`,[{t:'מחק',cls:'pri',fn:async()=>{if(SH)await SH.remove(ud.dataset.utd);else{const L=utplLocal();delete L[ud.dataset.utd];try{localStorage.setItem(UTPL_KEY,JSON.stringify(L));}catch(e){}}toast('התבנית נמחקה');setTimeout(templatesDialog,0);}},{t:'ביטול',fn:()=>{setTimeout(templatesDialog,0);}}]);return;}
   const b=e.target.closest('[data-tp]');if(!b)return;closeModal();if(typeof flushSave==='function')await flushSave();newFromTemplate(+b.dataset.tp);};}
 
+/* a new empty drawing of one kind (panel / sld / top) with an A3 page; item 108: it starts empty */
+const NK_ICON={panel:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M7 8h10M7 13h10M7 18h10"/>',sld:'<path d="M12 2v5M12 17v5M7 7h10M9 7v4l3 3 3-3V7"/><circle cx="12" cy="17" r="2.2"/>',top:'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 12h8v8M11 4v5M15 12h6"/>'};
+const NK_NAME={panel:'לוח חדש',sld:'חד קווי חדש',top:'תוכנית חדשה'};
+async function newOfKind(k,n){await flushSave();setCloud(null);lastSaved=null;cloudStamp=null;
+ state={name:n||NK_NAME[k]||'לוח חדש',objs:[]};sel=null;hist=[];hi=-1;
+ try{switchDoc(k);}catch(e){}
+ commit();renderNow();try{if(!state.lays||!state.lays.some(l=>l.d===curDoc()))layAddBlank(curDoc());}catch(e){}
+ if(HOME_OPEN)homeClose();fitBtn();flushSave();}
 function newProject(){let k0='panel';try{k0=localStorage.getItem('ohadcad.newkind')||'panel';}catch(e){}
  const B=(k,ic,t,d)=>`<button type="button" class="npc${k===k0?' on':''}" data-np="${k}"><svg viewBox="0 0 24 24">${ic}</svg><b>${t}</b><small>${d}</small></button>`;
  modal('פרויקט חדש',`<div class="fld"><label>שם הלוח / הפרויקט</label><input id="f_pn" value="לוח חדש"></div><div class="nplab">איזה שרטוט?</div><div class="npcs">${B('panel','<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M7 8h10M7 13h10M7 18h10"/>','חזית לוח','דף חזית ריק')}${B('sld','<path d="M12 2v5M12 17v5M7 7h10M9 7v4l3 3 3-3V7"/><circle cx="12" cy="17" r="2.2"/>','חד קווי','דף חד קווי ריק')}${B('top','<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 12h8v8M11 4v5M15 12h6"/>','היטל על','תוכנית קומה ריקה')}</div><a href="#" class="nptpl" data-np="tpl">או התחל מתבנית…</a><div class="hint">${SH?'השרטוט החדש יישמר אוטומטית בתיקייה המשותפת, וגם השרטוט הנוכחי נשמר.':'מומלץ לשמור את השרטוט הנוכחי לפני כן.'}</div>`,[{t:'צור',cls:'pri',fn:()=>{const k=($('mBody').querySelector('.npc.on')||{}).dataset?.np||'panel';const n=$('f_pn').value||'לוח חדש';
    try{localStorage.setItem('ohadcad.newkind',k);}catch(e){}
-   (async()=>{await flushSave();setCloud(null);lastSaved=null;cloudStamp=null;
-    state={name:n,objs:[]};/* item 108: every new drawing starts empty (a cabinet comes from the library or a template) */
-    sel=null;hist=[];hi=-1;
-    try{switchDoc(k);}catch(e){}
-    commit();renderNow();try{if(!state.lays||!state.lays.some(l=>l.d===curDoc()))layAddBlank(curDoc());}catch(e){}
-    fitBtn();flushSave();})();}},{t:'ביטול'}]);
+   newOfKind(k,n);}},{t:'ביטול'}]);
  $('mBody').onclick=e=>{const c=e.target.closest('[data-np]');if(!c)return;e.preventDefault();if(c.dataset.np==='tpl'){closeModal();setTimeout(templatesDialog,0);return;}$('mBody').querySelectorAll('.npc').forEach(x=>x.classList.toggle('on',x===c));};
  $('mBody').ondblclick=e=>{if(e.target.closest('.npc'))$('mBtns').querySelector('.pri').click();};
  const i=$('f_pn');if(i){i.focus();i.select();}}
@@ -8814,6 +8817,15 @@ body.dev-phone #home .hmain{padding-bottom:calc(96px + env(safe-area-inset-botto
 #home .hsww.fav .hsw{background:#c98a00;flex-direction:row-reverse}#home .hsww.fav .sf{opacity:1}#home .hsww.del .hsw{background:#d93a3f}#home .hsww.del .sd{opacity:1}
 #home .hsww.fav .sd,#home .hsww.del .sf{display:none}#home .hsww.del .hsw{justify-content:flex-start}#home .hsww.fav .hsw{justify-content:flex-start}
 #home .hsww.arm .hsw span{transform:scale(1.25)}
+/* item 121: quick start by drawing kind */
+#home .hqs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+#home .hqk{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--txt);cursor:pointer;text-align:right;font-family:Heebo,Arial,sans-serif}
+#home .hqk:hover{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}
+#home .hqk svg{width:30px;height:30px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#home .hqk span{display:flex;flex-direction:column;gap:2px;min-width:0}#home .hqk b{font-size:var(--fs3,14px);font-weight:600}#home .hqk small{font-size:12px;color:var(--mut)}
+body.dev-phone #home .hqs{order:0;gap:8px;margin:4px 0 12px}body.dev-phone #home .hqk{flex-direction:column;gap:6px;padding:12px 4px;text-align:center}
+body.dev-phone #home .hqk span{align-items:center}body.dev-phone #home .hqk small{display:none}body.dev-phone #home .hqk svg{width:28px;height:28px}
+body.dev-phone #home .hmain{display:flex;flex-direction:column}body.dev-phone #home .hpt{order:-1}
 /* ================= contrast: black on white / white on black (item 90) ================= */
 body.uil{--bg:#f7f8f9;--line:#b9bec6;--txt:#000;--mut:#2f3540}
 body.pro{--bg:#0a0b0d;--card:#121418;--card2:#1a1d22;--line:#2c3138;--txt:#fff;--mut:#b9c1cc}
