@@ -3208,9 +3208,17 @@ function hfitSVG(o){const {D,D2,k,L}=hfitGeo(o),M=HMAT[o.p.mat]||HMAT.steel,sw=M
 const LANC={'5e':['CAT5e U/UTP',5.5],'6':['CAT6 U/UTP',6.2],'6a':['CAT6A S/FTP',7.2],'7':['CAT7 S/FTP',7.5],'7a':['CAT7A S/FTP',8],om3:['OM3 אופטי דופלקס',4.2],om4:['OM4 אופטי דופלקס',4.2],os2:['OS2 אופטי דופלקס',4.2]};const LANFO=new Set(['om3','om4','os2']);
 const LANCOL={orange:['כתום','#f28c28','#b45309'],grey:['אפור','#9ca3af','#4b5563'],blue:['כחול','#3b82f6','#1d4ed8'],green:['ירוק','#22c55e','#15803d'],yellow:['צהוב','#facc15','#a16207'],red:['אדום','#ef4444','#991b1b'],black:['שחור','#2b2b2b','#000'],white:['לבן','#f4f4f2','#9ca3af'],purple:['סגול','#8b5cf6','#5b21b6'],aqua:['תכלת','#22d3ee','#0e7490']};
 const LANPLG={rj45s:'RJ45 מסוכך (מתכת)',rj45:'RJ45 רגיל (שקוף)',gg45:'GG45 (CAT7)',tera:'TERA (CAT7)',lc:'LC דופלקס (אופטי)',sc:'SC דופלקס (אופטי)',none:'בלי ראשים'};
-function lanSVG(o){const G=cabGeo(o),D=G.g.D,R=G.R,d=cabPathD(o),C=LANCOL[o.p.lc]||LANCOL.orange,P=`d="${d}" fill="none" stroke-linejoin="round" stroke-linecap="${(o.p.plg||'rj45s')==='none'?'round':'butt'}"`;
- let s=`<path ${P} stroke="${C[2]}" stroke-width="${D+1}"/><path ${P} stroke="${C[1]}" stroke-width="${D}"/><path ${P} stroke="#fff" stroke-opacity=".28" stroke-width="${D*.2}"/>`;
- const pg0=o.p.plg||'rj45s';if(pg0!=='none'&&R.length>1)[[R[R.length-1],R[R.length-2]],[R[0],R[1]]].forEach(([p,q],ei)=>{const pg=ei===1&&o.p.plg2?o.p.plg2:pg0;let ux=p.x-q.x,uy=p.y-q.y;const l=Math.hypot(ux,uy)||1;const a=Math.atan2(uy/l,ux/l)*180/Math.PI;
+function lanSVG(o){const G=cabGeo(o),D=(o.p.at0||o.p.at1)?Math.min(G.g.D,4.6):G.g.D,R=G.R,d=cabPathD(o),C=LANCOL[o.p.lc]||LANCOL.orange,P=`d="${d}" fill="none" stroke-linejoin="round" stroke-linecap="${(o.p.plg||'rj45s')==='none'?'round':'butt'}"`;
+ let s=`<path ${P} stroke="${C[2]}" stroke-width="${D+.8}"/><path ${P} stroke="${C[1]}" stroke-width="${D}"/><path ${P} stroke="#fff" stroke-opacity=".28" stroke-width="${D*.2}"/>`;
+ const pg0=o.p.plg||'rj45s';if(pg0!=='none'&&R.length>1)[[R[R.length-1],R[R.length-2]],[R[0],R[1]]].forEach(([p,q],ei)=>{const pg=ei===1&&o.p.plg2?o.p.plg2:pg0;const at=ei===0?o.p.at1:o.p.at0;
+  if(at){const dy=Math.sign(q.y-p.y)||1,fo=pg==='lc'||pg==='sc',met=pg==='rj45s'||pg==='gg45'||pg==='tera',pw=fo?(pg==='sc'?12:9.6):11.8,ph=fo?11:10.2,e0=p.y+dy*ph/2,e1=p.y+dy*(ph/2+8);
+   let g=`<path d="M${r2(p.x-pw*.36)} ${r2(e0)}L${r2(p.x-D/2-.4)} ${r2(e1)}H${r2(p.x+D/2+.4)}L${r2(p.x+pw*.36)} ${r2(e0)}Z" fill="${C[1]}" stroke="${C[2]}" stroke-width=".4"/>`;
+   if(fo){const bc=pg==='sc'?(o.p.cat==='os2'?'#2563eb':'#d6c7a1'):(o.p.cat==='os2'?'#2563eb':'#e8e2cf'),cw=pw/2-.5;
+    [0,1].forEach(k=>{const x=p.x-pw/2+k*(pw/2)+.25;g+=`<rect x="${r2(x)}" y="${r2(p.y-ph/2)}" width="${r2(cw)}" height="${ph}" rx=".7" fill="${bc}" stroke="#374151" stroke-width=".4"/><circle cx="${r2(x+cw/2)}" cy="${r2(p.y)}" r="${r2(cw*.22)}" fill="#f8fafc" stroke="#6b7280" stroke-width=".3"/>`;});
+    g+=`<rect x="${r2(p.x-pw/2)}" y="${r2(p.y+dy*ph/2-(dy>0?2:0))}" width="${pw}" height="2" fill="#374151"/>`;}
+   else g+=`<rect x="${r2(p.x-pw/2)}" y="${r2(p.y-ph/2)}" width="${pw}" height="${ph}" rx="1" fill="${met?'#c9cdd2':'#e8f1f5'}" stroke="${met?'#4b5563':'#94a3b8'}" stroke-width=".5"/><rect x="${r2(p.x-pw/2+2)}" y="${r2(p.y-ph/2+2)}" width="${r2(pw-4)}" height="${r2(ph-4)}" rx=".6" fill="${met?'#aeb4bb':'#d5e3ea'}"/>`;
+   s+=g;return;}
+  let ux=p.x-q.x,uy=p.y-q.y;const l=Math.hypot(ux,uy)||1;const a=Math.atan2(uy/l,ux/l)*180/Math.PI;
   if(pg==='lc'||pg==='sc'){const sc=pg==='sc',bw=sc?5.2:3.6,bc=sc?(o.p.cat==='os2'?'#2563eb':'#d6c7a1'):(o.p.cat==='os2'?'#2563eb':'#e8e2cf');
    s+=`<g transform="translate(${p.x} ${p.y}) rotate(${r2(a)})"><path d="M-30 ${-D/2-.4}L-17 ${-bw*2-.4}H-15V${bw*2+.4}H-17L-30 ${D/2+.4}Z" fill="${C[1]}" stroke="${C[2]}" stroke-width=".5"/>`+[-1,1].map(k=>`<rect x="-15" y="${r2(k<0?-bw*2:.3)}" width="15" height="${r2(bw*2-.3)}" rx=".8" fill="${bc}" stroke="#374151" stroke-width=".4"/><rect x="-2.2" y="${r2(k<0?-bw-.6:bw-.6)}" width="2.2" height="1.2" fill="#f8fafc"/>`).join('')+`<rect x="-14" y="-.9" width="6" height="1.8" fill="#374151"/></g>`;return;}
   const met=pg==='rj45s'||pg==='gg45'||pg==='tera',tera=pg==='tera';let g=`<g transform="translate(${p.x} ${p.y}) rotate(${r2(a)})">`;
@@ -6430,7 +6438,8 @@ svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)&&measMode&&e.point
   const nb=[R[i-1],R[i+1]].filter(Boolean);let sx=null,sy=null;nb.forEach(q=>{if(Math.abs(lx-q.x)<th&&(sx===null||Math.abs(lx-q.x)<Math.abs(lx-sx)))sx=q.x;if(Math.abs(ly-q.y)<th&&(sy===null||Math.abs(ly-q.y)<Math.abs(ly-sy)))sy=q.y;});
   lx=sx!==null?sx:gs(lx);ly=sy!==null?sy:gs(ly);PORTHIT=null;
   if(o.type==='hpipe'&&(i===0||i===R.length-1)){const pp=portNear(o,wx,wy);if(pp){[lx,ly]=toLocal(o,pp.x,pp.y);PORTHIT={x:pp.x,y:pp.y};}}
-  if(o.type==='lan'&&(i===0||i===R.length-1)){const k=i===0?'at0':'at1',pp=netPortNear(wx,wy);if(pp){[lx,ly]=toLocal(o,pp.x,pp.y);PORTHIT={x:pp.x,y:pp.y};o.p[k]={id:pp.id,i:pp.i};}else delete o.p[k];}
+  if(o.type==='lan'&&(i===0||i===R.length-1)){const k=i===0?'at0':'at1',pp=netPortNear(wx,wy);if(pp){[lx,ly]=toLocal(o,pp.x,pp.y);PORTHIT={x:pp.x,y:pp.y};if(!o.p[k]||o.p[k].id!==pp.id||o.p[k].i!==pp.i)delete o.p.man;o.p[k]={id:pp.id,i:pp.i};}else delete o.p[k];}
+  else if(o.type==='lan'&&i>0&&i<R.length-1)o.p.man='1';
   R[i]={x:r2(lx),y:r2(ly)};
   const W=(u,v)=>fromLocal(o,u,v),far=4000;CGUIDE=[];const [px,py]=W(lx,ly);
   CGUIDE.push({x1:W(lx-far,ly)[0],y1:W(lx-far,ly)[1],x2:W(lx+far,ly)[0],y2:W(lx+far,ly)[1],on:sy!==null},{x1:W(lx,ly-far)[0],y1:W(lx,ly-far)[1],x2:W(lx,ly+far)[0],y2:W(lx,ly+far)[1],on:sx!==null});
@@ -6472,8 +6481,17 @@ function netPorts(q){if(!q||!NETP.has(q.type))return [];PCOL=[];try{DEF[q.type].
 function netPortNear(x,y){const th=Math.max(7,16/view.s);let best=null;for(const q of state.objs){if(!NETP.has(q.type))continue;const z=sizeOf(q);if(Math.abs(q.x-x)>z.w+z.h+th||Math.abs(q.y-y)>z.w+z.h+th)continue;for(const p of netPorts(q)){const d=Math.hypot(p.x-x,p.y-y);if(d<=th&&(!best||d<best.d))best={...p,d};}}return best;}
 function netPortName(a){const q=a&&get(a.id);if(!q)return '';const p=netPorts(q)[a.i];return (q.p.tag||q.p.name||'')+(p&&p.n?' · '+p.n:'');}
 /* plugged cable ends stay on their port when the panel / switch moves */
-function lanFollow(){for(const o of state.objs){if(o.type!=='lan'||!o.p.route||!(o.p.at0||o.p.at1))continue;let ch=false;const R=o.p.route;
- [['at0',0],['at1',R.length-1]].forEach(([k,ix])=>{const a=o.p[k];if(!a)return;const q=get(a.id);if(!q){delete o.p[k];return;}const p=netPorts(q)[a.i];if(!p)return;const [lx,ly]=toLocal(o,p.x,p.y);if(Math.abs(R[ix].x-lx)>.05||Math.abs(R[ix].y-ly)>.05){R[ix]={x:r2(lx),y:r2(ly)};ch=true;}});if(ch)cabRecentre(o);}}
+/* which way a cable leaves a port: toward the other end, unless other ports of the same part sit in the way in that column */
+function lanDir(pt,other){const P=netPorts(get(pt.id)),col=P.filter(q=>q.i!==pt.i&&Math.abs(q.x-pt.x)<5),up=col.some(q=>q.y<pt.y-1),dn=col.some(q=>q.y>pt.y+1),want=other.y>=pt.y?1:-1;
+ if(want>0?!dn:!up)return want;if(want>0?!up:!dn)return -want;return want;}
+function lanAuto(A,B,da,db){const S=24,a={x:A.x,y:A.y+da*S},b={x:B.x,y:B.y+db*S};let y;
+ if(da===db)y=da>0?Math.max(a.y,b.y):Math.min(a.y,b.y);else y=(a.y+b.y)/2;
+ const P=[A,{x:A.x,y},{x:B.x,y},B];return P.filter((q,i)=>i===0||Math.hypot(q.x-P[i-1].x,q.y-P[i-1].y)>.5).filter((q,i,Q)=>i===0||i===Q.length-1||!((Math.abs(Q[i-1].x-q.x)<.5&&Math.abs(Q[i+1].x-q.x)<.5)||(Math.abs(Q[i-1].y-q.y)<.5&&Math.abs(Q[i+1].y-q.y)<.5)));}
+function lanFollow(){for(const o of state.objs){if(o.type!=='lan'||!o.p.route||!(o.p.at0||o.p.at1))continue;let ch=false;const R=o.p.route,W={};
+ [['at0',0],['at1',R.length-1]].forEach(([k,ix])=>{const a=o.p[k];if(!a)return;const q=get(a.id);if(!q){delete o.p[k];return;}const p=netPorts(q)[a.i];if(!p)return;W[k]=p;const [lx,ly]=toLocal(o,p.x,p.y);if(Math.abs(R[ix].x-lx)>.05||Math.abs(R[ix].y-ly)>.05){R[ix]={x:r2(lx),y:r2(ly)};ch=true;}});
+ if(W.at0&&W.at1&&o.p.man!=='1'){const N=lanAuto({x:W.at0.x,y:W.at0.y},{x:W.at1.x,y:W.at1.y},lanDir(W.at0,W.at1),lanDir(W.at1,W.at0)).map(q=>{const [x,y]=toLocal(o,q.x,q.y);return {x:r2(x),y:r2(y)};});
+  if(N.length!==R.length||N.some((q,i)=>Math.abs(q.x-R[i].x)>.05||Math.abs(q.y-R[i].y)>.05)){o.p.route=N;ch=true;}}
+ if(ch)cabRecentre(o);}}
 // the nearest flange of another part facing this one (within reach), for a port at (x,y) facing (ux,uy)
 function portNear(o,x,y,ux,uy){const th=14/view.s;let best=null;
  for(const q of state.objs){if(q===o||!HYD(q))continue;for(const p of hPorts(q)){const d=Math.hypot(p.x-x,p.y-y),r=Math.max(th,p.D*.5);if(d>r)continue;if(ux!=null&&ux*p.ux+uy*p.uy>-.8)continue;if(!best||d<best.d)best={...p,d};}}
