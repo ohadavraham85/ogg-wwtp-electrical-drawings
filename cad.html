@@ -936,7 +936,9 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const TBSETS={'M':['U','V','W'],'S':[''],'2':['1','2'],'DC':['+','−'],'1P':['L','N','PE'],'3P':['L1','L2','L3'],'4P':['L1','L2','L3','N'],'5P':['L1','L2','L3','N','PE']};
 const TBSET=o=>TBSETS[o.p.set]||TBSETS['5P'];
 function screw(x,y,r=4.2){const k=r*.62;return `<circle cx="${x}" cy="${y}" r="${r}" fill="#d4d4d4" stroke="#666" stroke-width=".6"/><path d="M${x-k} ${y-k}L${x+k} ${y+k}M${x+k} ${y-k}L${x-k} ${y+k}" stroke="#4a4a4a" stroke-width="${r*.22}"/>`;}
-function txt(x,y,s,size=4,fill='#333',w=400,anchor='middle',fam='Arial,Helvetica,sans-serif'){if(LODMIN&&size<LODMIN)return '';const rtl=/[\u0590-\u05FF]/.test(String(s));if(rtl&&anchor!=='middle')anchor=anchor==='start'?'end':'start';return `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-weight="${w}" text-anchor="${anchor}" dominant-baseline="central" font-family="${fam}"${rtl?' direction="rtl"':''}>${esc(s)}</text>`;}
+function txt(x,y,s,size=4,fill='#333',w=400,anchor='middle',fam='Arial,Helvetica,sans-serif'){if(LODMIN&&size<LODMIN)return '';const fst=String(s).match(/[A-Za-z\u0590-\u05FF]/),rtl=!!fst&&/[\u0590-\u05FF]/.test(fst[0]);if(rtl&&anchor!=='middle')anchor=anchor==='start'?'end':'start';return `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-weight="${w}" text-anchor="${anchor}" dominant-baseline="central" font-family="${fam}"${rtl?' direction="rtl"':''}>${esc(s)}</text>`;}
+/* item 126: network ports — a part's draw calls PCP(x,y,n) for each port; netPorts() collects them (local → world) */
+let PCOL=null;function PCP(x,y,n){if(PCOL)PCOL.push({x:+x,y:+y,n:n==null?'':String(n)});return '';}
 function spread(w,n){const a=[];for(let i=0;i<n;i++)a.push(r2(-w/2+w*(i+.5)/n));return a;}
 function body(w,h){const x=-w/2,y=-h/2,b=17,mods=Math.round(w/M);let s=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.6" fill="#f4f4f1" stroke="#7d7d7d" stroke-width=".7"/>`;
  s+=`<rect x="${x+.4}" y="${y+.4}" width="${w-.8}" height="${b}" fill="#e3e3df"/><rect x="${x+.4}" y="${-y-b-.4}" width="${w-.8}" height="${b}" fill="#e3e3df"/>`;
@@ -1042,25 +1044,25 @@ function stxTerms(o){const M=stxOf(o),w=M[8],y0=-STXH/2;return [[w/2,y0+17.6,'DC
 function stxDraw(o){const M=stxOf(o),w=M[8],h=STXH,x0=-w/2,y0=-h/2,RC=stxRC(M),rx=x0+w-RC,ink='#2b2b2b',lt='#555',face='#f1f1ee';let s='';
  const T=(x,y,t,fs,an,fw,c)=>`<text x="${x}" y="${y}" font-size="${fs}" fill="${c||ink}" font-family="Arial" ${an?`text-anchor="${an}"`:''} ${fw?`font-weight="${fw}"`:''}>${t}</text>`;
  const led=(x,y)=>`<circle cx="${x}" cy="${y}" r="1.25" fill="#fff" stroke="${ink}" stroke-width=".45"/>`;
- const rj=(x,y,poe)=>`<rect x="${x}" y="${y}" width="10" height="9.5" rx=".6" fill="#262626"/><path d="M${x+2} ${y+1.6}h6v4.6h-1.2v1.6h-3.6v-1.6H${x+2}z" fill="#0c0c0c"/>`+(poe?`<rect x="${x}" y="${y+9.7}" width="10" height="1" fill="#f2c200"/>`:'');
- const sfp=(x,y)=>`<rect x="${x}" y="${y}" width="9" height="10.5" rx=".4" fill="#fff" stroke="${ink}" stroke-width=".5"/><rect x="${x+8.2}" y="${y+3.5}" width="1.4" height="3.5" fill="#fff" stroke="${ink}" stroke-width=".4"/>`;
+ const rj=(x,y,poe,no)=>PCP(x+5,y+4.75,no)+`<rect x="${x}" y="${y}" width="10" height="9.5" rx=".6" fill="#262626"/><path d="M${x+2} ${y+1.6}h6v4.6h-1.2v1.6h-3.6v-1.6H${x+2}z" fill="#0c0c0c"/>`+(poe?`<rect x="${x}" y="${y+9.7}" width="10" height="1" fill="#f2c200"/>`:'');
+ const sfp=(x,y,no)=>PCP(x+4.5,y+5.25,no)+`<rect x="${x}" y="${y}" width="9" height="10.5" rx=".4" fill="#fff" stroke="${ink}" stroke-width=".5"/><rect x="${x+8.2}" y="${y+3.5}" width="1.4" height="3.5" fill="#fff" stroke="${ink}" stroke-width=".4"/>`;
  s+=`<rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="3" fill="${face}" stroke="${ink}" stroke-width="1.1"/>`;
  // copper blocks of 2 × 4 (6-port: one column of 4, then 5-6 below)
  let n=1,bx=x0+5;const by=y0+12,PW=11.5,PH=11;
  const block=(cnt,poeFrom)=>{const cols=cnt>4||M[8]>=90?2:1,rows=Math.ceil(cnt/cols),bw=cols*PW+1.5;s+=`<rect x="${bx-1.2}" y="${by-1.2}" width="${bw}" height="${rows*PH+1.4}" fill="none" stroke="${lt}" stroke-width=".35"/>`;
   for(let i=0;i<Math.min(4,cnt);i++)s+=led(bx+1+i*(bw-3)/3,by-4.2);
-  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const k=r*cols+c;if(k>=cnt)break;const no=n+k;s+=rj(bx+c*PW,by+r*PH,poeFrom&&no>=poeFrom)+T(c?bx+c*PW+11.3:bx-1.6,by+r*PH+5.5,no,2.6,c?'start':'end',700);}
+  for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){const k=r*cols+c;if(k>=cnt)break;const no=n+k;s+=rj(bx+c*PW,by+r*PH,poeFrom&&no>=poeFrom,no)+T(c?bx+c*PW+11.3:bx-1.6,by+r*PH+5.5,no,2.6,c?'start':'end',700);}
   if(cnt>4)for(let i=0;i<4;i++)s+=led(bx+1+i*(bw-3)/3,by+rows*PH+3);
   n+=cnt;bx+=bw+5;};
  const fe=M[1],poe=M[5],poeFrom=poe?fe-poe+1:0;
  if(M[8]<80){if(fe)block(Math.min(4,fe),0);}else{if(fe)block(Math.min(8,fe),poeFrom);if(fe>8)block(fe-8,poeFrom);}
  // lower row: 6-port extras (5-6), SFP-only ports, combo ports
  let ly=by+4*PH+8,lx=x0+5;
- if(M[8]<80){const ex=(fe>4?fe-4:0)+M[2];for(let i=0;i<ex;i++){s+=led(x0+8,ly-2.2)+rj(lx,ly,0)+T(lx-1.6,ly+5.5,n++,2.6,'end',700);ly+=14;}
-  for(let i=0;i<M[6]+M[7];i++){s+=sfp(lx,ly)+T(lx-1.6,ly+6,n++,2.6,'end',700);ly+=13;}}
- else if(M[1]===0){let yy=by;for(let i=0;i<M[6];i++){s+=sfp(lx,yy)+T(lx-1.6,yy+6,i+1,2.6,'end',700);yy+=12.5;}yy+=6;for(let i=0;i<M[7];i++){s+=sfp(lx,yy)+T(lx-1.6,yy+6,i+1,2.6,'end',700);yy+=12.5;}}
- else{if(M[6]){for(let i=0;i<M[6];i++)s+=sfp(lx+(fe>8?6:0),ly+i*14)+T(lx-1.6+(fe>8?6:0),ly+i*14+6,fe+i+1,2.6,'end',700);lx+=fe>8?22:16;}
-  for(let i=0;i<M[3];i++){const yy=ly+i*14;s+=sfp(lx,yy)+rj(lx+11,yy+.5,0)+T(lx+22.5,yy+6,i+1,2.6,'start',700)+(i===0?led(lx+3,yy+12.3)+led(lx+14,yy+12.3)+led(lx+18,yy+12.3):'');}
+ if(M[8]<80){const ex=(fe>4?fe-4:0)+M[2];for(let i=0;i<ex;i++){s+=led(x0+8,ly-2.2)+rj(lx,ly,0,n)+T(lx-1.6,ly+5.5,n++,2.6,'end',700);ly+=14;}
+  for(let i=0;i<M[6]+M[7];i++){s+=sfp(lx,ly,n)+T(lx-1.6,ly+6,n++,2.6,'end',700);ly+=13;}}
+ else if(M[1]===0){let yy=by;for(let i=0;i<M[6];i++){s+=sfp(lx,yy,i+1)+T(lx-1.6,yy+6,i+1,2.6,'end',700);yy+=12.5;}yy+=6;for(let i=0;i<M[7];i++){s+=sfp(lx,yy,'G'+(i+1))+T(lx-1.6,yy+6,i+1,2.6,'end',700);yy+=12.5;}}
+ else{if(M[6]){for(let i=0;i<M[6];i++)s+=sfp(lx+(fe>8?6:0),ly+i*14,fe+i+1)+T(lx-1.6+(fe>8?6:0),ly+i*14+6,fe+i+1,2.6,'end',700);lx+=fe>8?22:16;}
+  for(let i=0;i<M[3];i++){const yy=ly+i*14;s+=sfp(lx,yy,'C'+(i+1)+' SFP')+rj(lx+11,yy+.5,0,'C'+(i+1))+T(lx+22.5,yy+6,i+1,2.6,'start',700)+(i===0?led(lx+3,yy+12.3)+led(lx+14,yy+12.3)+led(lx+18,yy+12.3):'');}
   if(M[3])s+=T(lx,ly+30,M[4]==='G'?'10/100/1000':'10/100',2.4,'',0,lt);}
  // right column
  s+=T(x0+w-3,y0+5.5,'Allen-Bradley',3.6,'end',700)+T(x0+w-3,y0+9.6,'Stratix<tspan font-size="1.8" dy="-1.2">®</tspan><tspan dy="1.2"> 5700</tspan>',3,'end',700);
@@ -2327,18 +2329,18 @@ const DEF={
    const lt=o.p.rcol!=='black',tc=lt?'#374151':'#cbd5e1',tm=lt?'#4b5563':'#9ca3af';const col=(lt?{brush:'#dfe1dc',fiber:'#e4e6e1',patch:'#e4e6e1',sw:'#eceeea',cm:'#dfe1dc',pdu:'#dfe1dc',shelf:'#d2d5cf',blank:'#e4e6e1',router:'#d6e4f3',ups:'#e4e6e1',fan:'#e4e6e1',fw:'#f3d6d6',ks:'#e4e6e1',fiber2:'#e4e6e1'}:{brush:'#1f2326',fiber:'#2b2f34',patch:'#2b2f34',sw:'#30363d',cm:'#1f2326',pdu:'#1f2326',shelf:'#3a3f45',blank:'#2b2f34',router:'#1e3a5f',ups:'#26292d',fan:'#2b2f34',fw:'#5b1d1d',ks:'#2b2f34',fiber2:'#2b2f34'})[k]||'#2b2f34';
    let s=`<rect x="${-W/2}" y="${-H/2}" width="${W}" height="${H}" rx="2" fill="${col}" stroke="${lt?'#8a8d88':'#0b0d0f'}" stroke-width="1"/>`;
    [-1,1].forEach(a=>{const ex=a*(W/2-8.5);for(let j=0;j<u;j++)s+=`<rect x="${ex-3}" y="${-H/2+j*RU+RU/2-5}" width="6" height="10" rx="3" fill="#0b0d0f"/>`;});
-   const rj=(x,y,n)=>`<rect x="${r2(x-5.6)}" y="${r2(y-4.6)}" width="11.2" height="9.2" rx="1" fill="#0b0d0f" stroke="#6b7280" stroke-width=".5"/><path d="M${r2(x-3)} ${r2(y-2.2)}h6" stroke="#d4a017" stroke-width="1"/>`+(n?txt(x,y-7.6,String(n),3.2,tc,700):'');
+   const rj=(x,y,n)=>PCP(x,y,n)+`<rect x="${r2(x-5.6)}" y="${r2(y-4.6)}" width="11.2" height="9.2" rx="1" fill="#0b0d0f" stroke="#6b7280" stroke-width=".5"/><path d="M${r2(x-3)} ${r2(y-2.2)}h6" stroke="#d4a017" stroke-width="1"/>`+(n?txt(x,y-7.6,String(n),3.2,tc,700):'');
    if(k==='brush')s+=`<rect x="${x0+10}" y="${-6}" width="${inn-20}" height="12" rx="6" fill="#0b0d0f"/>`+[...Array(Math.floor((inn-24)/3)).keys()].map(i=>`<path d="M${r2(x0+12+i*3)} -5.5v11" stroke="${lt?'#6b7280':'#3f454c'}" stroke-width="1"/>`).join('');
    else if(k==='patch'){const n=+o.p.ports||24,rows=n>24&&u>1?2:1,per=n/rows,pt=Math.min(15.5,(inn-30)/per);for(let r=0;r<rows;r++)for(let i=0;i<per;i++){const gx=Math.floor(i/6)*4;s+=rj(x0+18+gx+i*pt,(rows>1?(r?RU*.55:-RU*.45):3),r*per+i+1);}s+=txt(x0+6,-H/2+6,'Cat6',4,tm,700,'start');}
-   else if(k==='ks'){const n=+o.p.ports||24,pt=Math.min(15.5,(inn-30)/n);for(let i=0;i<n;i++){const x=x0+18+Math.floor(i/6)*4+i*pt;s+=`<rect x="${r2(x-6.2)}" y="-6.4" width="12.4" height="12.8" rx="1.2" fill="${lt?'#c9ccd1':'#4b5563'}" stroke="${lt?'#6b7280':'#0b0d0f'}" stroke-width=".5"/><rect x="${r2(x-4.6)}" y="-3.6" width="9.2" height="7.6" rx=".8" fill="#0b0d0f"/><path d="M${r2(x-2.6)} -1.6h5.2" stroke="#d4a017" stroke-width=".9"/>`+txt(x,-9.4,String(i+1),3.2,tc,400);}s+=txt(x0+6,-H/2+6,'Cat'+(o.p.cat||'7'),4,tm,600,'start');}
+   else if(k==='ks'){const n=+o.p.ports||24,pt=Math.min(15.5,(inn-30)/n);for(let i=0;i<n;i++){const x=x0+18+Math.floor(i/6)*4+i*pt;s+=PCP(x,0,i+1)+`<rect x="${r2(x-6.2)}" y="-6.4" width="12.4" height="12.8" rx="1.2" fill="${lt?'#c9ccd1':'#4b5563'}" stroke="${lt?'#6b7280':'#0b0d0f'}" stroke-width=".5"/><rect x="${r2(x-4.6)}" y="-3.6" width="9.2" height="7.6" rx=".8" fill="#0b0d0f"/><path d="M${r2(x-2.6)} -1.6h5.2" stroke="#d4a017" stroke-width=".9"/>`+txt(x,-9.4,String(i+1),3.2,tc,400);}s+=txt(x0+6,-H/2+6,'Cat'+(o.p.cat||'7'),4,tm,600,'start');}
    else if(k==='fiber2'){const n=+o.p.ports||12,gap=26,pt=Math.min(12.5,(inn-44-gap)/(2*n)),gw=pt*(n-1);[-1,1].forEach(a=>{const L=a<0?'A':'B',cx0=a<0?x0+22:-x0-22-gw,nm=a<0?(o.p.ca||'כבל A'):(o.p.cb||'כבל B');
      s+=`<rect x="${r2(cx0-7)}" y="-8" width="${r2(gw+14)}" height="18" rx="2" fill="none" stroke="${lt?'#9ca3af':'#4b5563'}" stroke-width=".6"/>`;
-     for(let i=0;i<n;i++){const x=cx0+i*pt;s+=`<rect x="${r2(x-4.4)}" y="-4" width="8.8" height="9" rx="1" fill="${o.p.fc==='sc'?'#2563eb':'#22d3ee'}" stroke="#0b0d0f" stroke-width=".5"/><rect x="${r2(x-2.8)}" y="-1.8" width="2.2" height="4.4" fill="#0b0d0f"/><rect x="${r2(x+.6)}" y="-1.8" width="2.2" height="4.4" fill="#0b0d0f"/>`+txt(x,-10.6,L+(i+1),2.8,tc,400);}
+     for(let i=0;i<n;i++){const x=cx0+i*pt;s+=PCP(x,0,L+(i+1))+`<rect x="${r2(x-4.4)}" y="-4" width="8.8" height="9" rx="1" fill="${o.p.fc==='sc'?'#2563eb':'#22d3ee'}" stroke="#0b0d0f" stroke-width=".5"/><rect x="${r2(x-2.8)}" y="-1.8" width="2.2" height="4.4" fill="#0b0d0f"/><rect x="${r2(x+.6)}" y="-1.8" width="2.2" height="4.4" fill="#0b0d0f"/>`+txt(x,-10.6,L+(i+1),2.8,tc,400);}
      const ex=a<0?-W/2+16:W/2-16;s+=`<circle cx="${r2(ex)}" cy="${r2(H/2-9)}" r="3.4" fill="#111" stroke="${lt?'#6b7280':'#9ca3af'}" stroke-width=".6"/>`+txt(a<0?cx0-6:cx0+gw+6,-H/2+5,nm+' ('+L+')',3.4,tc,600,a<0?'start':'end');});
      s+=`<path d="M0 ${-H/2+5}V${H/2-5}" stroke="${lt?'#9ca3af':'#4b5563'}" stroke-width=".6" stroke-dasharray="2 2"/>`+txt(0,-H/2+5,o.p.fc==='sc'?'SC':'LC',3.4,tm,600);}
-   else if(k==='fiber'){const n=+o.p.ports||24,pt=Math.min(15,(inn-30)/n);for(let i=0;i<n;i++)s+=`<rect x="${r2(x0+18+i*pt-5)}" y="-5" width="10" height="11" rx="1" fill="${o.p.fc==='sc'?'#2563eb':'#22d3ee'}" stroke="#0b0d0f" stroke-width=".6"/><rect x="${r2(x0+18+i*pt-3.2)}" y="-2.5" width="2.6" height="5" fill="#0b0d0f"/><rect x="${r2(x0+18+i*pt+.6)}" y="-2.5" width="2.6" height="5" fill="#0b0d0f"/>`;s+=txt(x0+6,-H/2+6,o.p.fc==='sc'?'SC':'LC',4,tm,700,'start');}
+   else if(k==='fiber'){const n=+o.p.ports||24,pt=Math.min(15,(inn-30)/n);for(let i=0;i<n;i++)s+=PCP(x0+18+i*pt,0,i+1)+`<rect x="${r2(x0+18+i*pt-5)}" y="-5" width="10" height="11" rx="1" fill="${o.p.fc==='sc'?'#2563eb':'#22d3ee'}" stroke="#0b0d0f" stroke-width=".6"/><rect x="${r2(x0+18+i*pt-3.2)}" y="-2.5" width="2.6" height="5" fill="#0b0d0f"/><rect x="${r2(x0+18+i*pt+.6)}" y="-2.5" width="2.6" height="5" fill="#0b0d0f"/>`;s+=txt(x0+6,-H/2+6,o.p.fc==='sc'?'SC':'LC',4,tm,700,'start');}
    else if(k==='sw'){const n=+o.p.ports||24,rows=n>24?2:2,per=n/rows,pt=Math.min(15,(inn-120)/per);s+=`<rect x="${x0+4}" y="${-H/2+4}" width="40" height="${H-8}" rx="2" fill="${lt?'#cfd3cd':'#1f2937'}"/>`+[0,1,2].map(i=>`<circle cx="${x0+12}" cy="${-H/2+10+i*8}" r="1.6" fill="${i?'#22c55e':'#f59e0b'}"/>`).join('')+txt(x0+24,H/2-7,o.p.inch==='10'?'SW':'SWITCH',3.6,lt?'#1f2937':'#e5e7eb',800);
-    for(let r=0;r<rows;r++)for(let i=0;i<per;i++)s+=rj(x0+56+Math.floor(i/6)*3+i*pt,r?7:-7,(i*2)+r+1);const sf=+o.p.sfp||0;for(let i=0;i<sf;i++)s+=`<rect x="${r2(inn/2-14-i*16-6)}" y="-5" width="12" height="10" rx="1" fill="#111" stroke="#9ca3af" stroke-width=".6"/>`;}
+    for(let r=0;r<rows;r++)for(let i=0;i<per;i++)s+=rj(x0+56+Math.floor(i/6)*3+i*pt,r?7:-7,(i*2)+r+1);const sf=+o.p.sfp||0;for(let i=0;i<sf;i++)s+=PCP(inn/2-14-i*16,0,'SFP'+(i+1))+`<rect x="${r2(inn/2-14-i*16-6)}" y="-5" width="12" height="10" rx="1" fill="#111" stroke="#9ca3af" stroke-width=".6"/>`;}
    else if(k==='cm'){const n=ten?3:5;for(let i=0;i<n;i++){const x=x0+inn*(i+.5)/n;s+=`<path d="M${r2(x-12)} ${H/2-4}V${-H/2+8}a12 8 0 0 1 24 0V${H/2-4}" fill="none" stroke="#6b7280" stroke-width="3"/>`;}}
    else if(k==='pdu'){const n=ten?4:8,pt=Math.min(46,(inn-60)/n);for(let i=0;i<n;i++){const x=x0+50+i*pt;s+=`<rect x="${r2(x-17)}" y="${-17}" width="34" height="34" rx="5" fill="#111" stroke="#4b5563" stroke-width=".8"/><circle cx="${r2(x-5)}" cy="0" r="2.4" fill="#4b5563"/><circle cx="${r2(x+5)}" cy="0" r="2.4" fill="#4b5563"/>`;}s+=`<rect x="${x0+6}" y="-9" width="20" height="18" rx="2" fill="#dc2626"/>`+txt(x0+16,0,'I/O',4,'#fff',800);}
    else if(k==='shelf')s+=`<path d="M${x0} ${-H/2+6}H${-x0}" stroke="#9ca3af" stroke-width="3"/>`+[...Array(Math.floor(inn/24)).keys()].map(i=>`<rect x="${r2(x0+8+i*24)}" y="${-H/2+12}" width="14" height="${H-24}" rx="3" fill="${lt?'#b9bcb6':'#2b2f34'}"/>`).join('');
@@ -3203,12 +3205,14 @@ function hfitSVG(o){const {D,D2,k,L}=hfitGeo(o),M=HMAT[o.p.mat]||HMAT.steel,sw=M
    (קשת) of at least 4× its diameter with its two sockets marked, and couplings every 3 m of straight run. */
 /* LAN cable: category → [name, outer Ø mm]; sheath colours; connectors at the ends (drawn inside the cable's length,
    ending at the route's end): boot, then the plug with its latch; S/FTP plugs are metal-shielded. */
-const LANC={'5e':['CAT5e U/UTP',5.5],'6':['CAT6 U/UTP',6.2],'6a':['CAT6A S/FTP',7.2],'7':['CAT7 S/FTP',7.5],'7a':['CAT7A S/FTP',8]};
-const LANCOL={orange:['כתום','#f28c28','#b45309'],grey:['אפור','#9ca3af','#4b5563'],blue:['כחול','#3b82f6','#1d4ed8'],green:['ירוק','#22c55e','#15803d'],yellow:['צהוב','#facc15','#a16207'],red:['אדום','#ef4444','#991b1b'],black:['שחור','#2b2b2b','#000'],white:['לבן','#f4f4f2','#9ca3af'],purple:['סגול','#8b5cf6','#5b21b6']};
-const LANPLG={rj45s:'RJ45 מסוכך (מתכת)',rj45:'RJ45 רגיל (שקוף)',gg45:'GG45 (CAT7)',tera:'TERA (CAT7)',none:'בלי ראשים'};
+const LANC={'5e':['CAT5e U/UTP',5.5],'6':['CAT6 U/UTP',6.2],'6a':['CAT6A S/FTP',7.2],'7':['CAT7 S/FTP',7.5],'7a':['CAT7A S/FTP',8],om3:['OM3 אופטי דופלקס',4.2],om4:['OM4 אופטי דופלקס',4.2],os2:['OS2 אופטי דופלקס',4.2]};const LANFO=new Set(['om3','om4','os2']);
+const LANCOL={orange:['כתום','#f28c28','#b45309'],grey:['אפור','#9ca3af','#4b5563'],blue:['כחול','#3b82f6','#1d4ed8'],green:['ירוק','#22c55e','#15803d'],yellow:['צהוב','#facc15','#a16207'],red:['אדום','#ef4444','#991b1b'],black:['שחור','#2b2b2b','#000'],white:['לבן','#f4f4f2','#9ca3af'],purple:['סגול','#8b5cf6','#5b21b6'],aqua:['תכלת','#22d3ee','#0e7490']};
+const LANPLG={rj45s:'RJ45 מסוכך (מתכת)',rj45:'RJ45 רגיל (שקוף)',gg45:'GG45 (CAT7)',tera:'TERA (CAT7)',lc:'LC דופלקס (אופטי)',sc:'SC דופלקס (אופטי)',none:'בלי ראשים'};
 function lanSVG(o){const G=cabGeo(o),D=G.g.D,R=G.R,d=cabPathD(o),C=LANCOL[o.p.lc]||LANCOL.orange,P=`d="${d}" fill="none" stroke-linejoin="round" stroke-linecap="${(o.p.plg||'rj45s')==='none'?'round':'butt'}"`;
  let s=`<path ${P} stroke="${C[2]}" stroke-width="${D+1}"/><path ${P} stroke="${C[1]}" stroke-width="${D}"/><path ${P} stroke="#fff" stroke-opacity=".28" stroke-width="${D*.2}"/>`;
- const pg=o.p.plg||'rj45s';if(pg!=='none'&&R.length>1)[[R[R.length-1],R[R.length-2]],[R[0],R[1]]].forEach(([p,q])=>{let ux=p.x-q.x,uy=p.y-q.y;const l=Math.hypot(ux,uy)||1;const a=Math.atan2(uy/l,ux/l)*180/Math.PI;
+ const pg0=o.p.plg||'rj45s';if(pg0!=='none'&&R.length>1)[[R[R.length-1],R[R.length-2]],[R[0],R[1]]].forEach(([p,q],ei)=>{const pg=ei===1&&o.p.plg2?o.p.plg2:pg0;let ux=p.x-q.x,uy=p.y-q.y;const l=Math.hypot(ux,uy)||1;const a=Math.atan2(uy/l,ux/l)*180/Math.PI;
+  if(pg==='lc'||pg==='sc'){const sc=pg==='sc',bw=sc?5.2:3.6,bc=sc?(o.p.cat==='os2'?'#2563eb':'#d6c7a1'):(o.p.cat==='os2'?'#2563eb':'#e8e2cf');
+   s+=`<g transform="translate(${p.x} ${p.y}) rotate(${r2(a)})"><path d="M-30 ${-D/2-.4}L-17 ${-bw*2-.4}H-15V${bw*2+.4}H-17L-30 ${D/2+.4}Z" fill="${C[1]}" stroke="${C[2]}" stroke-width=".5"/>`+[-1,1].map(k=>`<rect x="-15" y="${r2(k<0?-bw*2:.3)}" width="15" height="${r2(bw*2-.3)}" rx=".8" fill="${bc}" stroke="#374151" stroke-width=".4"/><rect x="-2.2" y="${r2(k<0?-bw-.6:bw-.6)}" width="2.2" height="1.2" fill="#f8fafc"/>`).join('')+`<rect x="-14" y="-.9" width="6" height="1.8" fill="#374151"/></g>`;return;}
   const met=pg==='rj45s'||pg==='gg45'||pg==='tera',tera=pg==='tera';let g=`<g transform="translate(${p.x} ${p.y}) rotate(${r2(a)})">`;
   // boot (strain relief) then the plug body, its contacts end and the latch
   g+=`<path d="M-39 ${-D/2-.6}L-22 ${-5.6}H-21V5.6H-22L-39 ${D/2+.6}Z" fill="${C[1]}" stroke="${C[2]}" stroke-width=".5"/>`+[-36,-32,-28,-24].map(x=>`<path d="M${x} ${-(D/2+.6+(x+39)*.12)}V${D/2+.6+(x+39)*.12}" stroke="${C[2]}" stroke-width=".35" opacity=".6"/>`).join('');
@@ -3816,7 +3820,7 @@ const LIB=[
    {g:'ארונות תקשורת 19" — קיר (רוחב 600)',items:[6,9,12,15,18,22].map(u=>({t:'nrack',n:`ארון תקשורת קיר ${u}U 19"`,p:{u}}))},
    {g:'ארונות תקשורת 19" — עומדים',items:[[24,600],[32,600],[42,600],[42,800],[47,800]].map(([u,w])=>({t:'nrack',n:`ארון תקשורת עומד ${u}U ${w}×${w===800?800:600}`,p:{u,w,kind:'floor'}}))},
    {g:'טבלת מיפוי לארון — שורה מול כל U: מה מותקן ומה ייעודו (את הייעוד כותבים במאפייני כל פריט)',items:[{t:'nmap',n:'טבלת מיפוי לארון'}]},
-   {g:'כבלי תקשורת עם ראשים — קטגוריה, צבע וראשים בעריכה; מסלול בגרירת הנקודות',items:[{t:'lan',n:'כבל CAT7 S/FTP עם ראשי RJ45 מסוככים'},{t:'lan',n:'כבל CAT7 עם ראשי GG45',p:{plg:'gg45',lc:'green'}},{t:'lan',n:'כבל CAT7A S/FTP עם ראשי RJ45 מסוככים',p:{cat:'7a',lc:'yellow'}},{t:'lan',n:'כבל CAT6A עם ראשי RJ45 מסוככים',p:{cat:'6a',lc:'blue'}},{t:'lan',n:'כבל CAT6 עם ראשי RJ45',p:{cat:'6',lc:'grey',plg:'rj45'}},{t:'lan',n:'כבל CAT5e עם ראשי RJ45',p:{cat:'5e',lc:'blue',plg:'rj45'}},{t:'lan',n:'כבל CAT7 בלי ראשים',p:{plg:'none'}}]},
+   {g:'כבלי תקשורת עם ראשים — קטגוריה, צבע וראשים בעריכה; מסלול בגרירת הנקודות',items:[{t:'lan',n:'כבל CAT7 S/FTP עם ראשי RJ45 מסוככים'},{t:'lan',n:'כבל CAT7 עם ראשי GG45',p:{plg:'gg45',lc:'green'}},{t:'lan',n:'כבל CAT7A S/FTP עם ראשי RJ45 מסוככים',p:{cat:'7a',lc:'yellow'}},{t:'lan',n:'כבל CAT6A עם ראשי RJ45 מסוככים',p:{cat:'6a',lc:'blue'}},{t:'lan',n:'כבל CAT6 עם ראשי RJ45',p:{cat:'6',lc:'grey',plg:'rj45'}},{t:'lan',n:'כבל CAT5e עם ראשי RJ45',p:{cat:'5e',lc:'blue',plg:'rj45'}},{t:'lan',n:'כבל CAT7 בלי ראשים',p:{plg:'none'}},{t:'lan',n:'מגשר אופטי LC-LC OM3 תכלת',p:{cat:'om3',plg:'lc',lc:'aqua'}},{t:'lan',n:'מגשר אופטי LC-LC OS2 צהוב',p:{cat:'os2',plg:'lc',lc:'yellow'}},{t:'lan',n:'מגשר אופטי SC-SC OS2 צהוב',p:{cat:'os2',plg:'sc',lc:'yellow'}},{t:'lan',n:'מגשר אופטי LC-SC OM3 תכלת',p:{cat:'om3',plg:'lc',plg2:'sc',lc:'aqua'}}]},
    {g:'שקעי קיסטון ופנלי קיר',items:[{t:'keyst',n:'שקע קיסטון CAT6A לבן'},{t:'keyst',n:'שקע קיסטון CAT6A מסוכך',p:{kcol:'metal'}},{t:'keyst',n:'שקע קיסטון CAT7 מסוכך',p:{cat:'7',kcol:'metal'}},{t:'keyst',n:'שקע קיסטון CAT6 כחול',p:{cat:'6',kcol:'blue'}},{t:'kplate',n:'פנל קיר 86×86 עם 2 קיסטונים'},{t:'kplate',n:'פנל קיר 86×86 עם קיסטון אחד',p:{kn:'1'}},{t:'kplate',n:'פנל קיר 86×86 עם 4 קיסטונים',p:{kn:'4'}}]},
    {g:'ארונות 10"',items:[4,6,9,12].map(u=>({t:'nrack',n:`ארון 10" ${u}U`,p:{u,inch:'10',w:312}}))},
    {g:'פאנלים 19"',items:[{t:'nequip',n:'פאנל שערות 1U',p:{k:'brush',rating:'Brush panel'}},{t:'nequip',n:'פאץ\' פאנל 24 פורט Cat6 1U',p:{k:'patch',ports:24,rating:'24×RJ45 Cat6'}},{t:'nequip',n:'פאץ\' פאנל 48 פורט Cat6 2U',p:{k:'patch',ports:48,u:2,rating:'48×RJ45 Cat6'}},{t:'nequip',n:'פאנל אופטי 24 LC 1U',p:{k:'fiber',ports:24,rating:'24×LC duplex'}},{t:'nequip',n:'פאנל אופטי 12 SC 1U',p:{k:'fiber',ports:12,fc:'sc',rating:'12×SC'}},{t:'nequip',n:'פאנל קיסטונים Cat7 24 פורט 1U',p:{k:'ks',ports:24,cat:'7',rating:'24×Keystone Cat7'}},{t:'nequip',n:'פאץ\' פאנל אופטי 2 כבלים × 12 LC 1U',p:{k:'fiber2',ports:12,rating:'2×12 LC duplex'}},{t:'nequip',n:'מארגן כבלים 1U',p:{k:'cm',rating:'Cable manager'}},{t:'nequip',n:'מארגן כבלים 2U',p:{k:'cm',u:2,rating:'Cable manager'}},{t:'nequip',n:'פאנל עיוור 1U',p:{k:'blank'}},{t:'nequip',n:'פאנל עיוור 2U',p:{k:'blank',u:2}}]},
@@ -4286,7 +4290,7 @@ function patchWorld(items){const seen=new Map();for(const n of [...world.childre
  while(cur){const nx=cur.nextSibling;cur.remove();cur=nx;}}
 /* item 107: the simulation ends by itself when another drawing / document comes on screen or home opens */
 function simGuard(){try{if(!SIM)return;if(SIM.doc!==state||SIM.cid!==cloudId||(state.tab!=='sld'&&state.tab!=='both')||HOME_OPEN){clearInterval(SIM.iv);SIM=null;try{simBtn();}catch(e){}}}catch(e){}}
-function renderNow(){simGuard();if(HOME_OPEN&&HOME_ST&&state!==HOME_ST)homeClose();docNamePush();ADIC=null;world.style.color=isLight()?'#1f2937':'#e5e7eb';XRI=state.xrShow?xrIndex():null;try{busAlign();}catch(e){}try{auxSync();}catch(e){}XZI=xzIndex();ABI=state.ab&&state.ab.on?abIndex():null;if(state.tab!=='sld')glandAuto();drawnS=view.s;try{wireLayout();}catch(e){WL=new Map();WG=new Map();}
+function renderNow(){simGuard();if(HOME_OPEN&&HOME_ST&&state!==HOME_ST)homeClose();docNamePush();ADIC=null;world.style.color=isLight()?'#1f2937':'#e5e7eb';XRI=state.xrShow?xrIndex():null;try{busAlign();}catch(e){}try{lanFollow();}catch(e){}try{auxSync();}catch(e){}XZI=xzIndex();ABI=state.ab&&state.ab.on?abIndex():null;if(state.tab!=='sld')glandAuto();drawnS=view.s;try{wireLayout();}catch(e){WL=new Map();WG=new Map();}
  const fast=state.tab!=='both'&&!(state.tab==='sld'&&sldDark);LODMIN=2.2/view.s;let s,P=null;
  try{if(fast){PIECES=[];content({sel:true});P=PIECES;}else s=layoutSVG()+axesSVG()+content({sel:true});}finally{PIECES=null;}
  const pre=fast?layoutSVG()+axesSVG():'';
@@ -5644,6 +5648,19 @@ function slkEdit(o,key,el){const old=document.getElementById('inEdit');if(old)ol
  inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();fin(true);}else if(ev.key==='Escape'){ev.preventDefault();fin(false);}});inp.addEventListener('blur',()=>fin(true));
  toast(({tag:'תג',rating:'גודל חשמלי',desc:'תיאור'})[key]+' — Enter לשמירה, Esc לביטול');}
 let LSC_T=0;
+/* item 125: double-click on any of a part's texts edits the value it shows, in place */
+const TXK=['tag','tag2','title','txt','text','nm','rn','name','rating','desc','lsd','ca','cb','use','ql','lbl','label','cat'];
+function txtHit(o,e){const g=svg.querySelector(`[data-id="${o.id}"]`);if(!g)return null;let best=null;const pad=4;
+ g.querySelectorAll('text').forEach(el=>{const b=el.getBoundingClientRect();if(!b.width||e.clientX<b.left-pad||e.clientX>b.right+pad||e.clientY<b.top-pad||e.clientY>b.bottom+pad)return;const a=b.width*b.height;if(!best||a<best.a)best={el,a};});
+ if(!best)return null;const t=best.el.textContent.trim();if(!t)return null;
+ let k=TXK.find(k=>typeof o.p[k]==='string'&&o.p[k].trim()===t)||TXK.find(k=>typeof o.p[k]==='string'&&o.p[k].trim().length>1&&t.includes(o.p[k].trim()));return k?{k,el:best.el}:null;}
+function txtEdit(o,key,el){const old=document.getElementById('inEdit');if(old)old.remove();const b=el.getBoundingClientRect(),inp=document.createElement('input');inp.id='inEdit';inp.value=o.p[key]||'';inp.dir='auto';
+ const fs=Math.max(14,Math.min(30,b.height*.95)),w=Math.max(160,b.width+fs*3);
+ Object.assign(inp.style,{left:Math.max(4,b.left+b.width/2-w/2)+'px',top:(b.top+b.height/2-fs*1.05)+'px',width:w+'px',height:(fs*2.1)+'px',fontSize:fs+'px',textAlign:'center'});
+ document.body.appendChild(inp);inp.focus();inp.select();let done=false;
+ const fin=keep=>{if(done)return;done=true;const v=inp.value.trim();inp.remove();if(keep&&v!==(o.p[key]||'')){o.p[key]=v;commit();renderNow();updateBar();if(sel===o.id&&pMode==='props'&&!$('panel').classList.contains('hidden'))try{openPanel('props');}catch(_){}}};
+ inp.addEventListener('keydown',ev=>{ev.stopPropagation();if(ev.key==='Enter'){ev.preventDefault();fin(true);}else if(ev.key==='Escape'){ev.preventDefault();fin(false);}});inp.addEventListener('blur',()=>fin(true));
+ toast('Enter לשמירה, Esc לביטול');}
 function dblEdit(o,e){if(!o||o.locked||globalLock||Date.now()-LSC_T<600)return;
  if(o.type==='nmap'&&e){nmapEdit(o,e.clientX,e.clientY);return;}
  if(MVT.has(o.type)&&e){const hit=document.elementsFromPoint(e.clientX,e.clientY).find(el=>el.dataset&&el.dataset.mvsw);const M=hit?{k:hit.dataset.mvsw,x:e.clientX,y:e.clientY}:MVSW;if(M){mvTagEdit(o,M);return;}}
@@ -5651,6 +5668,7 @@ function dblEdit(o,e){if(!o||o.locked||globalLock||Date.now()-LSC_T<600)return;
  if(e&&SDEF[o.type]){const hit=document.elementsFromPoint(e.clientX,e.clientY).map(el=>el.closest&&el.closest('[data-slk]')).find(Boolean);if(hit){slkEdit(o,hit.dataset.slk,hit);return;}}
  if(o.type==='troom'){roomNameEdit(o);return;}
  if(o.type==='tcab'){roomNameEdit(o,'tag');return;}
+ if(e&&o.type!=='label'&&o.type!=='callout'){const T=txtHit(o,e);if(T){txtEdit(o,T.k,T.el);return;}}
  if(o.type!=='label'&&o.type!=='callout'){editDialog();return;}
  const old=document.getElementById('inEdit');if(old)old.remove();
  const B=bbW(o),r=svg.getBoundingClientRect(),x0=B.x0*view.s+view.tx+r.left,y0=B.y0*view.s+view.ty+r.top,w=(B.x1-B.x0)*view.s,h=(B.y1-B.y0)*view.s;
@@ -6412,6 +6430,7 @@ svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)&&measMode&&e.point
   const nb=[R[i-1],R[i+1]].filter(Boolean);let sx=null,sy=null;nb.forEach(q=>{if(Math.abs(lx-q.x)<th&&(sx===null||Math.abs(lx-q.x)<Math.abs(lx-sx)))sx=q.x;if(Math.abs(ly-q.y)<th&&(sy===null||Math.abs(ly-q.y)<Math.abs(ly-sy)))sy=q.y;});
   lx=sx!==null?sx:gs(lx);ly=sy!==null?sy:gs(ly);PORTHIT=null;
   if(o.type==='hpipe'&&(i===0||i===R.length-1)){const pp=portNear(o,wx,wy);if(pp){[lx,ly]=toLocal(o,pp.x,pp.y);PORTHIT={x:pp.x,y:pp.y};}}
+  if(o.type==='lan'&&(i===0||i===R.length-1)){const k=i===0?'at0':'at1',pp=netPortNear(wx,wy);if(pp){[lx,ly]=toLocal(o,pp.x,pp.y);PORTHIT={x:pp.x,y:pp.y};o.p[k]={id:pp.id,i:pp.i};}else delete o.p[k];}
   R[i]={x:r2(lx),y:r2(ly)};
   const W=(u,v)=>fromLocal(o,u,v),far=4000;CGUIDE=[];const [px,py]=W(lx,ly);
   CGUIDE.push({x1:W(lx-far,ly)[0],y1:W(lx-far,ly)[1],x2:W(lx+far,ly)[0],y2:W(lx+far,ly)[1],on:sy!==null},{x1:W(lx,ly-far)[0],y1:W(lx,ly-far)[1],x2:W(lx,ly+far)[0],y2:W(lx,ly+far)[1],on:sx!==null});
@@ -6448,6 +6467,13 @@ function hPorts(o){if(!HYD(o))return [];const W=(u,v,du,dv)=>{const [x,y]=fromLo
  if(k==='cap')return [W(-L/2,0,-1,0)];
  return [W(-L/2,0,-1,0),W(L/2,0,1,0)];}
 let PORTHIT=null;
+const NETP=new Set(['nequip','stx5k']);
+function netPorts(q){if(!q||!NETP.has(q.type))return [];PCOL=[];try{DEF[q.type].draw(q);}catch(e){}const P=PCOL||[];PCOL=null;return P.map((p,i)=>{const [x,y]=fromLocal(q,p.x,p.y);return {x,y,n:p.n,i,id:q.id};});}
+function netPortNear(x,y){const th=Math.max(7,16/view.s);let best=null;for(const q of state.objs){if(!NETP.has(q.type))continue;const z=sizeOf(q);if(Math.abs(q.x-x)>z.w+z.h+th||Math.abs(q.y-y)>z.w+z.h+th)continue;for(const p of netPorts(q)){const d=Math.hypot(p.x-x,p.y-y);if(d<=th&&(!best||d<best.d))best={...p,d};}}return best;}
+function netPortName(a){const q=a&&get(a.id);if(!q)return '';const p=netPorts(q)[a.i];return (q.p.tag||q.p.name||'')+(p&&p.n?' · '+p.n:'');}
+/* plugged cable ends stay on their port when the panel / switch moves */
+function lanFollow(){for(const o of state.objs){if(o.type!=='lan'||!o.p.route||!(o.p.at0||o.p.at1))continue;let ch=false;const R=o.p.route;
+ [['at0',0],['at1',R.length-1]].forEach(([k,ix])=>{const a=o.p[k];if(!a)return;const q=get(a.id);if(!q){delete o.p[k];return;}const p=netPorts(q)[a.i];if(!p)return;const [lx,ly]=toLocal(o,p.x,p.y);if(Math.abs(R[ix].x-lx)>.05||Math.abs(R[ix].y-ly)>.05){R[ix]={x:r2(lx),y:r2(ly)};ch=true;}});if(ch)cabRecentre(o);}}
 // the nearest flange of another part facing this one (within reach), for a port at (x,y) facing (ux,uy)
 function portNear(o,x,y,ux,uy){const th=14/view.s;let best=null;
  for(const q of state.objs){if(q===o||!HYD(q))continue;for(const p of hPorts(q)){const d=Math.hypot(p.x-x,p.y-y),r=Math.max(th,p.D*.5);if(d>r)continue;if(ux!=null&&ux*p.ux+uy*p.uy>-.8)continue;if(!best||d<best.d)best={...p,d};}}
@@ -7009,7 +7035,7 @@ function editDialog(){const o=sel&&get(sel);
   else if(k==='cut')h+=`<div class="fld"><label>ראש הכבל</label><select id="f_cut"><option value="0" ${v!=='1'?'selected':''}>פתוח — גידים ונקודות חיבור</option><option value="1" ${v==='1'?'selected':''}>מקוצץ — בלי גידים</option></select></div>`;
   else if(k==='nl')h+=`<div class="fld"><label>קווים</label><select id="f_nl">${[['3','3 — L1 L2 L3'],['4','4 — L1 L2 L3 N'],['5','5 — L1 L2 L3 N PE']].map(([a,b])=>`<option value="${a}" ${a===String(v)?'selected':''}>${b}</option>`).join('')}</select></div>`;
   else if(k==='vt')h+=`<div class="fld"><label>סוג המגוף</label><select id="f_vt">${[['bfly','פרפר (Butterfly)'],['gate','טריז (Gate)'],['ball','כדורי (Ball)']].map(([a,b])=>`<option value="${a}" ${a===(v||'bfly')?'selected':''}>${b}</option>`).join('')}</select></div>`;
-  else if(k==='cat'&&(o.type==='lan'||o.type==='keyst'||o.type==='kplate'))h+=`<div class="fld"><label>קטגוריה</label><select id="f_cat">${Object.entries(LANC).map(([a,q])=>`<option value="${a}" ${a===String(v)?'selected':''}>${q[0]}${o.type==='lan'?' — Ø'+q[1]+' מ"מ':''}</option>`).join('')}</select></div>`;
+  else if(k==='cat'&&(o.type==='lan'||o.type==='keyst'||o.type==='kplate'))h+=`<div class="fld"><label>קטגוריה</label><select id="f_cat">${Object.entries(LANC).filter(([a])=>o.type==='lan'||!LANFO.has(a)).map(([a,q])=>`<option value="${a}" ${a===String(v)?'selected':''}>${q[0]}${o.type==='lan'?' — Ø'+q[1]+' מ"מ':''}</option>`).join('')}</select></div>`;
   else if(k==='lc')h+=`<div class="fld"><label>צבע המעטה</label><select id="f_lc">${Object.entries(LANCOL).map(([a,q])=>`<option value="${a}" ${a===String(v)?'selected':''}>${q[0]}</option>`).join('')}</select></div>`;
   else if(k==='plg')h+=`<div class="fld"><label>ראשים בקצוות</label><select id="f_plg">${Object.entries(LANPLG).map(([a,n])=>`<option value="${a}" ${a===String(v)?'selected':''}>${n}</option>`).join('')}</select></div>`;
   else if(k==='kcol')h+=`<div class="fld"><label>צבע השקע</label><select id="f_kcol">${Object.entries(KSCOL).map(([a,q])=>`<option value="${a}" ${a===String(v)?'selected':''}>${q[0]}</option>`).join('')}</select></div>`;
@@ -7450,12 +7476,12 @@ function termRows(){const TB=new Set(['tb','tbd','tbf','tbg','stb']),W=state.obj
   T.forEach((t,i)=>{const con=[];W.forEach(w=>{[[0,w.pts.length-1],[w.pts.length-1,0]].forEach(([a,b])=>{const p=w.pts[a];if(p&&p.r===o.id&&p.t===i)con.push([endDesc(w.pts[b]),w.p.wn||'']);});});
    const strip=o.type==='tbg'||o.type==='stb'?o.p.tag||'':(o.type==='tbd'?'מהדק כפול':o.type==='tbf'?'מהדק פיוז':'מהדק'),term=o.type==='tbg'||o.type==='stb'?(t[2]||String(i+1)):(o.p.tag||'')+(o.type==='tbd'||o.type==='tbf'?' / '+(i+1):''),side=t[1]<0?'עליון':'תחתון';
    if(con.length)con.forEach(c=>rows.push([strip,term,side,c[0],c[1]]));else rows.push([strip,term,side,'—','']);});});return rows;}
-function cableRows(){return state.objs.filter(o=>o.type==='cable'||o.type==='lan'||o.type==='scable').map(o=>[o.p.tag||'',o.type==='lan'?(LANC[o.p.cat]||LANC['7'])[0]:o.type==='scable'?(o.p.rating||''):`${o.p.cores||''}×${o.p.sec||''} ממ"ר`,o.type==='scable'?'':(cabLength(o)/1000).toFixed(2)]);}
+function cableRows(){return state.objs.filter(o=>o.type==='cable'||o.type==='lan'||o.type==='scable').map(o=>[o.p.tag||'',o.type==='lan'?(LANC[o.p.cat]||LANC['7'])[0]:o.type==='scable'?(o.p.rating||''):`${o.p.cores||''}×${o.p.sec||''} ממ"ר`,o.type==='lan'?netPortName(o.p.at0):'',o.type==='lan'?netPortName(o.p.at1):'',o.type==='scable'?'':(cabLength(o)/1000).toFixed(2)]);}
 function csvOf(head,rows){return '﻿'+[head,...rows].map(r=>r.map(c=>{const v=String(c==null?'':c);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',')).join('\r\n');}
 function printLabels(){const L=[...new Set(state.objs.filter(o=>o.type==='wire'&&o.p.wn).map(w=>String(w.p.wn)))].sort((a,b)=>a.localeCompare(b,'he',{numeric:true}));if(!L.length){toast('מספר קודם את החוטים');return;}
  const html=`<!doctype html><html dir="rtl"><head><meta charset="utf-8"><title>מדבקות חוטים</title><style>body{font-family:Arial;margin:8mm}div.g{display:grid;grid-template-columns:repeat(8,1fr);gap:2mm}span{border:.3mm solid #333;border-radius:1mm;text-align:center;font:700 11pt Arial;padding:1.5mm 0}@media print{button{display:none}}</style></head><body><button onclick="print()">🖨 הדפס</button><h3>${esc(state.name||'')} — מדבקות מספרי חוטים (כל מספר פעמיים, לשני הקצוות)</h3><div class="g">${L.flatMap(t=>[t,t]).map(t=>`<span>${esc(t)}</span>`).join('')}</div></body></html>`;
  const wdw=window.open('','_blank');if(!wdw){saveFile(safeName(state.name)+' - מדבקות.html',new Blob([html],{type:'text/html'}));return;}wdw.document.write(html);wdw.document.close();}
-function wireTables(tab){tab=tab||'wires';const T={wires:['רשימת חוטים',['מספר','מ-','אל','צבע','חתך','אורך (מ\')'],wireRows],terms:['טבלת מהדקים',['פס','מהדק','צד','מחובר אל','מספר חוט'],termRows],cables:['רשימת כבלים',['תג','סוג','אורך (מ\')'],cableRows]};
+function wireTables(tab){tab=tab||'wires';const T={wires:['רשימת חוטים',['מספר','מ-','אל','צבע','חתך','אורך (מ\')'],wireRows],terms:['טבלת מהדקים',['פס','מהדק','צד','מחובר אל','מספר חוט'],termRows],cables:['רשימת כבלים',['תג','סוג','מ-','אל','אורך (מ\')'],cableRows]};
  const [title,head,fn]=T[tab],rows=fn(),doc=curView()==='sld'?'חד קווי':curView()==='both'?'משולב':'חזית הלוח';
  let h=`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${Object.entries(T).map(([k,v])=>`<button class="wbtn ${k===tab?'pri':''}" data-wt="${k}">${v[0]}</button>`).join('')}</div>`;
  h+=`<div class="hint">מתוך: ${doc}. ${tab==='wires'&&!state.objs.some(o=>o.type==='wire'&&o.p.wn)?'החוטים עוד לא ממוספרים — לחץ "🔢 מספר חוטים".':''}</div>`;
