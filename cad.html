@@ -4158,6 +4158,9 @@ function wireLayout(){WL=new Map();WG=new Map();WB=new Map();WX=new Map();
      if(bb){const left=D.x<(bb.x0+bb.x1)/2,fy=freeY(w.p.ym!=null?w.p.ym:Math.max(D.y,bb.y1)+455+90*(MVLANE++),D.x,left?bb.x0-200:bb.x1+200,90,w.p.ym!=null),ty0=w.p.yt!=null?w.p.yt:U.y-200,
       sx=freeX(w.p.xm!=null?w.p.xm:(left?bb.x0-200:bb.x1+200),fy,ty0,left?-60:60,w.p.xm!=null),ty=freeY(ty0,sx,U.x,-60,w.p.yt!=null);
      let q2=[D,{x:D.x,y:fy},{x:sx,y:fy},{x:sx,y:ty},{x:U.x,y:ty},U];if(up===0)q2=q2.reverse();WL.set(w.id,q2);return;}}
+    // dragged sideways past a short threshold (wmid, G.wx0): detour through a bypass lane at xm, leaving
+    // each terminal only a short clearance before and after, so it can dodge a symbol between the two ends
+    if(w.p.xm!=null){const bo=30,Ya=r2(a.y+da*bo),Yb=r2(b.y+db*bo),xm=w.p.xm;WL.set(w.id,[a,{x:a.x,y:Ya},{x:r2(xm),y:Ya},{x:r2(xm),y:Yb},{x:b.x,y:Yb},b]);return;}
     const off=w.pts[0].r===w.pts[1].r&&SELF_WIRE.has(get(w.pts[0].r)?.type)?7:mvEnds(w.pts)?320:20; // inside the box for a bridge between its own terminals
     if(ym==null)ym=da<0&&db<0?Math.min(a.y,b.y)-off:da>0&&db>0?Math.max(a.y,b.y)+off:gs((a.y+b.y)/2);
     q=Math.abs(a.x-b.x)<.5&&ym>=Math.min(a.y,b.y)&&ym<=Math.max(a.y,b.y)?[a,b]:[a,{x:a.x,y:r2(ym)},{x:b.x,y:r2(ym)},b];}}
@@ -6549,6 +6552,10 @@ svg.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===2)
  if(o&&o.type==='wire'&&o.p.auto&&o.pts.length===2&&!jointClosed(o)&&(state.tab==='sld'||isSldObj(o)||mvEnds(o.pts))&&!wireMode&&!globalLock&&!o.locked){G.mode='wmid';G.o=o;G.ax=(tSide(o.pts[0])||tSide(o.pts[1]))?'x':'y';G.key=null;
   if(mvEnds(o.pts)){const L=WL.get(o.id),[wx,wy]=toWorld(e.clientX,e.clientY);if(L&&L.length===6){let bi=-1,bd=1e9;for(let i=1;i<L.length;i++){const A=L[i-1],B=L[i],h=Math.abs(A.y-B.y)<.5,d=h?(wx<Math.min(A.x,B.x)||wx>Math.max(A.x,B.x)?1e9:Math.abs(wy-A.y)):(wy<Math.min(A.y,B.y)||wy>Math.max(A.y,B.y)?1e9:Math.abs(wx-A.x));if(d<bd){bd=d;bi=i;}}
    const A=L[bi-1],B=L[bi];if(A&&B){if(Math.abs(A.x-B.x)<.5&&bi!==1&&bi!==L.length-1){G.ax='x';G.key='xm';}else if(Math.abs(A.y-B.y)<.5){const fl=Math.max(L[0].y,L[5].y)<A.y;G.ax='y';G.key=fl?'ym':'yt';}}}}
+  // a plain top/bottom-to-top/bottom wire (not a side wire, not a big-box detour): dragging up/down
+  // moves its single bend height as before, but dragging sideways past a small threshold switches it
+  // to a bypass lane (own xm) the wire detours through, so it can dodge a symbol between the two ends
+  else if(G.ax==='y')G.wx0=toWorld(e.clientX,e.clientY)[0];
   return;}
  if(o&&!wireMode&&!globalLock&&!o.locked&&o.type!=='wire'&&((o.type!=='enclosure'&&o.type!=='cibox'&&o.type!=='cabinet'&&o.type!=='troom')||sel===o.id)){
   if(o.type==='mdim'){G.mode='mdoff';G.o=o;G.off0=+o.p.off||0;G.w0=toWorld(e.clientX,e.clientY);return;}
@@ -6579,7 +6586,7 @@ svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)&&measMode&&e.point
  if(G.mode==='mw'||G.mode==='brush'){G.mode='pan';G.tx0=view.tx;G.ty0=view.ty;G.sx=e.clientX;G.sy=e.clientY;return;}
  if(G.mode==='pan'){view.tx=G.tx0+dx;view.ty=G.ty0+dy;applyView();}
  else if(G.mode==='band'){G.w1=toWorld(e.clientX,e.clientY);render();}
- else if(G.mode==='wmid'){const o=G.o,[wx,wy]=toWorld(e.clientX,e.clientY);if(G.key)o.p[G.key]=gs(G.ax==='x'?wx:wy);else if(G.ax==='x')o.p.xm=gs(wx);else o.p.ym=gs(wy);if(sel!==o.id){sel=o.id;updateBar();}render();}
+ else if(G.mode==='wmid'){const o=G.o,[wx,wy]=toWorld(e.clientX,e.clientY);if(G.key)o.p[G.key]=gs(G.ax==='x'?wx:wy);else if(G.ax==='x')o.p.xm=gs(wx);else{o.p.ym=gs(wy);if(o.p.xm!=null||Math.abs(wx-G.wx0)>20)o.p.xm=gs(wx);}if(sel!==o.id){sel=o.id;updateBar();}render();}
  else if(G.mode==='cl'){const o=G.o,[wx,wy]=toWorld(e.clientX,e.clientY),[ux,uy]=rotp(0,-1,o.rot||0),d=(wx-G.b0[0])*ux+(wy-G.b0[1])*uy;
   const E=Math.max(0,Math.round((d-G.base)/10)*10);o.p.cl=CABLEN[o.type]+E;const h=G.base+E;o.x=r2(G.b0[0]+ux*h/2);o.y=r2(G.b0[1]+uy*h/2);render();}
  else if(G.mode==='lymv'&&shActive()&&!SHHIDE){SHOFF={x:G.s0.o.x+e.clientX-G.s0.x,y:G.s0.o.y+e.clientY-G.s0.y};shSync();render();}
@@ -6790,7 +6797,7 @@ function endPtr(e){if(!P.has(e.pointerId))return;P.delete(e.pointerId);
  if(g.mode==='grot'){if(g.moved&&g.ang){commit();renderNow();updateBar();toast(`הקבוצה סובבה ב-${Math.round(g.ang)}°`);}else renderNow();return;}
  if(g.mode==='rot'){if(g.moved){commit();renderNow();updateBar();toast(`סובב ל-${Math.round(g.o.rot)}°`);}else renderNow();return;}
  if(g.mode==='tip'){if(g.moved){commit();renderNow();}return;}
- if(g.mode==='wmid'){if(g.moved){commit();renderNow();updateBar();toast(g.ax==='x'?'החוט הוזז — הוא נשאר במיקום הזה לרוחב':'החוט הוזז — הוא נשאר בגובה הזה');}else select(g.id,g.add);return;}
+ if(g.mode==='wmid'){if(g.moved){commit();renderNow();updateBar();toast(g.ax==='x'?'החוט הוזז — הוא נשאר במיקום הזה לרוחב':g.o.p.xm!=null?'החוט הוזז — הוא נשאר במסלול הזה (עוקף הצידה)':'החוט הוזז — הוא נשאר בגובה הזה');}else select(g.id,g.add);return;}
  if(g.mode==='mdoff'){GUIDES=[];if(g.moved){commit();renderNow();updateBar();}else{const now=Date.now(),dbl=LASTTAP.id===g.id&&now-LASTTAP.t<450&&Math.hypot(e.clientX-LASTTAP.x,e.clientY-LASTTAP.y)<24;LASTTAP={id:g.id,t:dbl?0:now,x:e.clientX,y:e.clientY};select(g.id,g.add);if(dbl&&get(g.id))mdQuick(get(g.id));}return;}
  if(DROPFULL&&g.mode==='drag'&&g.moved)toast('אין מקום פנוי בפס הזה לרכיב — פנה מקום או הארך את הפס');DROPR=null;DROPFULL=false;if(PORTHIT){PORTHIT=null;render();}if(GUIDES.length||DDIMS){GUIDES=[];DDIMS=null;render();}
  if(g.mode==='cutx')return;
