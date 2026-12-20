@@ -1638,6 +1638,7 @@ function doorSVGOpen(o){const w=o.p.w,h=o.p.h,dir=hingeX(o),ox=dir*w;
 function isFrontV(c){return c.p.view==='front'||c.p.view==='door';}
 /* A panels section's outer door is closed in the 'door' view. */
 function secFace(o,sc){return sc.f==='cover'&&sc.od==='1'&&o.p.view==='door'?'door':sc.f;}
+function vpG(o){const W=+o.p.w||1800,H=+o.p.h||2000,P=+o.p.plinth||0,ns=Math.max(1,Math.min(4,+o.p.ns||3)),y0=-(H+P)/2,ht=Math.round(H*.16),hb=Math.round(H*.31);return {W,H,P,y0,ht,hb,ns,sw:W/ns,my0:y0+ht,my1:y0+H-hb};}
 function cabG(o){const S0=o.p.secs&&o.p.secs.length?o.p.secs:[{w:800,f:'door'}],W=S0.reduce((a,z)=>a+(+z.w),0),H=+o.p.h,P=+o.p.plinth||0,E=o.p.eyes==='1'?40:0,T=E+H+P,x0=o.x-W/2,yt=o.y-T/2,y0=yt+E;let x=x0;
  const S=S0.map(z=>{const r=Object.assign({},z,{w:+z.w,x0:x,x1:x+(+z.w)});x+=+z.w;return r;});return {W,H,P,E,T,x0,yt,y0,S,floor:y0+H+P};}
 function cabHingeYs(g){const a=g.y0+180,b=g.y0+g.H-180;return g.H>1700?[a,(a+b)/2,b]:[a,b];}
@@ -2511,6 +2512,36 @@ const DEF={
    s+=txt(0,h/2-36*k,o.p.rating.split(' ')[1]||'',8*k,'#2a2e32',700);
    DEF.atv630.terms(o).forEach(([x,y,l])=>s+=screw(x,y,3.2)+txt(x,y-7.5,l,3,'#333',700));
    if(o.p.tag)s+=txt(-w/2+8*k,-h/2+h*.03,o.p.tag,6*k,'#1d4ed8',700,'start');return s;}},
+ /* ---- drive cabinet (item 128): sections on a plinth; per section a top box with a filter fan, an open middle with a
+   galvanised perforated frame and plate (the drives, rail and terminals are ordinary parts placed on it), doors with
+   quarter-turn locks below. Width up to 2400 mm, 1–4 equal sections. ---- */
+ vfdcab:{layer:0,edit:['tag','w','ns','h','plinth'],def:{tag:'',w:1800,ns:3,h:2000,plinth:100},
+  lbl:{w:'רוחב כולל (מ"מ)',ns:'מספר שדות',h:'גובה (מ"מ)',plinth:'סוקל'},
+  sel:{w:[1000,1200,1400,1600,1800,2000,2400].map(v=>[v,v+' מ"מ']),ns:[1,2,3,4].map(v=>[v,v+(v>1?' שדות':' שדה')]),h:[1800,2000,2200].map(v=>[v,v+' מ"מ']),plinth:[[0,'ללא'],[100,'100 מ"מ'],[200,'200 מ"מ']]},
+  size:o=>({w:+o.p.w||1800,h:(+o.p.h||2000)+(+o.p.plinth||0)}),
+  draw:o=>{const g=vpG(o),{W,H,P,y0,ht,hb,ns,sw}=g,x0=-W/2;let s='';
+   if(P)s+=`<rect x="${x0}" y="${y0+H}" width="${W}" height="${P}" fill="#2f3235" stroke="#1a1a1a" stroke-width="1.2"/>`;
+   s+=`<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="#cfd2d4" stroke="#55595c" stroke-width="2.5"/>`;
+   // open middle: back wall, galvanised perforated frame and uprights, plate
+   const my0=y0+ht,my1=y0+H-hb,fw=32;
+   s+=`<rect x="${x0+10}" y="${my0}" width="${W-20}" height="${my1-my0}" fill="#c3c7ca" stroke="#6d7277" stroke-width="1.2"/>`;
+   s+=`<rect x="${x0+10+fw+18}" y="${my0+fw+18}" width="${W-20-2*fw-36}" height="${my1-my0-2*fw-36}" fill="#d6d9db" stroke="#9aa0a6" stroke-width="1"/>`;
+   const perf=(ax,ay,bx,by)=>`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#b3b8bc" stroke-width="${fw}"/><line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#5d6267" stroke-width="7" stroke-dasharray="7 18"/><line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#8d9296" stroke-width="${fw}" stroke-opacity=".0"/>`;
+   const fx0=x0+10+fw/2,fx1=x0+W-10-fw/2,fy0=my0+fw/2,fy1=my1-fw/2;
+   s+=perf(fx0,fy0,fx1,fy0)+perf(fx0,fy1,fx1,fy1)+perf(fx0,fy0,fx0,fy1)+perf(fx1,fy0,fx1,fy1);
+   for(let i=1;i<ns;i++){const x=x0+i*sw;s+=`<rect x="${x-13}" y="${my0+fw}" width="26" height="${my1-my0-2*fw}" fill="#b3b8bc" stroke="#8d9296" stroke-width=".8"/><line x1="${x}" y1="${my0+fw+6}" x2="${x}" y2="${my1-fw-6}" stroke="#5d6267" stroke-width="6" stroke-dasharray="6 16"/>`;}
+   // per section: top box with filter fan, bottom door with locks
+   for(let i=0;i<ns;i++){const a=x0+i*sw,b=a+sw,bw=sw-16;
+    s+=`<rect x="${a+8}" y="${y0+6}" width="${bw}" height="${ht-12}" rx="6" fill="#dcdedf" stroke="#6d7277" stroke-width="1.6"/>`;
+    [[a+22,y0+20],[b-22,y0+20],[a+22,y0+ht-20],[b-22,y0+ht-20]].forEach(([x,y])=>s+=`<circle cx="${x}" cy="${y}" r="6" fill="#9aa0a6" stroke="#55595c" stroke-width=".8"/>`);
+    const q=Math.min(bw*.46,(ht-12)*.74),gx=(a+b)/2-q/2,gy=y0+ht/2-q/2;
+    s+=`<rect x="${gx}" y="${gy}" width="${q}" height="${q}" rx="4" fill="#eceeef" stroke="#7b8085" stroke-width="1.4"/><rect x="${gx+q*.08}" y="${gy+q*.12}" width="${q*.84}" height="${q*.8}" fill="#e2e4e5" stroke="#9aa0a6" stroke-width=".8"/>`;
+    for(let k=0;k<11;k++){const y=gy+q*.16+k*q*.07;s+=`<line x1="${gx+q*.12}" y1="${y}" x2="${gx+q*.88}" y2="${y}" stroke="#8d9296" stroke-width="${q*.022}"/>`;}
+    s+=`<rect x="${(a+b)/2-q*.12}" y="${gy+q*.035}" width="${q*.24}" height="${q*.05}" rx="1" fill="#9aa0a6"/>`;
+    const dy=y0+H-hb+8,dh=hb-16;s+=`<rect x="${a+8}" y="${dy}" width="${bw}" height="${dh}" rx="4" fill="#dfe1e2" stroke="#6d7277" stroke-width="1.6"/>`;
+    [dy+dh*.22,dy+dh*.8].forEach(y=>s+=`<rect x="${b-48}" y="${y-14}" width="20" height="28" rx="3" fill="#1d1f21"/><rect x="${b-42}" y="${y-9}" width="8" height="18" rx="1.5" fill="#3a3d40"/>`);}
+   if(o.p.tag)s+=txt(0,y0-Math.max(16,W*.012),o.p.tag,Math.max(26,Math.min(48,W*.02)),'currentColor',600);
+   return s;}},
  cabinet:{layer:0,edit:[],def:{h:2000,plinth:100,view:'inside',eyes:'1',tag:'',secs:[{w:800,f:'door',hinge:'L'}]},
   size:o=>{const g=cabG(Object.assign({},o,{x:0,y:0}));return {w:g.W,h:g.T};},
   draw:o=>{const g=cabG(Object.assign({},o,{x:0,y:0}));let s='';
@@ -3751,6 +3782,7 @@ const LIB=[
  const NEW=[
   {tab:'ארונות ולוחות',icon:'🗄',hint:'בעריכת ארון (עיפרון): מספר שדות, רוחב, דלת / פאנלים / דלת חיצונית, גובה וסוקל. פתח למפסקים מוסיפים כשהארון בתצוגת חזית.',groups:[
    {g:'ארונות עומדים (גובה 2000, סוקל 100)',items:I('ארון 600','ארון 800','ארון 1200 דלת כפולה','ארון כפול 2×800','ארון 3 שדות','ארון עם פאנלים','ארון ללא דלת','ארון ללא סוקל')},
+   {g:'לוחות ממירי תדר (ארון עם מאווררים, ממירים ומהדקים)',items:[{t:'vfdcab',n:'לוח ממירי תדר 1200 · 2 שדות · 3 ממירים',p:{w:1200,ns:2,nd:3}},{t:'vfdcab',n:'לוח ממירי תדר 1600 · 2 שדות · 4 ממירים',p:{w:1600,ns:2,nd:4}},{t:'vfdcab',n:'לוח ממירי תדר 1800 · 3 שדות · 5 ממירים',p:{w:1800,ns:3,nd:5}},{t:'vfdcab',n:'לוח ממירי תדר 2000 · 3 שדות · 6 ממירים',p:{w:2000,ns:3,nd:6}},{t:'vfdcab',n:'לוח ממירי תדר 2400 · 3 שדות · 6 ממירים',p:{w:2400,ns:3,nd:6}}]},
    {g:'לוחות קיר',items:I('לוח עם דלת ומנעול','לוח עם ידית ומנעול','לוח ללא דלת')},
    {g:'Rittal — ארונות VX25 ולוחות קיר AE (RAL 7035)',items:I('Rittal VX25 600×2000×500','Rittal VX25 800×2000×600','Rittal VX25 1200×2000×600 דלת כפולה','Rittal VX25 שורה 2×800','Rittal VX25 1800×600×400','Rittal AE 300×300×155','Rittal AE 380×600×210','Rittal AE 500×500×210','Rittal AE 600×600×250','Rittal AE 600×760×300','Rittal AE 800×1000×300','Rittal AE 1000×1000×300')},
    {g:'Schneider PrismaSeT — ארונות P ולוחות קיר G (לבן)',items:I('PrismaSeT P 650 + תעלה 300','PrismaSeT P 800','PrismaSeT P שורה 3 שדות','PrismaSeT P עם פאנלים ודלת','PrismaSeT G קיר 600×780','PrismaSeT G קיר 600×1080','PrismaSeT G קיר 600×1380','PrismaSeT G קיר 850×1080 עם תעלה')},
@@ -5276,6 +5308,17 @@ function insertATSBlock(){const [cx,cy]=viewCenter(),made=[],X0=r2(cx),Y0=r2(cy-
  multi.clear();made.forEach(o=>multi.add(o.id));sel=made[0].id;commit();renderNow();updateBar();if(innerWidth<760)closePanel();toast('נוסף: מתנע רך ATS480 עם מגען קו, מגען עקיפה, מהדקים, מנוע ומהדקי פיקוד — כל רכיב ניתן לעריכה');}
 /* ATV630 wiring diagram block (three-line): Q1 → KM1 line contactor → U1 ATV630 (L1 L2 L3 → U V W) → X1 → M1,
    with the drive's control terminal strip beside it. */
+/* Drive cabinet (item 128): the cabinet plus ATV630 drives in a row, a DIN rail with power terminals (3 + PE each)
+   below them — ordinary parts, each editable; the cabinet carries them when dragged. */
+function insertVfdPanel(pp){const [cx,cy]=viewCenter(),made=[];
+ const add=(t,p,x,y)=>{const it=(LIB.flatMap(T=>T.groups||[]).flatMap(g=>g.items).find(e=>e.t===t)||{n:t});const o=mkObj({t,n:it.n,p});o.x=r2(x);o.y=r2(y);state.objs.push(o);autoTag(o);made.push(o);return o;};
+ const c=add('vfdcab',{tag:pp.tag||'',w:pp.w,ns:pp.ns,h:2000,plinth:100},cx,cy);c.p.name='לוח ממירי תדר';const g=vpG(c),X=c.x,Y=c.y;
+ const nd=Math.max(1,+pp.nd||3),rat=pp.rating||'ATV630D15N4 15kW',inner=g.W-2*90,step=inner/nd;
+ const D=[];for(let i=0;i<nd;i++){const d=add('atv630',{rating:rat},X-inner/2+step*(i+.5),0);const {h}=atvSz(d);d.y=r2(Y+g.my0+60+h/2);D.push(d);}
+ const ry=Y+g.my1-120,rl=add('rail',{len:Math.round(g.W-2*70)},X,ry);
+ D.forEach(d=>{const ks=['grey','grey','grey','pe'];ks.forEach((k,j)=>add('tb',{kind:k,tsz:'35',tag:''},d.x+(j-1.5)*16,ry));});
+ multi.clear();made.forEach(o=>multi.add(o.id));sel=c.id;commit();renderNow();updateBar();if(innerWidth<760)closePanel();
+ toast('נוסף: לוח ממירי תדר — '+g.W+' מ"מ, '+g.ns+' שדות, '+nd+' ממירים. כל רכיב ניתן לעריכה');}
 function insertVFDBlock(){const [cx,cy]=viewCenter(),made=[],X0=r2(cx),Y0=r2(cy-200),both=state.tab==='both';
  const add=(t,p,x,y)=>{const it=(LIB.flatMap(T=>T.groups||[]).flatMap(g=>g.items).find(e=>e.t===t)||{n:t});const o=mkObj({t,n:it.n,p});o.x=r2(x);o.y=r2(y);if(both)o._sld=1;state.objs.push(o);autoTag(o);made.push(o);return o;};
  const q=add('sbrk',{tag:'Q1',rating:'NSX100F 63A',poles:3},X0,Y0),k1=add('scont',{tag:'KM1',rating:'LC1D 40A',poles:3,desc:'מגען קו'},X0,Y0+90),
@@ -5333,7 +5376,7 @@ function polyCaption(P,text,fs){let tot=0;for(let i=1;i<P.length;i++)tot+=Math.h
  return `<g transform="translate(${r2(mx)} ${r2(my)}) rotate(${r2(a)})">${rows}</g>`;}
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&SHP){SHP=null;render();toast('ציור הצורה בוטל');}
  else if(ev.key==='Enter'&&SHP&&SHP.e.t==='shpoly'){ev.preventDefault();shpolyFinish();}});
-function addItem(e){try{pageAdopt(e);}catch(err){}if((e.t==='shrect'||e.t==='shellipse'||e.t==='shline'||e.t==='shpoly'||e.t==='troom')&&!e._direct){shpStart(e);return;}if(e.t==='mblk'&&e.p.meter){insertMeterBlock(e.p.meter);return;}if(e.t==='mblk'&&e.p.vfd630){insertVFDBlock();return;}if(e.t==='mblk'&&(e.p.kind==='ats480'||e.p.ats)){insertATSBlock();return;}if(e.t==='mblk'){insertMotorBlock(e.p.kind,e.p.lines);return;}setTimeout(()=>recPush(e),0);const o=mkObj(e);if(o.type==='legend'&&!(e.p&&e.p.fs))o.p.fs=state.tab==='top'?450:state.tab==='sld'?10:14;placeNew(o);if(o.type==='atvhmi'){const b=sel&&get(sel);if(b&&b.type==='atv630'){const {w,h}=atvSz(b),tw=Math.min(w*.6,74),th=tw*1.45,ty=-h/2+h*.06+h*.5*.12;o.x=b.x;o.y=r2(b.y+ty+th/2);o.p.tag=b.p.tag||'';}}if(o.type==='nmap'){const b=sel&&get(sel),r=b&&b.type==='nrack'?b:(b&&b.type==='nequip'?state.objs.find(q=>q.type==='nrack'&&Math.abs(q.x-b.x)<1):null)||state.objs.find(q=>q.type==='nrack');if(!r){toast('הוסף קודם ארון תקשורת');return;}o.p.rk=r.id;const d=nrDim(r);o.p.w=d.inch===10?300:420;o.x=r2(r.x+d.W/2+40+o.p.w/2);o.y=nmapGeo(o).cy;}if(DEF[o.type]?.ru){const b=sel&&get(sel),R=b&&b.type==='nrack'?[b]:state.objs.filter(q=>q.type==='nrack');for(const r of R){if((r.p.inch==='10')!==(o.p.inch==='10'))continue;const f=rackFree(r,o);if(f){o.x=r.x;o.y=f.y;break;}}}if(o.type==='nsxrh'){const b=sel&&get(sel);if(b&&(b.type==='nsx'||b.type==='nsxm')){o.x=b.x;o.y=b.y;if(b.type==='nsxm')o.p.rating='NSXm · LV426937';else if(/(400|630)/.test(b.p.rating||b.p.name||''))o.p.rating='NSX400-630 · LV432598';else o.p.rating='NSX100-250 · LV429340';}}state.objs.push(o);hboxRails(o);sel=o.id;commit();renderNow();updateBar();if(innerWidth<760)closePanel();if(o.type==='cabinet')fit();else ensureVisible(o);toast(`נוסף: ${e.n}`);}
+function addItem(e){try{pageAdopt(e);}catch(err){}if((e.t==='shrect'||e.t==='shellipse'||e.t==='shline'||e.t==='shpoly'||e.t==='troom')&&!e._direct){shpStart(e);return;}if(e.t==='mblk'&&e.p.meter){insertMeterBlock(e.p.meter);return;}if(e.t==='mblk'&&e.p.vfd630){insertVFDBlock();return;}if(e.t==='vfdcab'&&e.p&&e.p.nd&&!e._direct){setTimeout(()=>recPush(e),0);insertVfdPanel(e.p);return;}if(e.t==='mblk'&&(e.p.kind==='ats480'||e.p.ats)){insertATSBlock();return;}if(e.t==='mblk'){insertMotorBlock(e.p.kind,e.p.lines);return;}setTimeout(()=>recPush(e),0);const o=mkObj(e);if(o.type==='legend'&&!(e.p&&e.p.fs))o.p.fs=state.tab==='top'?450:state.tab==='sld'?10:14;placeNew(o);if(o.type==='atvhmi'){const b=sel&&get(sel);if(b&&b.type==='atv630'){const {w,h}=atvSz(b),tw=Math.min(w*.6,74),th=tw*1.45,ty=-h/2+h*.06+h*.5*.12;o.x=b.x;o.y=r2(b.y+ty+th/2);o.p.tag=b.p.tag||'';}}if(o.type==='nmap'){const b=sel&&get(sel),r=b&&b.type==='nrack'?b:(b&&b.type==='nequip'?state.objs.find(q=>q.type==='nrack'&&Math.abs(q.x-b.x)<1):null)||state.objs.find(q=>q.type==='nrack');if(!r){toast('הוסף קודם ארון תקשורת');return;}o.p.rk=r.id;const d=nrDim(r);o.p.w=d.inch===10?300:420;o.x=r2(r.x+d.W/2+40+o.p.w/2);o.y=nmapGeo(o).cy;}if(DEF[o.type]?.ru){const b=sel&&get(sel),R=b&&b.type==='nrack'?[b]:state.objs.filter(q=>q.type==='nrack');for(const r of R){if((r.p.inch==='10')!==(o.p.inch==='10'))continue;const f=rackFree(r,o);if(f){o.x=r.x;o.y=f.y;break;}}}if(o.type==='nsxrh'){const b=sel&&get(sel);if(b&&(b.type==='nsx'||b.type==='nsxm')){o.x=b.x;o.y=b.y;if(b.type==='nsxm')o.p.rating='NSXm · LV426937';else if(/(400|630)/.test(b.p.rating||b.p.name||''))o.p.rating='NSX400-630 · LV432598';else o.p.rating='NSX100-250 · LV429340';}}state.objs.push(o);hboxRails(o);sel=o.id;commit();renderNow();updateBar();if(innerWidth<760)closePanel();if(o.type==='cabinet')fit();else ensureVisible(o);toast(`נוסף: ${e.n}`);}
 function ensureVisible(o){const r=svg.getBoundingClientRect();const sx=o.x*view.s+view.tx,sy=o.y*view.s+view.ty;if(sx<20||sx>r.width-20||sy<topBottom()+20||sy>sheetTop()-80){const [cx,cy]=viewCenter();view.tx+=(cx-o.x)*view.s;view.ty+=(cy-o.y)*view.s;applyView();}}
 
 /* ================= wiring ================= */
@@ -6341,7 +6384,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('#measBar [data-m
 /* ================= pointer interaction ================= */
 // A cabinet, box or CI enclosure carries what's mounted in it when dragged,
 // but never another one standing over it — each moves on its own.
-const isBox=o=>o.type==='troom'||o.type==='nrack'||o.type==='enclosure'||o.type==='cibox'||o.type==='cabinet'||o.type==='hbox'||o.type==='m340rack'||o.type==='clxrack';
+const isBox=o=>o.type==='troom'||o.type==='nrack'||o.type==='enclosure'||o.type==='cibox'||o.type==='cabinet'||o.type==='vfdcab'||o.type==='hbox'||o.type==='m340rack'||o.type==='clxrack';
 const P=new Map();let G=null,pinch=null;
 svg.addEventListener('pointerdown',ev=>{const dd=ev.target.closest&&ev.target.closest('[data-ddim]');if(dd&&!SHP){ev.stopImmediatePropagation();ev.preventDefault();const X=ev.clientX,Y=ev.clientY;setTimeout(()=>sdimEdit(+dd.dataset.ddim,X,Y),0);}});
 svg.addEventListener('pointerdown',ev=>{if(!SHP)return;if(ev.pointerType==='mouse'&&ev.button!==0)return;ev.stopImmediatePropagation();ev.preventDefault();const p=shpPt(ev);
