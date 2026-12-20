@@ -6505,7 +6505,7 @@ svg.addEventListener('pointerdown',ev=>{if(!SHP)return;if(ev.pointerType==='mous
  const o=mkObj(e);if(DEF[e.t].fromBox)DEF[e.t].fromBox(o,r2(w),r2(h));else{o.p.w=r2(w);o.p.h=r2(h);}o.x=r2(x0+w/2);o.y=r2(y0+h/2);o.rot=0;state.objs.push(o);multi.clear();sel=o.id;try{recPush(e);}catch(_){}commit();renderNow();updateBar();toast('נוסף: '+(e.n||''));});
 svg.addEventListener('pointermove',ev=>{if(SHP&&(SHP.a||SHP.e.t==='shpoly')){SHP.cur=SHP.e.t==='shpoly'?shpOrtho(SHP.pts[SHP.pts.length-1],shpPt(ev)):shpPt(ev);render();}});
 svg.addEventListener('dblclick',ev=>{if(!SHP||SHP.e.t!=='shpoly')return;ev.preventDefault();ev.stopImmediatePropagation();shpolyFinish();});
-svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+svg.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===2)return;svg.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(P.size===2){if(G&&G.mode==='drag'&&G.moved)commit();G=null;const [a,b]=[...P.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,v:{...view}};return;}
  if(P.size>2)return;
  if(measMode){if(e.pointerType==='mouse'&&e.button!==0){G={sx:e.clientX,sy:e.clientY,t0:Date.now(),id:null,moved:false,mode:'pan',tx0:view.tx,ty0:view.ty};return;}
@@ -6815,7 +6815,17 @@ function doResize(g,wx,wy){const o=g.o,D=DEF[o.type],[u,v]=toLocal(g.o0,wx,wy);
    if(bx){nw=Math.max(mb,r2(nw+sx*bx.k*bx.d));GUIDES.push({x:bx.c,y0:Math.min(bx.b.y0,o.y-g.s0.h),y1:Math.max(bx.b.y1,o.y+g.s0.h)});}
    if(by){nh=Math.max(mb,r2(nh+sy*by.k*by.d));GUIDES.push({y:by.c,x0:Math.min(by.b.x0,o.x-g.s0.w),x1:Math.max(by.b.x1,o.x+g.s0.w)});}}
   if(D.fromBox)D.fromBox(o,nw,nh);else{o.p.w=nw;o.p.h=nh;}{const z=sizeOf(o);[o.x,o.y]=fromLocal(g.o0,fu+sx*z.w/2,fv+sy*z.h/2);}if(state.tab==='top'&&o.type==='tdoor'){wallFit(o,1);GUIDES=[];}}}
-svg.addEventListener('contextmenu',e=>e.preventDefault());
+svg.addEventListener('contextmenu',e=>{e.preventDefault();if(ACAD||PEN||wireMode||measMode||globalLock)return;
+ const g=e.target.closest&&e.target.closest('#world [data-id]');if(!g)return;const o=get(g.dataset.id);if(!o||o.locked||o.type==='wire')return;
+ multi.clear();sel=o.id;renderNow();updateBar();objCtxMenu(o,e.clientX,e.clientY);});
+function objCtxMenu(o,x,y){const m=document.createElement('div');m.id='lyAddM';
+ m.innerHTML=`<button data-oc="props">⚙ מאפיינים</button><button data-oc="del">🗑 מחיקה</button>`;
+ Object.assign(m.style,{top:Math.round(y)+'px',left:Math.round(Math.min(x,innerWidth-170))+'px'});document.body.appendChild(m);
+ const close=()=>{document.removeEventListener('pointerdown',off,true);m.parentNode&&m.parentNode.removeChild(m);},off=ev=>{if(!m.contains(ev.target))close();};
+ m.addEventListener('click',ev=>{const b=ev.target.closest('[data-oc]');if(!b)return;close();
+  if(b.dataset.oc==='props')editDialog();
+  else if(b.dataset.oc==='del'){if(sel!==o.id)return;state.objs=state.objs.filter(q=>q!==o);if(sel===o.id)sel=null;multi.delete(o.id);commit();renderNow();updateBar();toast('הרכיב נמחק');}});
+ setTimeout(()=>document.addEventListener('pointerdown',off,true),0);}
 svg.addEventListener('pointerleave',()=>{if(HOV){HOV=null;svg.style.cursor='';render();}});
 svg.addEventListener('pointerup',endPtr);svg.addEventListener('pointercancel',e=>{P.delete(e.pointerId);pinch=null;G=null;DROPR=null;});
 svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015));},{passive:false});
@@ -8619,7 +8629,7 @@ function acSug(){const I=$('acIn'),S=$('acSug');if(!I||!S)return;const L=acMatch
 /* ----- right-click menu ----- */
 function acCtx(e){if(!ACAD||PEN||HOME_OPEN)return;let g=e.target.closest&&e.target.closest('#world [data-id]');
  if(!g)for(const el of document.elementsFromPoint(e.clientX,e.clientY)){const h=el.closest&&el.closest('#world [data-id]');if(h){const o=get(h.dataset.id);if(o&&!o.locked&&!['cabinet','enclosure','underlay'].includes(o.type)||selIds().includes(h.dataset.id)){g=h;break;}}}
- if(g&&!selIds().includes(g.dataset.id)){select(g.dataset.id);renderNow();updateBar();}
+ if(g){multi.clear();sel=g.dataset.id;renderNow();updateBar();}
  const n=selIds().length,B=id=>{const b=$(id);return !!b&&!b.disabled;};const it=[];
  const P=(ic,t,fn,k,ok,cls)=>it.push({ic,t,fn,k,ok:ok!==false,cls});
  if(n){P('copy','שכפול',acCall('bDup'),'CO',B('bDup'));P('rot','סיבוב 90°',acCall('bRot'),'RO',B('bRot'));P('mir','מראה',acCall('bMir'),'MI',B('bMir'));it.push(0);
