@@ -235,11 +235,11 @@ html.uil #topbar .tbWho,html.uil #topbar .tbClock{color:var(--mut)}html.uil #top
 <script src="vendor/firebase/firebase-firestore-compat.js"></script>
 <script>
 'use strict';
-const VERSION = 410;
+const VERSION = 411;
 // Shown at the bottom of the sign-in screen, and as a popup the first time this
 // version runs on a device — update this string whenever VERSION is bumped, to a
 // short line describing what changed.
-const WHATS_NEW = 'לוח ממירי תדר: גוררים את הקווים שבין התאים והשדות כדי לשנות את גודל הדלתות והפאנלים, והשכן מתכווץ לבד (Shift — בכל השדות)';
+const WHATS_NEW = 'חד קווי: מגען שמוסיפים מהספרייה מגיע עם הסליל שלו (בזוג מחוגר — שני סלילים), התג שלהם משתנה יחד, ובמחיקת המגען נשאלים אם למחוק גם את הסליל';
 const LAST_VER_KEY = 'ohadcad-last-seen-version';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
