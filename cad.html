@@ -5918,7 +5918,7 @@ function laySync(){laysInit();LAYDOC.forEach(([d,lk,ok])=>{const L=state[lk];if(
 const curDoc=()=>state.tab==='sld'?'sld':state.tab==='top'?'top':state.tab==='both'?'both':'panel';
 function layActive(){const d=curDoc();if(d==='both')return null;const L=state[LAYDOC.find(x=>x[0]===d)[1]];return L&&L.on?L.lid:null;}
 function layShow(id){laySync();const e=state.lays.find(x=>x.id===id);if(!e)return;if(curDoc()!==e.d)switchDoc(e.d);
- const [,lk,ok]=LAYDOC.find(x=>x[0]===e.d);state[lk]={on:1,paper:e.paper,orient:e.orient,scale:e.scale,lid:e.id};if(e.org)state[ok]=Object.assign({},e.org);SHOFF={x:0,y:0};commit();renderNow();fit();}
+ const [,lk,ok]=LAYDOC.find(x=>x[0]===e.d);state[lk]={on:1,paper:e.paper,orient:e.orient,scale:e.scale,lid:e.id};if(e.org)state[ok]=Object.assign({},e.org);SHOFF={x:0,y:0};PGZ=1;commit();renderNow();fit();}
 function layModel(){laySync();const d=curDoc();LAYDOC.forEach(([dd,lk])=>{if((d==='both'||dd===d)&&state[lk])state[lk].on=0;});commit();renderNow();}
 function layAdd(d){laySync();if(curDoc()!==d)switchDoc(d);const [,lk]=LAYDOC.find(x=>x[0]===d);const prev=state[lk]||{paper:'A3',orient:'L',scale:10};
  const e={id:uid(),d,name:'דף '+(state.lays.filter(x=>x.d===d).length+1),paper:prev.paper||'A3',orient:prev.orient||'L',scale:prev.scale||10,org:null};state.lays.push(e);
@@ -5959,8 +5959,8 @@ function modelOrderSave(){try{localStorage.setItem('ohadcad.modelorder',JSON.str
 const MBASE={panel:['🗄','חזית לוח'],top:['📐','היטל על'],sld:['⚡','חד קווי']};
 function docUsed(d){return ({panel:panelObjs,top:topObjs,sld:sldObjs})[d]().length>0||state.lays.some(l=>l.d===d);}
 let LYSIG='';function buildLayTabs(){const B=$('lyTabs');if(!B)return;laysInit();laySync();const a=layActive(),one=state.tab!=='both';const sig=JSON.stringify([SHL,MODEL_ORDER,SHL?['panel','top','sld'].map(docUsed):0,a,curDoc(),state.lays.map(e=>[e.id,e.d,e.name,e.paper,e.scale])]);if(sig===LYSIG&&B.firstChild)return;LYSIG=sig;
- const cd=curDoc();let h=SHL?MODEL_ORDER.filter(docUsed).map(d=>{const [ic,l0]=MBASE[d];return `<button data-ly="m:${d}" data-mdl="${d}" draggable="true" class="doc${cd===d&&!a?' on':''}" style="border-top:3px solid ${LYCOL[d]}" title="מודל ${l0} — השרטוט עצמו, בלי מסגרת דף; לדף חדש יש כפתור ＋; גרירה: סדר"><svg class="lymi" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span class="lyl"> מודל · ${l0}</span></button>`;}).join(''):[['panel','🗄','חזית לוח'],['top','📐','היטל על'],['sld','⚡','חד קווי'],['both','◧','משולב']].map(([d,ic,l0])=>`<button data-ly="m:${d}" class="doc${cd===d&&!a?' on':''}${cd===d&&a?' cur':''}" title="${{panel:'חזית לוח',sld:'חד קווי',top:'היטל על — תוכנית החדרים מלמעלה',both:'חזית וחד קווי יחד'}[d]} — השרטוט עצמו, בלי דף">${ic}<span class="lyl"> ${l0}</span></button>`).join('')+'<span class="lysep"></span>';
- state.lays.forEach((e,li)=>{h+=`<button data-ly="${e.id}" draggable="true" style="border-top:3px solid ${LYCOL[e.d]}" class="${a===e.id?'on':''}" title="${esc(e.name)} — ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל על':'חזית לוח'} · ${e.paper} 1:${e.scale}\nלחיצה כפולה: שינוי שם · קליק ימני: עוד אפשרויות · גרירה: סדר">${e.d==='sld'?'⚡':e.d==='top'?'📐':'🗄'} <b class="lyn" dir="ltr">${li+1}/${state.lays.length}</b> <bdi>${esc(e.name)}</bdi> <span class="lyk">· ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל על':'חזית לוח'}</span><span class="lyks">· ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל':'חזית'}</span><small dir="ltr">${e.paper} 1:${e.scale}</small></button>`;});
+ const cd=curDoc();let h=SHL?MODEL_ORDER.filter(docUsed).map(d=>{const [ic,l0]=MBASE[d];return `<button data-ly="m:${d}" data-mdl="${d}" draggable="true" class="doc${cd===d&&!a?' on':''}" style="border-top:3px solid ${LYCOL[d]};--lc:${LYCOL[d]}" title="מודל ${l0} — השרטוט עצמו, בלי מסגרת דף; לדף חדש יש כפתור ＋; גרירה: סדר"><svg class="lymi" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg><span class="lyl"> מודל · ${l0}</span></button>`;}).join(''):[['panel','🗄','חזית לוח'],['top','📐','היטל על'],['sld','⚡','חד קווי'],['both','◧','משולב']].map(([d,ic,l0])=>`<button data-ly="m:${d}" class="doc${cd===d&&!a?' on':''}${cd===d&&a?' cur':''}" title="${{panel:'חזית לוח',sld:'חד קווי',top:'היטל על — תוכנית החדרים מלמעלה',both:'חזית וחד קווי יחד'}[d]} — השרטוט עצמו, בלי דף">${ic}<span class="lyl"> ${l0}</span></button>`).join('')+'<span class="lysep"></span>';
+ state.lays.forEach((e,li)=>{h+=`<button data-ly="${e.id}" data-pd="${e.d}" draggable="true" style="border-top:3px solid ${LYCOL[e.d]};--lc:${LYCOL[e.d]}" class="${a===e.id?'on':''}" title="${esc(e.name)} — ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל על':'חזית לוח'} · ${e.paper} 1:${e.scale}\nלחיצה כפולה: שינוי שם · קליק ימני: עוד אפשרויות · גרירה: סדר">${e.d==='sld'?'⚡':e.d==='top'?'📐':'🗄'} <b class="lyn" dir="ltr">${li+1}/${state.lays.length}</b> <bdi>${esc(e.name)}</bdi> <span class="lyk">· ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל על':'חזית לוח'}</span><span class="lyks">· ${e.d==='sld'?'חד קווי':e.d==='top'?'היטל':'חזית'}</span><small dir="ltr">${e.paper} 1:${e.scale}</small></button>`;});
  h+=`<button class="add" data-ly="add" title="דף חדש — חד קווי / היטל על / חזית לוח">＋</button><button class="add lyshare" data-ly="share" title="שיתוף — PDF או תמונה של הדף" aria-label="שיתוף"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.4M8.3 13.2l7.4 4.4"/></svg></button>`+(SHL?'':`<button class="add" data-ly="mgr" title="ניהול דפים — שיוך למסמך, שם, גודל, קנה מידה, סדר ומחיקה">📑</button>`);B.innerHTML=h;layPos();}
 // the page tabs sit along the top of the drawing area (like QElectroTech), under the top bars and the ruler
 function layPos(){const B=$('lyTabs');if(!B)return;if(ACAD){try{fbPos();}catch(e){}return;}document.body.classList.toggle('favcol',!PHONE_MQ.matches);const FC=document.body.classList.contains('favcol');let y=0;['top','docTabs',...(FC?[]:['favBar']),'tabs','rulX'].forEach(id=>{const e=$(id);if(!e)return;const r=e.getBoundingClientRect(),cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||!r.height||r.top>innerHeight/2)return;y=Math.max(y,r.bottom);});
@@ -5986,7 +5986,7 @@ try{$('rail').addEventListener('scroll',railHint,{passive:true});addEventListene
 let SHL=true;try{SHL=localStorage.getItem('ohadcad.sheets')!=='0';}catch(e){}
 function shActive(){return SHL&&state.tab!=='both'&&!!layoutRect();}
 function shRect(){const r=svg.getBoundingClientRect(),R=layoutRect();if(!R)return null;const lt=$('lyTabs'),lb=lt&&lt.getBoundingClientRect(),top=Math.max(topBottom()-r.top+14,lb&&lb.height&&lb.top<innerHeight/2?lb.bottom-r.top+8:0),bot=(PHONE_MQ.matches&&$('rail')?$('rail').getBoundingClientRect().top-8:sheetTop()-(ACAD?14:54))-r.top,left=PHONE_MQ.matches?8:12,right=r.width-16-(ACAD?acDockW():0)-(document.body.classList.contains('favcol')?($('favBar').getBoundingClientRect().width||0):0),aw=right-left,ah=bot-top;
- const k=Math.min(aw/R.W,ah/R.H),w=R.W*k,h=R.H*k;
+ const k=Math.min(aw/R.W,ah/R.H)*PGZ,w=R.W*k,h=R.H*k;
  // centred in the drawing area; SHOFF = where the user dragged it on screen (kept until fit / another page)
  const ox=Math.max(-(left+(aw-w)/2)-w*.7,Math.min(SHOFF.x,r.width-(left+(aw-w)/2)-w*.3)),oy=Math.max(-(top+(ah-h)/2)-h*.7,Math.min(SHOFF.y,r.height-(top+(ah-h)/2)-h*.3));
  return {x:left+(aw-w)/2+ox,y:top+(ah-h)/2+oy,w,h};}
@@ -5999,9 +5999,13 @@ function shMask(S){let m=$('shMask');if(!S||SHHIDE){if(m)m.style.display='none';
  Object.assign(m.style,{display:'block',left:S.x+'px',top:S.y+'px',width:S.w+'px',height:S.h+'px'});}
 /* show the shown sheet fixed: the view follows its place and scale */
 function shFit(){const R=layoutRect(),S=shRect();if(!R||!S)return false;const o=ORG();SH_IN=true;view.s=S.w/(R.W*R.n);view.tx=S.x-o.x*view.s;view.ty=S.y+S.h-o.y*view.s;applyView();SH_IN=false;shMask(S);return true;}
-/* zoom inside a fixed sheet steps through the standard scales, keeping the point under the pointer */
-function shZoom(cx,cy,f){const R=layoutRect(),S=shRect();if(!R||!S)return false;const cur=R.n,L=LYSTD.slice().sort((a,b)=>a-b);let n=f>1?[...L].reverse().find(v=>v<cur-1e-6):L.find(v=>v>cur+1e-6);if(!n)return true;
- const r=svg.getBoundingClientRect(),wx=(cx-r.left-view.tx)/view.s,wy=(cy-r.top-view.ty)/view.s,s=S.w/(R.W*n);view.s=s;view.tx=cx-r.left-wx*s;view.ty=cy-r.top-wy*s;applyView();toast('קנה מידה 1:'+n);return true;}
+/* scrolling outside the sheet: a true continuous zoom of the whole page (its on-screen size via PGZ, and the
+   content with it, by the same factor) — the print scale (1:n) stays exactly as it was, only the on-screen
+   size changes, same as zooming a map; the point under the pointer stays under the pointer */
+let PGZ=1;
+function pageZoom(cx,cy,f){PGZ=Math.min(3,Math.max(.3,PGZ*f));
+ const r=svg.getBoundingClientRect(),wx=(cx-r.left-view.tx)/view.s,wy=(cy-r.top-view.ty)/view.s,s=Math.min(30,Math.max(.04,view.s*f));
+ view.s=s;view.tx=cx-r.left-wx*s;view.ty=cy-r.top-wy*s;applyView();}
 /* ＋ : a blank page right away, beside what is already drawn in this document */
 function layAddBlank(d0){laySync();let d=d0||curDoc();if(d==='both')d='panel';if(curDoc()!==d)switchDoc(d);const [,lk,ok]=LAYDOC.find(x=>x[0]===d),prev=state[lk]||{paper:'A3',orient:'L',scale:SHDEFN[d]};
  const paper=prev.paper||'A3',orient=prev.orient||'L',scale=prev.scale||10;let [W,H]=PAPER[paper]||PAPER.A3;if(orient==='P')[W,H]=[H,W];
@@ -6066,14 +6070,21 @@ function lyContextMenu(btn,e,x,y){const m=document.createElement('div');m.id='ly
   if(act==='add')layAddBlank(e.d);else if(act==='rename')lyRename(btn,e);else if(act==='props')layEdit(e.id);else if(act==='del'){if(confirm('למחוק את הדף "'+e.name+'"? (השרטוט עצמו לא נמחק)'))layDel(e.id);buildLayTabs();}});
  setTimeout(()=>document.addEventListener('pointerdown',off,true),0);}
 function mdlContextMenu(d,x,y){const m=document.createElement('div');m.id='lyAddM';
- m.innerHTML=`<button data-lc="add">＋ הוסף דף חדש</button>`;
+ m.innerHTML=`<button data-lc="add">＋ הוסף דף חדש</button><button data-lc="del">🗑 מחיקה</button>`;
  Object.assign(m.style,{top:Math.round(y)+'px',left:Math.round(Math.min(x,innerWidth-170))+'px'});document.body.appendChild(m);menuFit(m,y);
  const close=()=>{document.removeEventListener('pointerdown',off,true);m.parentNode&&m.parentNode.removeChild(m);},off=ev=>{if(!m.contains(ev.target))close();};
- m.addEventListener('click',ev=>{const b=ev.target.closest('[data-lc]');if(!b)return;close();if(b.dataset.lc==='add')layAddBlank(d);});
+ m.addEventListener('click',ev=>{const b=ev.target.closest('[data-lc]');if(!b)return;close();if(b.dataset.lc==='add')layAddBlank(d);else if(b.dataset.lc==='del')mdlDelete(d);});
  setTimeout(()=>document.addEventListener('pointerdown',off,true),0);}
+function mdlDelete(d){const l0=(MBASE[d]||LYDN[d]||['',d])[1]||d;
+ if(!confirm('למחוק את כל התוכן של מודל "'+l0+'" ואת כל הדפים (לייאוטים) שלו? זו פעולה שלא ניתן לבטל.'))return;
+ state.lays.filter(x=>x.d===d).map(x=>x.id).forEach(id=>layDel(id));
+ withDoc(d,()=>{state.objs=[];});
+ commit();buildLayTabs();renderNow();toast('מודל '+l0+' נוקה');}
 let LYDRAG=null;
 $('lyTabs').addEventListener('contextmenu',e=>{const mb=e.target.closest('[data-mdl]');if(mb){e.preventDefault();mdlContextMenu(mb.dataset.mdl,e.clientX,e.clientY);return;}
  const b=e.target.closest('[data-ly]');if(!b)return;const ent=state.lays.find(x=>x.id===b.dataset.ly);if(!ent)return;e.preventDefault();lyContextMenu(b,ent,e.clientX,e.clientY);});
+$('lyTabs').addEventListener('pointerover',e=>{const mb=e.target.closest('[data-mdl]');if(!mb)return;const d=mb.dataset.mdl;$('lyTabs').querySelectorAll('[data-pd]').forEach(b=>b.classList.toggle('grp-hl',b.dataset.pd===d));});
+$('lyTabs').addEventListener('pointerout',e=>{const mb=e.target.closest('[data-mdl]');if(!mb||(e.relatedTarget&&mb.contains(e.relatedTarget)))return;$('lyTabs').querySelectorAll('.grp-hl').forEach(b=>b.classList.remove('grp-hl'));});
 $('lyTabs').addEventListener('dragstart',e=>{const mb=e.target.closest('[data-mdl]');if(mb){LYDRAG={kind:'model',id:mb.dataset.mdl};e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',LYDRAG.id);}catch(_){}return;}
  const b=e.target.closest('[data-ly]');if(!b||!state.lays.some(x=>x.id===b.dataset.ly)){e.preventDefault();return;}LYDRAG={kind:'page',id:b.dataset.ly};e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',LYDRAG.id);}catch(_){}});
 $('lyTabs').addEventListener('dragover',e=>{if(!LYDRAG)return;if(LYDRAG.kind==='model'){if(e.target.closest('[data-mdl]'))e.preventDefault();return;}
@@ -6859,8 +6870,9 @@ document.addEventListener('wheel',e=>{
  e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015));
 },{passive:false,capture:true});
 function zoomAt(cx,cy,f){const r=svg.getBoundingClientRect();
- // scrolling over the sheet itself zooms only the drawing (free zoom); scrolling outside it zooms the whole page
- if(shActive()){const S=shRect(),lx=cx-r.left,ly=cy-r.top,inside=S&&lx>=S.x&&lx<=S.x+S.w&&ly>=S.y&&ly<=S.y+S.h;if(!inside&&shZoom(cx,cy,f))return;}
+ // scrolling over the sheet itself zooms only the drawing (free zoom, same print scale); scrolling outside it
+ // zooms the whole page (its on-screen size grows/shrinks too), continuously, via pageZoom
+ if(shActive()){const S=shRect();if(S){const lx=cx-r.left,ly=cy-r.top,inside=lx>=S.x&&lx<=S.x+S.w&&ly>=S.y&&ly<=S.y+S.h;if(!inside){pageZoom(cx,cy,f);return;}}}
  const s=Math.min(30,Math.max(.04,view.s*f));const wx=(cx-r.left-view.tx)/view.s,wy=(cy-r.top-view.ty)/view.s;view.s=s;view.tx=cx-r.left-wx*s;view.ty=cy-r.top-wy*s;applyView();}
 function zoomCenter(f){const r=svg.getBoundingClientRect();zoomAt(r.left+(16+r.width-84)/2,(80+sheetTop())/2,f);}
 
@@ -6871,7 +6883,7 @@ function boundsX(o){const e=DEF[o.type]&&DEF[o.type].ext&&DEF[o.type].ext(o);if(
 function boundsAll(noUl){let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;state.objs.forEach(o=>(noUl&&o.type==='underlay'&&(o.p.exp!=='1'||o.p.hide==='1'))?0:boundsX(o).forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}));if(x0>x1)return {x:-100,y:-100,w:200,h:200};return {x:x0,y:y0,w:x1-x0,h:y1-y0};}
 // in page mode "fit" fits the drawing into the page: the page takes the standard scale that holds it and is centred on it
 // the "fit" button: in page mode the page fits the drawing (pageEmpty → just the page); otherwise the drawing fills the screen
-function fitBtn(){SHOFF={x:0,y:0};if(shActive()&&!SHHIDE&&shFitDrawing()){renderNow();shFit();renderNow();return;}fit();}
+function fitBtn(){SHOFF={x:0,y:0};PGZ=1;if(shActive()&&!SHHIDE&&shFitDrawing()){renderNow();shFit();renderNow();return;}fit();}
 // the parts this page holds: those on it, or — when none is — every part not on another page of this document
 function pageExt(){const R=layoutRect(),a=layActive();if(!R)return null;const d=curDoc(),others=(state.lays||[]).filter(l=>l.d===d&&l.id!==a&&l.org).map(l=>{let [W,H]=PAPER[l.paper]||PAPER.A3;if(l.orient==='P')[W,H]=[H,W];const n=+l.scale||1;return {x0:l.org.x,y0:l.org.y-H*n,x1:l.org.x+W*n,y1:l.org.y};});
  const hit=(b,r)=>b.x1>r.x0&&b.x0<r.x1&&b.y1>r.y0&&b.y0<r.y1,P=state.objs.filter(o=>o.type!=='wire'&&o.type!=='underlay');let L=P.filter(o=>hit(bbW(o),R));if(!L.length)L=P.filter(o=>!others.some(r=>hit(bbW(o),r)));if(!L.length)return null;
@@ -9132,6 +9144,8 @@ body.uil #ribbon .rbig:disabled,body.uil #ribbon .rsm:disabled{opacity:.42}
 #lyTabs .lymi{vertical-align:-3px;margin-inline-end:3px;color:#3b82f6}
 #lyTabs button[data-mdl]+button:not([data-mdl]){margin-inline-start:14px;position:relative}
 #lyTabs button[data-mdl]+button:not([data-mdl])::before{content:'';position:absolute;inset-inline-start:-9px;top:20%;bottom:20%;border-inline-start:1px solid var(--line)}
+/* hovering a model tab highlights its own layout pages, so it is clear which pages belong to which model */
+#lyTabs button.grp-hl{box-shadow:inset 0 0 0 2px var(--lc)!important;background:color-mix(in srgb,var(--lc) 16%,var(--card))!important}
 /* ================= home: drag drawings onto folders (item 94) ================= */
 #home .hrow.hsel,#home .hcard.hsel{background:color-mix(in srgb,var(--acc) 12%,transparent)!important;box-shadow:inset 3px 0 0 var(--acc)}
 #home .hfold.drop,#home .htab.drop{outline:0;background:color-mix(in srgb,var(--acc) 18%,transparent)!important;box-shadow:inset 0 0 0 2px var(--acc);border-radius:6px}
