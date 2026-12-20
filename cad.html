@@ -1693,7 +1693,10 @@ const VPF={door:'דלת',double:'דלת כפולה',cover:'פאנל מוברג',
 function vpSecs(o){const H=+o.p.h||2000;if(Array.isArray(o.p.secs)&&o.p.secs.length)return o.p.secs;const ns=Math.max(1,Math.min(6,+o.p.ns||3)),w=(+o.p.w||1800)/ns;
  return Array.from({length:ns},()=>({w,ht:Math.round(H*.16),hb:Math.round(H*.31),ft:'cover',fm:'none',fb:'door',hg:'L',fn:1,fz:250,fl:'top'}));}
 function vpG(o){const H=+o.p.h||2000,P=+o.p.plinth||0,S0=vpSecs(o),W=S0.reduce((a,z)=>a+(+z.w||600),0),y0=-(H+P)/2;let x=-W/2;
- const S=S0.map(z=>{const w=+z.w||600,ht=Math.max(0,Math.min(H-200,+z.ht||0)),hb=Math.max(0,Math.min(H-200-ht,+z.hb||0)),r={...z,w,ht,hb,x0:x,x1:x+w};x+=w;return r;});
+ const S=S0.map(z=>{const w=+z.w||600,ht=Math.max(0,Math.min(H-200,+z.ht||0)),hb=Math.max(0,Math.min(H-200-ht,+z.hb||0)),
+   fht=Math.max(0,Math.min(H-200,z.fht!=null?+z.fht:ht)),fhb=Math.max(0,Math.min(H-200-fht,z.fhb!=null?+z.fhb:hb)),r={...z,w,ht,hb,fht,fhb,x0:x,x1:x+w};x+=w;return r;});
+ /* item 135: the fronts (doors / covers) have their own sizes fht / fhb / fw, dragged apart from the structure behind */
+ const fws=S.map(z=>+z.fw>0?+z.fw:null),ok=fws.every(v=>v)&&Math.abs(fws.reduce((a,v)=>a+v,0)-W)<1;let fx=-W/2;S.forEach((z,i)=>{z.fw=ok?fws[i]:z.w;z.fx0=fx;z.fx1=fx+z.fw;fx+=z.fw;});
  const s0=S[0]||{ht:0,hb:0};return {W,H,P,y0,S,ns:S.length,sw:W/S.length,ht:s0.ht,hb:s0.hb,my0:y0+s0.ht,my1:y0+H-s0.hb};}
 function vpFan(cx,cy,q){let s=`<rect x="${cx-q/2}" y="${cy-q/2}" width="${q}" height="${q}" rx="${q*.03}" fill="#eceeef" stroke="#7b8085" stroke-width="${Math.max(.8,q*.006)}"/><rect x="${cx-q*.42}" y="${cy-q*.38}" width="${q*.84}" height="${q*.8}" fill="#e2e4e5" stroke="#9aa0a6" stroke-width=".8"/>`;
  for(let k=0;k<11;k++){const y=cy-q*.34+k*q*.07;s+=`<line x1="${cx-q*.38}" y1="${y}" x2="${cx+q*.38}" y2="${y}" stroke="#8d9296" stroke-width="${q*.022}"/>`;}
@@ -1710,7 +1713,8 @@ function vpFans(z,x0,y,h,where){if(z.fl!==where||!(+z.fn>0)||h<=0)return '';cons
  const cy=where==='bot'?y+h-q/2-40:y+h/2;let s='';for(let i=0;i<n;i++){const cx=x0+z.w*(n>1?(i?.72:.28):.5);s+=vpFan(cx,cy,q);}return s;}
 /* draws the cabinet; front=1 draws only the closed middle fronts (over the parts inside, from content0) */
 function vpDraw(o,front){const g=vpG(o),{W,H,P,y0,S}=g,x0=-W/2;let s='';
- if(front){S.forEach(z=>{if(z.fm!=='none'){const y=y0+z.ht,h=H-z.ht-z.hb;s+=`<rect x="${z.x0+10}" y="${y}" width="${z.w-20}" height="${h}" fill="#cfd2d4"/>`+vpCell(z.x0,y,z.w,h,z.fm,z.hg,vpFans(z,z.x0,y,h,'mid'));}});return s;}
+ if(front){S.forEach(z=>{const f={...z,w:z.fw},x=z.fx0,w=z.fw,mt=y0+z.fht,mh=H-z.fht-z.fhb,yb=y0+H-z.fhb,cell=(y,h,k,where)=>k==='none'?vpFans(f,x,y,h,where):vpCell(x,y,w,h,k,z.hg,vpFans(f,x,y,h,where));
+   s+=cell(y0,z.fht,z.ft||'cover','top');if(z.fm&&z.fm!=='none')s+=`<rect x="${x+10}" y="${mt}" width="${w-20}" height="${mh}" fill="#cfd2d4"/>`+cell(mt,mh,z.fm,'mid');else s+=vpFans(f,x,mt,mh,'mid');s+=cell(yb,z.fhb,z.fb||'door','bot');});return s;}
  if(P)s+=`<rect x="${x0}" y="${y0+H}" width="${W}" height="${P}" fill="#2f3235" stroke="#1a1a1a" stroke-width="1.2"/>`;
  s+=`<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="#cfd2d4" stroke="#55595c" stroke-width="2.5"/>`;
  const fw=32,perf=(ax,ay,bx,by)=>`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#b3b8bc" stroke-width="${fw}"/><line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#5d6267" stroke-width="7" stroke-dasharray="7 18"/>`;
@@ -1718,31 +1722,36 @@ function vpDraw(o,front){const g=vpG(o),{W,H,P,y0,S}=g,x0=-W/2;let s='';
   // open middle: back wall, plate, galvanised perforated frame
   s+=`<rect x="${a}" y="${my0}" width="${b-a}" height="${my1-my0}" fill="#c3c7ca" stroke="#6d7277" stroke-width="1.2"/><rect x="${a+fw+8}" y="${my0+fw+8}" width="${b-a-2*fw-16}" height="${my1-my0-2*fw-16}" fill="#d6d9db" stroke="#9aa0a6" stroke-width="1"/>`;
   s+=perf(a+fw/2,my0+fw/2,b-fw/2,my0+fw/2)+perf(a+fw/2,my1-fw/2,b-fw/2,my1-fw/2)+perf(a+fw/2,my0+fw/2,a+fw/2,my1-fw/2)+perf(b-fw/2,my0+fw/2,b-fw/2,my1-fw/2);
-  s+=vpCell(z.x0,y0,z.w,z.ht,z.ft||'cover',z.hg,vpFans(z,z.x0,y0,z.ht,'top'));
-  s+=vpCell(z.x0,y0+H-z.hb,z.w,z.hb,z.fb||'door',z.hg,vpFans(z,z.x0,y0+H-z.hb,z.hb,'bot'));
+  if(z.ht>0)s+=`<rect x="${a}" y="${y0}" width="${b-a}" height="${z.ht}" fill="#c3c7ca" stroke="#6d7277" stroke-width="1.2"/>`;
+  if(z.hb>0)s+=`<rect x="${a}" y="${y0+H-z.hb}" width="${b-a}" height="${z.hb}" fill="#c3c7ca" stroke="#6d7277" stroke-width="1.2"/>`;
   if(i)s+=`<line x1="${z.x0}" y1="${y0}" x2="${z.x0}" y2="${y0+H}" stroke="#55595c" stroke-width="1.6"/>`;});
  if(o.p.tag)s+=txt(0,y0-Math.max(16,W*.012),o.p.tag,Math.max(26,Math.min(48,W*.02)),'currentColor',600);
  return s;}
-const vpClosed=o=>vpG(o).S.some(z=>z.fm&&z.fm!=='none');
+const vpClosed=o=>vpG(o).S.some(z=>[z.ft||'cover',z.fm,z.fb||'door'].some(k=>k&&k!=='none')||+z.fn>0);
 /* item 131: drag handles on a selected drive cabinet — bars on the lines between the top / middle / bottom cells
    (data-vph="i,ht|hb") and between sections (data-vpv="i"); the neighbour cell / section gives up the same amount,
    so the total height / width stay; Shift drags every section's line together; live sizes while dragging. */
 const VP_MIN=200,VP_MINW=300;
-function vpHandles(o){const g=vpG(o),r=9/view.s,k=1/view.s;let s='';const P=(lx,ly)=>fromLocal(o,lx,ly);
+function vpHandles(o){const g=vpG(o),r=9/view.s,k=1/view.s;let s='';const P=(lx,ly)=>fromLocal(o,lx,ly),drag=G&&G.o===o&&(G.mode==='vph'||G.mode==='vpv');
  const bar=(attr,lx,ly,hor,tip)=>{const [x,y]=P(lx,ly),L=r*3.2,T=r*.9;return `<g ${attr} style="cursor:${hor?'ns-resize':'ew-resize'}"><title>${tip}</title><rect x="${x-(hor?L:T*2.2)}" y="${y-(hor?T*2.2:L)}" width="${hor?2*L:T*4.4}" height="${hor?T*4.4:2*L}" fill="transparent"/><rect x="${x-(hor?L:T/2)}" y="${y-(hor?T/2:L)}" width="${hor?2*L:T}" height="${hor?T:2*L}" rx="${T/2}" fill="#3b82f6" stroke="#fff" stroke-width="${r*.22}"/></g>`;};
- g.S.forEach((z,i)=>{const cx=(z.x0+z.x1)/2;
-  s+=bar(`data-vph="${i},ht"`,cx,g.y0+z.ht,1,'גרור כדי לשנות את גובה התא העליון (Shift — בכל השדות)');
-  s+=bar(`data-vph="${i},hb"`,cx,g.y0+g.H-z.hb,1,'גרור כדי לשנות את גובה התא התחתון (Shift — בכל השדות)');
-  if(i)s+=bar(`data-vpv="${i}"`,z.x0,g.y0+g.H/2,0,'גרור כדי לשנות את רוחב השדות משני הצדדים');});
- if(G&&G.o===o&&(G.mode==='vph'||G.mode==='vpv')){const pill=(lx,ly,t)=>{const [x,y]=P(lx,ly),f=13*k,w=t.length*f*.62+f;return `<g pointer-events="none"><rect x="${x-w/2}" y="${y-f*.85}" width="${w}" height="${f*1.7}" rx="${f*.4}" fill="#111" stroke="#f59e0b" stroke-width="${f*.1}"/><text x="${x}" y="${y}" font-size="${f}" fill="#fbbf24" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="Arial" direction="ltr">${t}</text></g>`;};
-  g.S.forEach((z,i)=>{const cx=(z.x0+z.x1)/2,mh=g.H-z.ht-z.hb;
-   if(G.mode==='vph'&&(G.all||i===G.i)){s+=pill(cx,g.y0+z.ht/2,Math.round(z.ht)+' מ"מ')+pill(cx,g.y0+z.ht+mh/2,Math.round(mh)+' מ"מ')+pill(cx,g.y0+g.H-z.hb/2,Math.round(z.hb)+' מ"מ');}
-   if(G.mode==='vpv'&&(i===G.i||i===G.i-1))s+=pill(cx,g.y0+g.H*.12,Math.round(z.w)+' מ"מ');});}
+ const guide=(ax,ay,bx,by)=>{const [x1,y1]=P(ax,ay),[x2,y2]=P(bx,by);return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#3b82f6" stroke-width="${1.4*k}" stroke-dasharray="${6*k} ${4*k}" pointer-events="none"/>`;};
+ const X0=-g.W/2,X1=g.W/2;
+ if(drag&&G.mode==='vph'){const z=g.S[G.i],y=G.k==='ht'?g.y0+z.fht:g.y0+g.H-z.fhb;s+=G.one?guide(z.fx0,y,z.fx1,y):guide(X0,y,X1,y);}
+ if(drag&&G.mode==='vpv'){const x=g.S[G.i].fx0;s+=guide(x,g.y0,x,g.y0+g.H);}
+ g.S.forEach((z,i)=>{const cx=(z.fx0+z.fx1)/2;
+  s+=bar(`data-vph="${i},ht"`,cx,g.y0+z.fht,1,'גרור כדי לשנות את גובה החזית העליונה בכל הרוחב (Shift — רק בשדה הזה)');
+  s+=bar(`data-vph="${i},hb"`,cx,g.y0+g.H-z.fhb,1,'גרור כדי לשנות את גובה החזית התחתונה בכל הרוחב (Shift — רק בשדה הזה)');
+  if(i)s+=bar(`data-vpv="${i}"`,z.fx0,g.y0+g.H/2,0,'גרור כדי לשנות את רוחב הדלתות משני הצדדים');});
+ if(drag){const pill=(lx,ly,t)=>{const [x,y]=P(lx,ly),f=13*k,w=t.length*f*.62+f;return `<g pointer-events="none"><rect x="${x-w/2}" y="${y-f*.85}" width="${w}" height="${f*1.7}" rx="${f*.4}" fill="#111" stroke="#f59e0b" stroke-width="${f*.1}"/><text x="${x}" y="${y}" font-size="${f}" fill="#fbbf24" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="Arial" direction="ltr">${t}</text></g>`;};
+  g.S.forEach((z,i)=>{const cx=(z.fx0+z.fx1)/2,mh=g.H-z.fht-z.fhb;
+   if(G.mode==='vph'&&(!G.one||i===G.i)){s+=pill(cx,g.y0+z.fht/2,Math.round(z.fht)+' מ"מ')+pill(cx,g.y0+z.fht+mh/2,Math.round(mh)+' מ"מ')+pill(cx,g.y0+g.H-z.fhb/2,Math.round(z.fhb)+' מ"מ');}
+   if(G.mode==='vpv'&&(i===G.i||i===G.i-1))s+=pill(cx,g.y0+g.H*.12,Math.round(z.fw)+' מ"מ');});}
  return s;}
-function vpDrag(o,lx,ly,all){const g=vpG(o),S=o.p.secs,st=v=>Math.round(v/10)*10;
- if(G.mode==='vph'){const rel=ly-g.y0;(all?S.map((_,i)=>i):[G.i]).forEach(i=>{const z=S[i];
-   if(G.k==='ht')z.ht=Math.max(0,Math.min(g.H-z.hb-VP_MIN,st(rel)));else z.hb=Math.max(0,Math.min(g.H-z.ht-VP_MIN,st(g.H-rel)));});}
- else{const a=S[G.i-1],b=S[G.i],x0=g.S[G.i-1].x0,sum=a.w+b.w;let nw=st(lx-x0);nw=Math.max(VP_MINW,Math.min(sum-VP_MINW,nw));a.w=nw;b.w=sum-nw;}}
+/* item 135: only the fronts move — fht / fhb (every section unless Shift = one), fw between two fronts; the structure stays */
+function vpDrag(o,lx,ly,one){const g=vpG(o),S=o.p.secs,st=v=>Math.round(v/10)*10;
+ if(G.mode==='vph'){const rel=ly-g.y0;(one?[G.i]:S.map((_,i)=>i)).forEach(i=>{const z=S[i],c=g.S[i];
+   if(G.k==='ht')z.fht=Math.max(0,Math.min(g.H-c.fhb-VP_MIN,st(rel)));else z.fhb=Math.max(0,Math.min(g.H-c.fht-VP_MIN,st(g.H-rel)));});}
+ else{S.forEach((z,i)=>z.fw=g.S[i].fw);const a=S[G.i-1],b=S[G.i],x0=g.S[G.i-1].fx0,sum=a.fw+b.fw;let nw=st(lx-x0);nw=Math.max(VP_MINW,Math.min(sum-VP_MINW,nw));a.fw=nw;b.fw=sum-nw;}}
 function vpDialog(o,tmp){tmp=tmp||JSON.parse(JSON.stringify(Object.assign({},o.p,{secs:vpSecs(o)})));
  const sel_=(f,opts,v)=>`<select data-f="${f}">${opts.map(([a,b])=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${b}</option>`).join('')}</select>`,num=(f,v,min,max)=>`<input data-f="${f}" type="number" dir="ltr" min="${min}" max="${max}" step="10" value="${v}">`,FR=Object.entries(VPF),L=t=>`<span class="hint" style="margin:0">${t}</span>`;
  let h=`<div class="fld"><label>שם</label><input id="v_name" value="${esc(tmp.name||'')}"></div><div class="fld"><label>שלט מעל הלוח</label><input id="v_tag" value="${esc(tmp.tag||'')}"></div>
@@ -1757,17 +1766,18 @@ function vpDialog(o,tmp){tmp=tmp||JSON.parse(JSON.stringify(Object.assign({},o.p
   <span></span>${L('מאווררים')}<span></span><span></span>${sel_('fn',[[0,'בלי'],[1,'מאוורר אחד'],[2,'שני מאווררים']],z.fn==null?1:z.fn)}${sel_('fz',[120,150,200,250,320].map(v=>[v,v+' מ"מ']),z.fz||250)}
   <span></span>${L('מיקום המאווררים')}${sel_('fl',[['top','תא עליון'],['mid','חזית התא האמצעי'],['bot','דלת תחתונה']],z.fl||'top')}
   <span></span><button data-cp="${i}" class="wbtn" style="padding:7px">העתק לכל השדות</button><button data-del="${i}" class="wbtn" style="padding:7px">🗑 הסר שדה</button></div>`;});
- h+=`<button class="wbtn pri" id="v_add" style="width:100%">+ הוסף שדה</button><div class="hint">גובה התא האמצעי = הגובה פחות התא העליון והתחתון. חזית סגורה בתא האמצעי מסתירה את הציוד שבתוכו.</div>`;
+ h+=`<button class="wbtn pri" id="v_add" style="width:100%">+ הוסף שדה</button><button class="wbtn" id="v_frs" style="width:100%;margin-top:6px">החזר את החזיתות לגודל התאים</button><div class="hint">גובה התא האמצעי = הגובה פחות התא העליון והתחתון. את גודל החזיתות (דלתות ומכסים) משנים בגרירת הידיות הכחולות על הלוח — המבנה שמאחוריהן נשאר. חזית סגורה מסתירה את הציוד שמאחוריה.</div>`;
  openPanel('props','לוח ממירי תדר');const B=$('propsBody');B.innerHTML=h;B.oninput=null;
  const save=()=>{tmp.name=$('v_name').value||tmp.name;tmp.tag=$('v_tag').value;const g0=vpG(o),L0=o.x-g0.W/2,F0=o.y+(g0.H+g0.P)/2;
   tmp.w=tmp.secs.reduce((a,z)=>a+(+z.w),0);tmp.ns=tmp.secs.length;o.p=JSON.parse(JSON.stringify(tmp));const g1=vpG(o);o.x=r2(L0+g1.W/2);o.y=r2(F0-(g1.H+g1.P)/2);commit();renderNow();updateBar();};
  B.onchange=e=>{const t=e.target,f=t.dataset.f;if(t.id==='v_name'||t.id==='v_tag'){save();return;}if(!f)return;const row=t.closest('[data-i]');
-  if(row){const z=tmp.secs[+row.dataset.i];z[f]=['w','ht','hb','fn','fz'].includes(f)?Math.max(0,+t.value||0):t.value;if(f==='w')z.w=Math.max(300,Math.min(1400,z.w));save();vpDialog(o,tmp);return;}
+  if(row){const z=tmp.secs[+row.dataset.i];z[f]=['w','ht','hb','fn','fz'].includes(f)?Math.max(0,+t.value||0):t.value;if(f==='w'){z.w=Math.max(300,Math.min(1400,z.w));tmp.secs.forEach(q=>delete q.fw);}if(f==='ht')delete z.fht;if(f==='hb')delete z.fhb;save();vpDialog(o,tmp);return;}
   tmp[f]=+t.value||0;save();};
  B.onclick=e=>{const d=e.target.closest('[data-del]'),c=e.target.closest('[data-cp]');
   if(d){if(tmp.secs.length<2){toast('לפחות שדה אחד');return;}tmp.secs.splice(+d.dataset.del,1);save();vpDialog(o,tmp);return;}
-  if(c){const z=tmp.secs[+c.dataset.cp];tmp.secs=tmp.secs.map(q=>Object.assign({},z,{w:q.w}));save();vpDialog(o,tmp);toast('ההגדרות הועתקו לכל השדות');return;}
-  if(e.target.closest('#v_add')){const l=tmp.secs[tmp.secs.length-1];tmp.secs.push(Object.assign({},l));save();vpDialog(o,tmp);}};}
+  if(c){const z=tmp.secs[+c.dataset.cp];tmp.secs=tmp.secs.map(q=>{const n=Object.assign({},z,{w:q.w});delete n.fw;return n;});save();vpDialog(o,tmp);toast('ההגדרות הועתקו לכל השדות');return;}
+  if(e.target.closest('#v_add')){const l=tmp.secs[tmp.secs.length-1];tmp.secs.push(Object.assign({},l));tmp.secs.forEach(q=>delete q.fw);save();vpDialog(o,tmp);}
+  if(e.target.closest('#v_frs')){tmp.secs.forEach(q=>{delete q.fw;delete q.fht;delete q.fhb;});save();vpDialog(o,tmp);toast('החזיתות חזרו לגודל התאים');}};}
 function cabG(o){const S0=o.p.secs&&o.p.secs.length?o.p.secs:[{w:800,f:'door'}],W=S0.reduce((a,z)=>a+(+z.w),0),H=+o.p.h,P=+o.p.plinth||0,E=o.p.eyes==='1'?40:0,T=E+H+P,x0=o.x-W/2,yt=o.y-T/2,y0=yt+E;let x=x0;
  const S=S0.map(z=>{const r=Object.assign({},z,{w:+z.w,x0:x,x1:x+(+z.w)});x+=+z.w;return r;});return {W,H,P,E,T,x0,yt,y0,S,floor:y0+H+P};}
 function cabHingeYs(g){const a=g.y0+180,b=g.y0+g.H-180;return g.H>1700?[a,(a+b)/2,b]:[a,b];}
@@ -4819,7 +4829,7 @@ function redo(){if(hi<hist.length-1){hi++;restore(hist[hi]);}}
 const SH=(()=>{try{return window.parent!==window&&window.parent.panelDesignsBridge||null;}catch(e){return null;}})();
 let cloudId=null;try{cloudId=localStorage.getItem('epd.cloudId')||null;}catch(e){}
 const DEEP=(()=>{try{return new URLSearchParams(location.search).get('d');}catch(e){return null;}})();
-async function openCloudDoc(id){const r=await SH.load(id);if(!r){toast('הלוח לא נמצא');return false;}if(HOME_OPEN)homeClose();recentAdd(r.id||id);await flushSave();let inf=null;try{inf=await SH.info(r.id||id);}catch(e){}state=JSON.parse(r.data);state.name=r.name;setCloud(r.id||id);cloudStamp=inf?inf.updatedAt:null;sel=null;hist=[];hi=-1;lastSaved=JSON.stringify(state);commit();lastSaved=JSON.stringify(state);clearTimeout(saveT);saveT=null;baseStore();markSaved();renderNow();fit();toast('נפתח: '+r.name);return true;}
+async function openCloudDoc(id){for(let i=0;CSYNC&&i<50;i++)await new Promise(r=>setTimeout(r,100));clearTimeout(CST);const r=await SH.load(id);if(!r){toast('הלוח לא נמצא');return false;}if(HOME_OPEN)homeClose();recentAdd(r.id||id);await flushSave();let inf=null;try{inf=await SH.info(r.id||id);}catch(e){}state=JSON.parse(r.data);state.name=r.name;setCloud(r.id||id);cloudStamp=inf?inf.updatedAt:null;sel=null;hist=[];hi=-1;lastSaved=JSON.stringify(state);commit();lastSaved=JSON.stringify(state);clearTimeout(saveT);saveT=null;baseStore();markSaved();renderNow();fit();toast('נפתח: '+r.name);return true;}
 function setCloud(id){cloudId=id;if(id)try{recentAdd(id);}catch(e){}try{if(id)localStorage.setItem('epd.cloudId',id);else localStorage.removeItem('epd.cloudId');}catch(e){}}
 function fmtWhen(iso){try{return new Date(iso).toLocaleString('he-IL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){return iso||'';}}
 function partsCount(){return panelObjs().filter(o=>o.type!=='wire'&&o.type!=='label').length;}
@@ -4870,12 +4880,14 @@ function baseInit(){let b=null;try{b=JSON.parse(localStorage.getItem('epd.cloudB
  if(b&&b.id===cloudId){cloudStamp=b.at;lastSaved=hashStr(cur)===b.h?cur:null;}else{cloudStamp=null;lastSaved=cur;}setTimeout(cloudSync,300);}
 let CSYNC=false,CST=0;
 async function cloudSync(){if(!SH||!cloudId||CSYNC)return;if(saving){clearTimeout(CST);CST=setTimeout(cloudSync,1500);return;}CSYNC=true;
- try{const d=await SH.info(cloudId);if(!d||(cloudStamp&&String(d.updatedAt)<=String(cloudStamp)))return; // never go back to an older copy (an offline cache can be behind)
+ /* item 136: bound to the drawing it started for — if another drawing was opened meanwhile, it stops */
+ const id0=cloudId,st0=state;
+ try{const d=await SH.info(id0);if(cloudId!==id0||state!==st0)return;if(!d||(cloudStamp&&String(d.updatedAt)<=String(cloudStamp)))return; // never go back to an older copy (an offline cache can be behind)
   // not knowing which saved version this copy is based on, keep what is on screen (it is saved over the folder's copy as usual)
   if(!cloudStamp){cloudStamp=d.updatedAt;if(lastSaved!==null)baseStore();return;}
-  const r=await SH.load(cloudId);if(!r||!r.data||saving)return;
+  const r=await SH.load(id0);if(!r||!r.data||saving||cloudId!==id0||state!==st0)return;
   const cur=JSON.stringify(state);if(r.data===cur){lastSaved=cur;cloudStamp=d.updatedAt;baseStore();if(!saveT)setSaveSt('saved');return;}
-  const dirty=lastSaved===null||cur!==lastSaved||!!saveT;if(dirty){localBackup(cur);try{const cp=JSON.parse(cur);await SH.save({name:(state.name||'לוח')+' (שינויים ממכשיר אחר שלא נשמרו)',data:JSON.stringify(cp),parts:(cp.objs||[]).length});}catch(e){}}clearTimeout(saveT);saveT=null;
+  const dirty=lastSaved===null||cur!==lastSaved||!!saveT;if(dirty){localBackup(cur);try{const cp=JSON.parse(cur);await SH.save({name:(state.name||'לוח')+' (שינויים ממכשיר אחר שלא נשמרו)',data:JSON.stringify(cp),parts:(cp.objs||[]).length});}catch(e){}if(cloudId!==id0||state!==st0)return;}clearTimeout(saveT);saveT=null;
   state=JSON.parse(r.data);state.name=r.name;if(HOME_OPEN)HOME_ST=state;sel=null;multi.clear();hist=[];hi=-1;commit();clearTimeout(saveT);saveT=null;
   lastSaved=JSON.stringify(state);cloudStamp=d.updatedAt;baseStore();setSaveSt('saved');try{applyView();}catch(e){}renderNow();updateBar();
   toast(dirty?`הלוח עודכן ממכשיר אחר (${d.updatedBy||''}) — מה ששינית כאן נשמר כשרטוט נפרד בתיקייה: "${state.name} (שינויים ממכשיר אחר שלא נשמרו)"`:`הלוח עודכן — נטענו השינויים שנשמרו במכשיר אחר (${d.updatedBy||''})`);}
@@ -5332,7 +5344,7 @@ async function homeClick(e){const nk=e.target.closest('[data-hnk]');if(nk){try{l
   else if(k==='disp')displayDialog();else if(k==='dev')uiModeDialog();else if(k==='about')aboutDialog();else if(k==='tb')tbEditor();else if(k==='sync')prefsCheck();
   else if(k.startsWith('acc')){const m=HSM[+k.slice(3)];if(m&&m[1])m[1]();}return;}
  const b=e.target.closest('[data-h],[data-hopen],[data-hloc]');if(!b)return;
- if(b.dataset.hopen){const id=b.dataset.hopen;homeClose();if(id!==cloudId)await openCloudDoc(id).catch(()=>toast('לא הצלחתי לפתוח את השרטוט'));return;}
+ if(b.dataset.hopen){const id=b.dataset.hopen;let re=id!==cloudId;if(!re){try{const inf=await SH.info(id);if(inf&&inf.name&&inf.name!==state.name){re=true;const cur=JSON.stringify(state);if(saveT||cur!==lastSaved)localBackup(cur);clearTimeout(saveT);saveT=null;lastSaved=cur;setCloud(null);}}catch(_){}}homeClose();if(re)await openCloudDoc(id).catch(()=>toast('לא הצלחתי לפתוח את השרטוט'));return;}
  if(b.dataset.hloc){homeClose();const P=loadProjects()[b.dataset.hloc];if(P){await flushSave();state=JSON.parse(JSON.stringify(P));state.name=b.dataset.hloc;setCloud(null);sel=null;hist=[];hi=-1;commit();renderNow();fit();}return;}
  const k=b.dataset.h;if(k==='set'||k==='sclose'){$('home').classList.toggle('sopen',k==='set');return;}
  // dialogs open over the home screen and come back to it; only opening a drawing (or the library / the drawing itself) leaves it
@@ -6514,7 +6526,7 @@ svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);P.set(
  const dEl=e.target.closest('[data-dim]');if(dEl){G.dim=dEl.dataset.dim;return;}
  const hEl=e.target.closest('[data-h]'),so=sel&&get(sel);
  const cutEl=e.target.closest('[data-cut]');if(cutEl&&so&&!so.locked&&!globalLock){cutToggle(so,cutEl.dataset.cut);G.mode='cutx';return;}
- {const vh=e.target.closest('[data-vph],[data-vpv]');if(vh&&so&&so.type==='vfdcab'&&!so.locked&&!globalLock){so.p.secs=JSON.parse(JSON.stringify(vpSecs(so)));G.o=so;G.all=e.shiftKey;if(vh.dataset.vph){const [i,k]=vh.dataset.vph.split(',');G.mode='vph';G.i=+i;G.k=k;}else{G.mode='vpv';G.i=+vh.dataset.vpv;}return;}}
+ {const vh=e.target.closest('[data-vph],[data-vpv]');if(vh&&so&&so.type==='vfdcab'&&!so.locked&&!globalLock){so.p.secs=JSON.parse(JSON.stringify(vpSecs(so)));G.o=so;G.one=e.shiftKey;if(vh.dataset.vph){const [i,k]=vh.dataset.vph.split(',');G.mode='vph';G.i=+i;G.k=k;}else{G.mode='vpv';G.i=+vh.dataset.vpv;}return;}}
  const spEl=e.target.closest('[data-spv]');if(spEl&&so&&so.type==='shpoly'&&!so.locked&&!globalLock){G.mode='spv';G.o=so;G.i=+spEl.dataset.spv;return;}
  const cpEl=e.target.closest('[data-cp],[data-cm]');if(cpEl&&so&&(so.type==='cable'||isPipe(so)||CABRT[so.type])&&!so.locked&&!wireMode&&!globalLock){so.p.route=cabRoute(so).map(p=>({...p}));let i;
   if(cpEl.dataset.cm!==undefined){const [wx,wy]=toWorld(e.clientX,e.clientY),[lx,ly]=toLocal(so,wx,wy);i=+cpEl.dataset.cm+1;so.p.route.splice(i,0,{x:r2(lx),y:r2(ly)});G.added=1;}else i=+cpEl.dataset.cp;
@@ -6573,7 +6585,7 @@ svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)&&measMode&&e.point
   o.p.off=r2(G.off0+d);{const md=mdMode(o.p.mode,...mdPt(o.p.a),...mdPt(o.p.b)),[ax,ay]=mdPt(o.p.a),[bx,by]=mdPt(o.p.b),base=md==='h'?(ay+by)/2:(ax+bx)/2,t=dimSnap(md==='h'?'y':'x',base+o.p.off,o);if(t!==null)o.p.off=r2(t-base);}render();}
  else if(G.mode==='qwire'){const [x,y]=toWorld(e.clientX,e.clientY);G.cur=[x,y];{const fo=get(G.from.r),inb=fo&&SELF_WIRE.has(fo.type);G.to=termAt(x,y,qRad('snap',e.pointerType!=='mouse'),G.from.r,inb?G.from.t:null);}render();}
  else if(G.mode==='resize'){const [wx,wy]=toWorld(e.clientX,e.clientY);doResize(G,wx,wy);render();}
- else if(G.mode==='vph'||G.mode==='vpv'){const o=G.o,[wx,wy]=toWorld(e.clientX,e.clientY),[lx,ly]=toLocal(o,wx,wy);G.all=G.all||e.shiftKey;vpDrag(o,lx,ly,G.all);G.moved=true;render();}
+ else if(G.mode==='vph'||G.mode==='vpv'){const o=G.o,[wx,wy]=toWorld(e.clientX,e.clientY),[lx,ly]=toLocal(o,wx,wy);G.one=G.one||e.shiftKey;vpDrag(o,lx,ly,G.one);G.moved=true;render();}
  else if(G.mode==='spv'){const o=G.o,i=G.i,[wx,wy]=toWorld(e.clientX,e.clientY);let [lx,ly]=toLocal(o,wx,wy);o.p.pts[i]=[r2(gs(lx)),r2(gs(ly))];G.moved=true;render();}
  else if(G.mode==='cpt'&&CABRT[G.o.type]&&G.i===0){}
  else if(G.mode==='cpt'){const o=G.o,R=o.p.route,i=G.i,[wx,wy]=toWorld(e.clientX,e.clientY);let [lx,ly]=toLocal(o,wx,wy);const th=10/view.s;
@@ -6771,7 +6783,7 @@ function endPtr(e){if(!P.has(e.pointerId))return;P.delete(e.pointerId);
  if(g.mode==='mdoff'){GUIDES=[];if(g.moved){commit();renderNow();updateBar();}else{const now=Date.now(),dbl=LASTTAP.id===g.id&&now-LASTTAP.t<450&&Math.hypot(e.clientX-LASTTAP.x,e.clientY-LASTTAP.y)<24;LASTTAP={id:g.id,t:dbl?0:now,x:e.clientX,y:e.clientY};select(g.id,g.add);if(dbl&&get(g.id))mdQuick(get(g.id));}return;}
  if(DROPFULL&&g.mode==='drag'&&g.moved)toast('אין מקום פנוי בפס הזה לרכיב — פנה מקום או הארך את הפס');DROPR=null;DROPFULL=false;if(PORTHIT){PORTHIT=null;render();}if(GUIDES.length||DDIMS){GUIDES=[];DDIMS=null;render();}
  if(g.mode==='cutx')return;
- if(g.mode==='vph'||g.mode==='vpv'){if(g.moved){const o=g.o;o.p.w=o.p.secs.reduce((a,z)=>a+(+z.w),0);o.p.ns=o.p.secs.length;commit();renderNow();if(pMode==='props'&&sel===o.id)try{vpDialog(o);}catch(_){}toast(g.mode==='vph'?'גובה התאים עודכן':'רוחב השדות עודכן');}else renderNow();return;}
+ if(g.mode==='vph'||g.mode==='vpv'){if(g.moved){const o=g.o;o.p.w=o.p.secs.reduce((a,z)=>a+(+z.w),0);o.p.ns=o.p.secs.length;commit();renderNow();if(pMode==='props'&&sel===o.id)try{vpDialog(o);}catch(_){}toast(g.mode==='vph'?'גובה החזיתות עודכן':'רוחב הדלתות עודכן');}else renderNow();return;}
  if(g.mode==='spv'){if(g.moved){commit();renderNow();toast('הקו נערך');}else renderNow();return;}
  if(g.mode==='cpt'){CGUIDE=[];PORTHIT=null;const o=g.o,R=o.p.route;if(!g.moved){if(g.added){R.splice(g.i,1);}else if(g.i>0&&g.i<R.length-1){R.splice(g.i,1);toast('הכיפוף הוסר');}else{renderNow();return;}}
   if(CABRT[o.type])o.p.cl=Math.round((CABLEN[o.type]||0)+senLen(o));else cabRecentre(o);commit();renderNow();updateBar();return;}
