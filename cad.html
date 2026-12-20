@@ -2289,7 +2289,7 @@ const DEF={
  meter:{layer:4,rail:true,edit:['tag','rating'],ratings:['3×230/400V 80A','1×230V 40A'],def:{rating:'3×230/400V 80A'},
   size:()=>DIN(72),terms:()=>dinTerms(72,['L1','L2','L3','N'],['L1','L2','L3','N']),
   face:(o,w)=>`<rect x="-27" y="-18" width="54" height="13" rx="1" fill="#a9c79a" stroke="#6b8a5d" stroke-width=".5"/>`+txt(0,-11.5,'00123.4',6.5,'#1b2b14',700,'middle','Courier New,monospace')+txt(23,-1,'kWh',3.2,'#333',700)+`<circle cx="-24" cy="-1" r="1.4" fill="#ef4444"/>`+txt(0,10,o.p.rating,3.8,'#222',700)},
- tb:{layer:4,rail:true,edit:['tag','kind','tsz'],def:{kind:'grey',tag:'',tsz:'4'},
+ tb:{layer:4,rail:true,edit:['tag','kind','tsz','ord'],def:{kind:'grey',tag:'',tsz:'4',ord:''},lbl:{ord:'סדר בטבלת מהדקים (ריק = אוטומטי)'},num:['ord'],
   size:o=>{const z=TBSZ[o.p.tsz]||TBSZ['4'];return {w:z[0],h:z[1]};},terms:o=>{const h=(TBSZ[o.p.tsz]||TBSZ['4'])[1];return [[0,-(h/2-7),''],[0,h/2-7,'']];},
   draw:o=>{const k=o.p.kind,[w,h]=TBSZ[o.p.tsz]||TBSZ['4'],f=(TBCOL[k]||TBCOL.grey)[1],hw=w/2,yt=h/2-7,sr=Math.min(2.5,w*.4);
    let s=`<rect x="${-hw}" y="${-h/2}" width="${w}" height="${h}" rx="1" fill="${f}" stroke="#4b4b4b" stroke-width=".45"/>`;
@@ -2299,7 +2299,7 @@ const DEF={
    return s+screw(0,-yt,sr)+screw(0,yt,sr);}},
  /* double-level (two-tier) feed-through terminal: two independent levels in one block — the upper level's
     screws at the ends, the lower level's nearer the middle; colour, size and a marker per level */
- tbd:{layer:4,rail:true,edit:['tag','tag2','kind','tsz'],def:{kind:'grey',tag:'',tag2:'',tsz:'2.5'},
+ tbd:{layer:4,rail:true,edit:['tag','tag2','kind','tsz','ord'],def:{kind:'grey',tag:'',tag2:'',tsz:'2.5',ord:''},lbl:{ord:'סדר בטבלת מהדקים (ריק = אוטומטי)'},num:['ord'],
   size:o=>{const w=(TBSZ[o.p.tsz]||TBSZ['2.5'])[0];return {w,h:TBDH[o.p.tsz]||62};},
   terms:o=>{const h=TBDH[o.p.tsz]||62;return [[0,-(h/2-5),''],[0,-(h/2-17),''],[0,h/2-17,''],[0,h/2-5,'']];},
   draw:o=>{const k=o.p.kind,w=(TBSZ[o.p.tsz]||TBSZ['2.5'])[0],h=TBDH[o.p.tsz]||62,f=(TBCOL[k]||TBCOL.grey)[1],hw=w/2,sr=Math.min(2.2,w*.38),lw=Math.max(3,w-1.4);
@@ -2312,7 +2312,7 @@ const DEF={
    return s+screw(0,-(h/2-5),sr)+screw(0,-(h/2-17),sr)+screw(0,h/2-17,sr)+screw(0,h/2-5,sr);}},
  /* fuse terminal block: a hinged black fuse carrier (5×20 or 6.3×32 fuse) in the middle, optional blown-fuse LED;
     one level (2 screws) or two levels (the lower level is a plain feed-through, 4 screws) */
- tbf:{layer:4,rail:true,edit:['tag','tag2','lv','fz','fa','led','kind'],def:{tag:'',tag2:'',lv:'2',fz:'5x20',fa:'2A',led:'24',kind:'grey'},ratings:[],
+ tbf:{layer:4,rail:true,edit:['tag','tag2','lv','fz','fa','led','kind','ord'],def:{tag:'',tag2:'',lv:'2',fz:'5x20',fa:'2A',led:'24',kind:'grey',ord:''},lbl:{ord:'סדר בטבלת מהדקים (ריק = אוטומטי)'},num:['ord'],ratings:[],
   size:o=>({w:o.p.fz==='6x32'?10.2:8.2,h:o.p.lv==='1'?78:96}),
   terms:o=>{const h=o.p.lv==='1'?78:96;return o.p.lv==='1'?[[0,-(h/2-5.5),''],[0,h/2-5.5,'']]:[[0,-(h/2-5.5),''],[0,-(h/2-18),''],[0,h/2-18,''],[0,h/2-5.5,'']];},
   draw:o=>{const two=o.p.lv!=='1',w=o.p.fz==='6x32'?10.2:8.2,h=two?96:78,hw=w/2,f=(TBCOL[o.p.kind]||TBCOL.grey)[1],sr=Math.min(2.6,w*.32),y1=h/2-5.5,y2=h/2-18;
@@ -2328,7 +2328,7 @@ const DEF={
    if(two)s+=mk(cb+(y2-sr-1.4-cb)/2+.4,o.p.tag2,Math.max(4,y2-sr-2.2-cb));
    s+=mk(ct-(ct-(-(two?y2:y1)+sr+1.4))/2,o.p.tag,Math.max(4,ct-(-(two?y2:y1)+sr+1.4)-1.2));
    s+=screw(0,-y1,sr)+screw(0,y1,sr);if(two)s+=screw(0,-y2,sr)+screw(0,y2,sr);return s;}},
- tbg:{layer:4,rail:true,edit:['tag','set'],def:{set:'5P',tag:'X1'},size:o=>({w:TBSET(o).length*6.2,h:48}),
+ tbg:{layer:4,rail:true,edit:['tag','set','ord'],def:{set:'5P',tag:'X1',ord:''},lbl:{ord:'סדר בטבלת מהדקים (ריק = אוטומטי)'},num:['ord'],size:o=>({w:TBSET(o).length*6.2,h:48}),
   terms:o=>{const L=TBSET(o),w=L.length*6.2;return [...L.map((l,i)=>[r2(-w/2+3.1+i*6.2),-17,l]),...L.map((l,i)=>[r2(-w/2+3.1+i*6.2),17,''])];},
   draw:o=>{const L=TBSET(o),w=L.length*6.2;let s='';L.forEach((l,i)=>{const x=-w/2+3.1+i*6.2,k=l==='N'?'blue':l==='PE'?'pe':'grey',f=k==='blue'?'#3b6fd8':k==='pe'?'#f0c419':'#a7abb1';
    s+=`<rect x="${x-3.1}" y="-24" width="6.2" height="48" rx="1" fill="${f}" stroke="#4b4b4b" stroke-width=".45"/>`;
@@ -3178,7 +3178,7 @@ const SDEF={
  sbus:{layer:3,sld:true,resize:'len',minLen:40,edit:['tag','rating','len','tm'],def:{tag:'',rating:'3×400/230V 50Hz',len:300,tm:''},lbl:{tm:'סימון פאזות'},sel:{tm:[['','בלי'],['3','/// תלת-פאזי'],['4','//// + אפס'],['5','///// + אפס + הארקה']]},size:o=>({w:o.p.len,h:6}),
   terms:o=>sbusTerms(o.p.len),
   draw:o=>{const L=o.p.len;return `<rect x="${-L/2}" y="-3" width="${L}" height="6" fill="${SK}"/>`+txt(-L/2,-11,[o.p.tag,o.p.rating].filter(Boolean).join(' · '),8,SK,700,'start')+(+o.p.tm>=2?phTicks(L/2-20,0,0,+o.p.tm,8,1.8):'');}},
- stb:{layer:4,sld:true,edit:['tag','set','desc','tm'],def:{set:'5P',tag:'X1',desc:'',tm:''},lbl:{tm:'סימון פאזות'},sel:{tm:[['','בלי'],['3','/// תלת-פאזי'],['4','//// + אפס'],['5','///// + אפס + הארקה']]},size:o=>({w:TBSET(o).length*20+20,h:40}),
+ stb:{layer:4,sld:true,edit:['tag','set','desc','tm','ord'],def:{set:'5P',tag:'X1',desc:'',tm:'',ord:''},lbl:{tm:'סימון פאזות',ord:'סדר בטבלת מהדקים (ריק = אוטומטי)'},sel:{tm:[['','בלי'],['3','/// תלת-פאזי'],['4','//// + אפס'],['5','///// + אפס + הארקה']]},num:['ord'],size:o=>({w:TBSET(o).length*20+20,h:40}),
   terms:o=>{const L=TBSET(o),w=L.length*20+20;return [...L.map((l,i)=>[-w/2+20+i*20,-20,l]),...L.map((l,i)=>[-w/2+20+i*20,20,''])];},
   draw:o=>{const L=TBSET(o),w=L.length*20+20;let s='';L.forEach((l,i)=>{const x=-w/2+20+i*20;s+=sL(x,-20,x,-4.5,1.6)+sL(x,4.5,x,20,1.6)+sC(x,0,4.5,'#fff',1.6)+sL(x-4.6,4.6,x+4.6,-4.6,1.4)+(l?txt(x+2.5,-14,l,5.5,SK,700,'start'):'');});
    if(+o.p.tm>=2)L.forEach((l,i)=>{s+=phTicks(-w/2+20+i*20,13,Math.PI/2,+o.p.tm,3.6,1.2);});
@@ -3244,7 +3244,11 @@ MPT.forEach(k=>{const D=SDEF[k],d1=D.draw,t1=D.terms,s1=D.size;D.def=Object.assi
  D.terms=o=>{const T=t0(o),{w,K,Y}=extra(o);K.forEach(k=>{const a=k==='kl'?['K1','K2']:['T1','T2'];T.push([-w-8,Y[k][0],a[0]],[-w-8,Y[k][1],a[1]]);});return T;};
  D.draw=o=>{let s=d0(o);const {w,K,Y}=extra(o);K.forEach((k,i)=>{const [y1,y2]=Y[k],a=k==='kl'?['K1','K2']:['T1','T2'],xe=-Math.sqrt(Math.max(0,256-Math.pow(y1-2,2))),xe2=-Math.sqrt(Math.max(0,256-Math.pow(y2-2,2)));
   s+=sL(-w-8,y1,xe,y1,1.3)+sL(-w-8,y2,xe2,y2,1.3)+txt(-w-4,y1-2.6,a[0],3.4,SK,700)+txt(-w-4,y2+2.8,a[1],3.4,SK,700);});
-  if(K.length)s+=txt(0,15.2,K.map(k=>k==='kl'?'ϑ':'PTC').join(' '),K.length===2?3.4:3.8,SK,700);return s;};}SDEF.scoil.def.rating='230VAC';SDEF.scoil.ratings=['24VDC','24VAC','230VAC'];
+  if(K.length)s+=txt(0,15.2,K.map(k=>k==='kl'?'ϑ':'PTC').join(' '),K.length===2?3.4:3.8,SK,700);return s;};}
+{const D=SDEF.smot,t2=D.terms,d2=D.draw;D.edit=[...D.edit,'pe'];D.def=Object.assign({},D.def,{pe:'0'});D.lbl=Object.assign({},D.lbl,{pe:'נקודת הארקה (PE)'});D.sel=Object.assign({},D.sel,{pe:[['0','בלי'],['1','כן']]});
+ D.terms=o=>{const T=t2(o);if(o.p.pe==='1')T.push([0,30,'PE']);return T;};
+ D.draw=o=>{let s=d2(o);if(o.p.pe==='1')s+=sL(0,20,0,24,1.3)+sL(-6,24,6,24,1.3)+sL(-3.5,26.5,3.5,26.5,1.3)+sL(-1.5,29,1.5,29,1.3);return s;};}
+SDEF.scoil.def.rating='230VAC';SDEF.scoil.ratings=['24VDC','24VAC','230VAC'];
 Object.assign(DEF,SDEF);
 /* ================= in the field: cables, trays, motors and pumps =================
    Drawn to scale like the rest of the panel (mm). */
@@ -6056,8 +6060,15 @@ function lyContextMenu(btn,e,x,y){const m=document.createElement('div');m.id='ly
  m.addEventListener('click',ev=>{const b=ev.target.closest('[data-lc]');if(!b)return;close();const act=b.dataset.lc;
   if(act==='rename')lyRename(btn,e);else if(act==='props')layEdit(e.id);else if(act==='del'){if(confirm('למחוק את הדף "'+e.name+'"? (השרטוט עצמו לא נמחק)'))layDel(e.id);buildLayTabs();}});
  setTimeout(()=>document.addEventListener('pointerdown',off,true),0);}
+function mdlContextMenu(d,x,y){const m=document.createElement('div');m.id='lyAddM';
+ m.innerHTML=`<button data-lc="add">＋ הוסף דף חדש</button>`;
+ Object.assign(m.style,{top:Math.round(y)+'px',left:Math.round(Math.min(x,innerWidth-170))+'px'});document.body.appendChild(m);menuFit(m,y);
+ const close=()=>{document.removeEventListener('pointerdown',off,true);m.parentNode&&m.parentNode.removeChild(m);},off=ev=>{if(!m.contains(ev.target))close();};
+ m.addEventListener('click',ev=>{const b=ev.target.closest('[data-lc]');if(!b)return;close();if(b.dataset.lc==='add')layAddBlank(d);});
+ setTimeout(()=>document.addEventListener('pointerdown',off,true),0);}
 let LYDRAG=null;
-$('lyTabs').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-ly]');if(!b)return;const ent=state.lays.find(x=>x.id===b.dataset.ly);if(!ent)return;e.preventDefault();lyContextMenu(b,ent,e.clientX,e.clientY);});
+$('lyTabs').addEventListener('contextmenu',e=>{const mb=e.target.closest('[data-mdl]');if(mb){e.preventDefault();mdlContextMenu(mb.dataset.mdl,e.clientX,e.clientY);return;}
+ const b=e.target.closest('[data-ly]');if(!b)return;const ent=state.lays.find(x=>x.id===b.dataset.ly);if(!ent)return;e.preventDefault();lyContextMenu(b,ent,e.clientX,e.clientY);});
 $('lyTabs').addEventListener('dragstart',e=>{const mb=e.target.closest('[data-mdl]');if(mb){LYDRAG={kind:'model',id:mb.dataset.mdl};e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',LYDRAG.id);}catch(_){}return;}
  const b=e.target.closest('[data-ly]');if(!b||!state.lays.some(x=>x.id===b.dataset.ly)){e.preventDefault();return;}LYDRAG={kind:'page',id:b.dataset.ly};e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',LYDRAG.id);}catch(_){}});
 $('lyTabs').addEventListener('dragover',e=>{if(!LYDRAG)return;if(LYDRAG.kind==='model'){if(e.target.closest('[data-mdl]'))e.preventDefault();return;}
@@ -6829,7 +6840,10 @@ function objCtxMenu(o,x,y){const m=document.createElement('div');m.id='lyAddM';
 svg.addEventListener('pointerleave',()=>{if(HOV){HOV=null;svg.style.cursor='';render();}});
 svg.addEventListener('pointerup',endPtr);svg.addEventListener('pointercancel',e=>{P.delete(e.pointerId);pinch=null;G=null;DROPR=null;});
 svg.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,Math.exp(-e.deltaY*.0015));},{passive:false});
-function zoomAt(cx,cy,f){if(shActive()&&shZoom(cx,cy,f))return;const r=svg.getBoundingClientRect();const s=Math.min(30,Math.max(.04,view.s*f));const wx=(cx-r.left-view.tx)/view.s,wy=(cy-r.top-view.ty)/view.s;view.s=s;view.tx=cx-r.left-wx*s;view.ty=cy-r.top-wy*s;applyView();}
+function zoomAt(cx,cy,f){const r=svg.getBoundingClientRect();
+ // scrolling over the sheet itself zooms only the drawing (free zoom); scrolling outside it zooms the whole page
+ if(shActive()){const S=shRect(),lx=cx-r.left,ly=cy-r.top,inside=S&&lx>=S.x&&lx<=S.x+S.w&&ly>=S.y&&ly<=S.y+S.h;if(!inside&&shZoom(cx,cy,f))return;}
+ const s=Math.min(30,Math.max(.04,view.s*f));const wx=(cx-r.left-view.tx)/view.s,wy=(cy-r.top-view.ty)/view.s;view.s=s;view.tx=cx-r.left-wx*s;view.ty=cy-r.top-wy*s;applyView();}
 function zoomCenter(f){const r=svg.getBoundingClientRect();zoomAt(r.left+(16+r.width-84)/2,(80+sheetTop())/2,f);}
 
 /* ================= bounds / fit ================= */
@@ -7663,7 +7677,7 @@ function toggleWN(){state.wnShow=state.wnShow?0:1;commit();renderNow();toast(sta
 function endDesc(p){if(!p||!p.r)return '—';const o=get(p.r);if(!o)return '?';const T=termsOf(o)[p.t],nm=o.p.tag||o.p.name||o.type,tl=T&&T[2]?String(T[2]):String(p.t+1);return `${nm}:${tl}`;}
 function wireRows(){return state.objs.filter(o=>o.type==='wire').map(w=>[w.p.wn||'',endDesc(w.pts[0]),endDesc(w.pts[w.pts.length-1]),(WCOL[w.p.color]||{}).n||w.p.color||'',w.p.sec?w.p.sec+' ממ"ר':'',(wireLen(w)/1000).toFixed(2)]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]),'he',{numeric:true}));}
 function termRows(){const TB=new Set(['tb','tbd','tbf','tbg','stb']),W=state.objs.filter(o=>o.type==='wire'),rows=[];
- state.objs.filter(o=>TB.has(o.type)).sort((a,b)=>String(a.p.tag||'').localeCompare(String(b.p.tag||''),'he',{numeric:true})||a.x-b.x).forEach(o=>{const T=termsOf(o);
+ state.objs.filter(o=>TB.has(o.type)).sort((a,b)=>{const oa=a.p.ord,ob=b.p.ord,ha=oa!=null&&oa!=='',hb=ob!=null&&ob!=='';if(ha&&hb&&+oa!==+ob)return +oa-+ob;if(ha!==hb)return ha?-1:1;return String(a.p.tag||'').localeCompare(String(b.p.tag||''),'he',{numeric:true})||a.x-b.x;}).forEach(o=>{const T=termsOf(o);
   T.forEach((t,i)=>{const con=[];W.forEach(w=>{[[0,w.pts.length-1],[w.pts.length-1,0]].forEach(([a,b])=>{const p=w.pts[a];if(p&&p.r===o.id&&p.t===i)con.push([endDesc(w.pts[b]),w.p.wn||'']);});});
    const strip=o.type==='tbg'||o.type==='stb'?o.p.tag||'':(o.type==='tbd'?'מהדק כפול':o.type==='tbf'?'מהדק פיוז':'מהדק'),term=o.type==='tbg'||o.type==='stb'?(t[2]||String(i+1)):(o.p.tag||'')+(o.type==='tbd'||o.type==='tbf'?' / '+(i+1):''),side=t[1]<0?'עליון':'תחתון';
    if(con.length)con.forEach(c=>rows.push([strip,term,side,c[0],c[1]]));else rows.push([strip,term,side,'—','']);});});return rows;}
