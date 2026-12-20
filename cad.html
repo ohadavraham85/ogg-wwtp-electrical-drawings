@@ -934,7 +934,9 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 /* ================= drawing helpers ================= */
 /* The terminals in a terminal block set: single-phase, three-phase, four and five pole. */
 const TBSETS={'M':['U','V','W'],'S':[''],'2':['1','2'],'DC':['+','−'],'1P':['L','N','PE'],'3P':['L1','L2','L3'],'4P':['L1','L2','L3','N'],'5P':['L1','L2','L3','N','PE']};
-const TBSET=o=>TBSETS[o.p.set]||TBSETS['5P'];
+// p.pins, when filled, overrides which pin sits in which physical position (e.g. "PE,N,L3,L2,L1" to
+// put the ground first) — same count as the "set" chosen, else it's ignored and the default order is used
+const TBSET=o=>{const base=TBSETS[o.p.set]||TBSETS['5P'],c=(o.p.pins||'').trim();if(!c)return base;const L=c.split(/[,\s]+/).filter(Boolean);return L.length===base.length?L:base;};
 function screw(x,y,r=4.2){const k=r*.62;return `<circle cx="${x}" cy="${y}" r="${r}" fill="#d4d4d4" stroke="#666" stroke-width=".6"/><path d="M${x-k} ${y-k}L${x+k} ${y+k}M${x+k} ${y-k}L${x-k} ${y+k}" stroke="#4a4a4a" stroke-width="${r*.22}"/>`;}
 function txt(x,y,s,size=4,fill='#333',w=400,anchor='middle',fam='Arial,Helvetica,sans-serif'){if(LODMIN&&size<LODMIN)return '';const fst=String(s).match(/[A-Za-z\u0590-\u05FF]/),rtl=!!fst&&/[\u0590-\u05FF]/.test(fst[0]);if(rtl&&anchor!=='middle')anchor=anchor==='start'?'end':'start';return `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" font-weight="${w}" text-anchor="${anchor}" dominant-baseline="central" font-family="${fam}"${rtl?' direction="rtl"':''}>${esc(s)}</text>`;}
 /* item 126: network ports — a part's draw calls PCP(x,y,n) for each port; netPorts() collects them (local → world) */
@@ -2328,7 +2330,7 @@ const DEF={
    if(two)s+=mk(cb+(y2-sr-1.4-cb)/2+.4,o.p.tag2,Math.max(4,y2-sr-2.2-cb));
    s+=mk(ct-(ct-(-(two?y2:y1)+sr+1.4))/2,o.p.tag,Math.max(4,ct-(-(two?y2:y1)+sr+1.4)-1.2));
    s+=screw(0,-y1,sr)+screw(0,y1,sr);if(two)s+=screw(0,-y2,sr)+screw(0,y2,sr);return s;}},
- tbg:{layer:4,rail:true,edit:['tag','set','ord'],def:{set:'5P',tag:'X1',ord:''},lbl:{ord:'סדר בטבלת מהדקים (ריק = אוטומטי)'},num:['ord'],size:o=>({w:TBSET(o).length*6.2,h:48}),
+ tbg:{layer:4,rail:true,edit:['tag','set','pins','ord'],def:{set:'5P',tag:'X1',pins:'',ord:''},lbl:{pins:'סדר הפינים (למשל PE,N,L3,L2,L1 — ריק = ברירת מחדל)',ord:'סדר בטבלת מהדקים (ריק = אוטומטי)'},num:['ord'],size:o=>({w:TBSET(o).length*6.2,h:48}),
   terms:o=>{const L=TBSET(o),w=L.length*6.2;return [...L.map((l,i)=>[r2(-w/2+3.1+i*6.2),-17,l]),...L.map((l,i)=>[r2(-w/2+3.1+i*6.2),17,''])];},
   draw:o=>{const L=TBSET(o),w=L.length*6.2;let s='';L.forEach((l,i)=>{const x=-w/2+3.1+i*6.2,k=l==='N'?'blue':l==='PE'?'pe':'grey',f=k==='blue'?'#3b6fd8':k==='pe'?'#f0c419':'#a7abb1';
    s+=`<rect x="${x-3.1}" y="-24" width="6.2" height="48" rx="1" fill="${f}" stroke="#4b4b4b" stroke-width=".45"/>`;
@@ -3178,7 +3180,7 @@ const SDEF={
  sbus:{layer:3,sld:true,resize:'len',minLen:40,edit:['tag','rating','len','tm'],def:{tag:'',rating:'3×400/230V 50Hz',len:300,tm:''},lbl:{tm:'סימון פאזות'},sel:{tm:[['','בלי'],['3','/// תלת-פאזי'],['4','//// + אפס'],['5','///// + אפס + הארקה']]},size:o=>({w:o.p.len,h:6}),
   terms:o=>sbusTerms(o.p.len),
   draw:o=>{const L=o.p.len;return `<rect x="${-L/2}" y="-3" width="${L}" height="6" fill="${SK}"/>`+txt(-L/2,-11,[o.p.tag,o.p.rating].filter(Boolean).join(' · '),8,SK,700,'start')+(+o.p.tm>=2?phTicks(L/2-20,0,0,+o.p.tm,8,1.8):'');}},
- stb:{layer:4,sld:true,edit:['tag','set','desc','tm','ord'],def:{set:'5P',tag:'X1',desc:'',tm:'',ord:''},lbl:{tm:'סימון פאזות',ord:'סדר בטבלת מהדקים (ריק = אוטומטי)'},sel:{tm:[['','בלי'],['3','/// תלת-פאזי'],['4','//// + אפס'],['5','///// + אפס + הארקה']]},num:['ord'],size:o=>({w:TBSET(o).length*20+20,h:40}),
+ stb:{layer:4,sld:true,edit:['tag','set','desc','tm','pins','ord'],def:{set:'5P',tag:'X1',desc:'',tm:'',pins:'',ord:''},lbl:{tm:'סימון פאזות',pins:'סדר הפינים (למשל PE,N,L3,L2,L1 — ריק = ברירת מחדל)',ord:'סדר בטבלת מהדקים (ריק = אוטומטי)'},sel:{tm:[['','בלי'],['3','/// תלת-פאזי'],['4','//// + אפס'],['5','///// + אפס + הארקה']]},num:['ord'],size:o=>({w:TBSET(o).length*20+20,h:40}),
   terms:o=>{const L=TBSET(o),w=L.length*20+20;return [...L.map((l,i)=>[-w/2+20+i*20,-20,l]),...L.map((l,i)=>[-w/2+20+i*20,20,''])];},
   draw:o=>{const L=TBSET(o),w=L.length*20+20;let s='';L.forEach((l,i)=>{const x=-w/2+20+i*20;s+=sL(x,-20,x,-4.5,1.6)+sL(x,4.5,x,20,1.6)+sC(x,0,4.5,'#fff',1.6)+sL(x-4.6,4.6,x+4.6,-4.6,1.4)+(l?txt(x+2.5,-14,l,5.5,SK,700,'start'):'');});
    if(+o.p.tm>=2)L.forEach((l,i)=>{s+=phTicks(-w/2+20+i*20,13,Math.PI/2,+o.p.tm,3.6,1.2);});
