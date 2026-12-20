@@ -4836,16 +4836,19 @@ function setSaveSt(k){try{docNamePush();}catch(e){}const el=$('saveSt');if(!el)r
  const disk='<svg viewBox="0 0 24 24"><path d="M4 3h13l3 3v15H4z"/><path d="M8 3v5h8V3M7 21v-7h10v7"/></svg>',cloud='<svg viewBox="0 0 24 24"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 10.1 4 4 0 0 0 7 18z"/></svg>';
  el.style.display='';el.className='svst';el.innerHTML=disk+cloud+(k==='saving'?'<span class="svdot"></span>':k==='error'?'<b>!</b>':'');el.dataset.k=k;el.title=txt.replace(/^[^ ]+ /,'')+' — '+ttl;el.setAttribute('aria-label',el.title);}
 function scheduleSave(){if(!SH)return;if(lastSaved!==null&&JSON.stringify(state)===lastSaved){if(!saveT&&!saving)setSaveSt('saved');return;}clearTimeout(saveT);setSaveSt('pending');saveT=setTimeout(doAutoSave,1800);}
-function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;return doAutoSave();}}
+async function flushSave(){for(let i=0;saving&&i<100;i++)await new Promise(r=>setTimeout(r,100));if(saveT){clearTimeout(saveT);saveT=null;return doAutoSave();}}
 async function doAutoSave(){saveT=null;if(!cloudId&&state.tpl){if(state.tpl===tplHash()){setSaveSt('pending');return;}delete state.tpl;}dwgFix();if(!state.dwgno&&state.objs.length&&!saving){try{await ensureDwgNo();}catch(e){}}const data=JSON.stringify(state);if(data===lastSaved){setSaveSt('saved');return;}if(saving){scheduleSave();return;}saving=true;setSaveSt('saving');
- try{if(cloudId){const d=await SH.info(cloudId),me=SH.me();
-   const asCopy=async(by)=>{const nd=await SH.save({name:state.name+' (עותק)',data,parts:partsCount()});setCloud(nd.id);cloudStamp=nd.updatedAt;state.name=nd.name;toast(me&&by&&by!==me.label?`${by} ערך את הלוח הזה במקביל — השינויים שלך נשמרו כעותק`:'הלוח נערך גם במכשיר אחר — השינויים מכאן נשמרו כעותק, כדי שלא יימחק כלום');};
-   if(d&&cloudStamp&&String(d.updatedAt)>String(cloudStamp)){const r0=await SH.load(cloudId);if(r0&&r0.data===data){cloudStamp=d.updatedAt;}else await asCopy(d.updatedBy);}
+ /* item 133: id, name and stamp are taken together with the data, so a drawing opened while this save waits for the server is never written over by the previous one */
+ const id0=cloudId,nm0=state.name,st0=cloudStamp,same=()=>cloudId===id0;
+ try{if(id0){const d=await SH.info(id0),me=SH.me();
+   const asCopy=async(by)=>{const nd=await SH.save({name:nm0+' (עותק)',data,parts:partsCount()});if(!same())return;setCloud(nd.id);cloudStamp=nd.updatedAt;state.name=nd.name;toast(me&&by&&by!==me.label?`${by} ערך את הלוח הזה במקביל — השינויים שלך נשמרו כעותק`:'הלוח נערך גם במכשיר אחר — השינויים מכאן נשמרו כעותק, כדי שלא יימחק כלום');};
+   if(d&&st0&&String(d.updatedAt)>String(st0)){const r0=await SH.load(id0);if(r0&&r0.data===data){if(same())cloudStamp=d.updatedAt;}else await asCopy(d.updatedBy);}
    else if(!d&&SH.fresh&&!SH.fresh()){saving=false;setSaveSt('pending');saveT=setTimeout(doAutoSave,4000);return;} // the list is not in from the server yet: wait, don't make a duplicate
-   else{let nd;try{nd=await SH.save({id:cloudId,base:cloudStamp||'',name:state.name,data,parts:partsCount()});}catch(e){if(e&&e.code==='conflict'){await asCopy(e.server&&e.server.updatedBy);nd=null;}else throw e;}
-    if(nd){if(nd.id!==cloudId)setCloud(nd.id);cloudStamp=nd.updatedAt;LAST_SAVE_PENDING=!!nd.pending;}}}
-  else{const nd=await SH.save({name:state.name,data,parts:partsCount()});setCloud(nd.id);cloudStamp=nd.updatedAt;LAST_SAVE_PENDING=!!nd.pending;toast(nd.pending?'אין חיבור לשרת — הלוח יישלח לתיקייה המשותפת כשיחזור החיבור':'הלוח נשמר אוטומטית בתיקייה המשותפת');}
+   else{let nd;try{nd=await SH.save({id:id0,base:st0||'',name:nm0,data,parts:partsCount()});}catch(e){if(e&&e.code==='conflict'){await asCopy(e.server&&e.server.updatedBy);nd=null;}else throw e;}
+    if(nd&&same()){if(nd.id!==cloudId)setCloud(nd.id);cloudStamp=nd.updatedAt;LAST_SAVE_PENDING=!!nd.pending;}}}
+  else{const nd=await SH.save({name:nm0,data,parts:partsCount()});if(!same()){saving=false;return;}setCloud(nd.id);cloudStamp=nd.updatedAt;LAST_SAVE_PENDING=!!nd.pending;toast(nd.pending?'אין חיבור לשרת — הלוח יישלח לתיקייה המשותפת כשיחזור החיבור':'הלוח נשמר אוטומטית בתיקייה המשותפת');}
   LAST_SAVE_ERR='';
+  if(!same())return;
   lastSaved=data;baseStore();setSaveSt(JSON.stringify(state)===data?'saved':'pending');if(JSON.stringify(state)!==data)scheduleSave();if(LAST_SAVE_PENDING)setSaveSt('pending');}
  catch(e){setSaveSt('error');localBackup(data);
   const why=e&&e.code==='too-big'?`הלוח גדול מדי לשמירה בענן (${Math.round((e.size||0)/1024)} KB, המקסימום כ־1000 KB) — הקטן או הסר תמונות רקע. עותק נשמר במכשיר.`:e&&e.code==='permission-denied'?'השרת סירב לשמור (אין הרשאה) — עותק נשמר במכשיר.':'השמירה בענן נכשלה — עותק נשמר במכשיר. נסה שוב בעוד רגע.';
