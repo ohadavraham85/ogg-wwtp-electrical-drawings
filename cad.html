@@ -1724,6 +1724,25 @@ function vpDraw(o,front){const g=vpG(o),{W,H,P,y0,S}=g,x0=-W/2;let s='';
  if(o.p.tag)s+=txt(0,y0-Math.max(16,W*.012),o.p.tag,Math.max(26,Math.min(48,W*.02)),'currentColor',600);
  return s;}
 const vpClosed=o=>vpG(o).S.some(z=>z.fm&&z.fm!=='none');
+/* item 131: drag handles on a selected drive cabinet — bars on the lines between the top / middle / bottom cells
+   (data-vph="i,ht|hb") and between sections (data-vpv="i"); the neighbour cell / section gives up the same amount,
+   so the total height / width stay; Shift drags every section's line together; live sizes while dragging. */
+const VP_MIN=200,VP_MINW=300;
+function vpHandles(o){const g=vpG(o),r=9/view.s,k=1/view.s;let s='';const P=(lx,ly)=>fromLocal(o,lx,ly);
+ const bar=(attr,lx,ly,hor,tip)=>{const [x,y]=P(lx,ly),L=r*3.2,T=r*.9;return `<g ${attr} style="cursor:${hor?'ns-resize':'ew-resize'}"><title>${tip}</title><rect x="${x-(hor?L:T*2.2)}" y="${y-(hor?T*2.2:L)}" width="${hor?2*L:T*4.4}" height="${hor?T*4.4:2*L}" fill="transparent"/><rect x="${x-(hor?L:T/2)}" y="${y-(hor?T/2:L)}" width="${hor?2*L:T}" height="${hor?T:2*L}" rx="${T/2}" fill="#3b82f6" stroke="#fff" stroke-width="${r*.22}"/></g>`;};
+ g.S.forEach((z,i)=>{const cx=(z.x0+z.x1)/2;
+  s+=bar(`data-vph="${i},ht"`,cx,g.y0+z.ht,1,'גרור כדי לשנות את גובה התא העליון (Shift — בכל השדות)');
+  s+=bar(`data-vph="${i},hb"`,cx,g.y0+g.H-z.hb,1,'גרור כדי לשנות את גובה התא התחתון (Shift — בכל השדות)');
+  if(i)s+=bar(`data-vpv="${i}"`,z.x0,g.y0+g.H/2,0,'גרור כדי לשנות את רוחב השדות משני הצדדים');});
+ if(G&&G.o===o&&(G.mode==='vph'||G.mode==='vpv')){const pill=(lx,ly,t)=>{const [x,y]=P(lx,ly),f=13*k,w=t.length*f*.62+f;return `<g pointer-events="none"><rect x="${x-w/2}" y="${y-f*.85}" width="${w}" height="${f*1.7}" rx="${f*.4}" fill="#111" stroke="#f59e0b" stroke-width="${f*.1}"/><text x="${x}" y="${y}" font-size="${f}" fill="#fbbf24" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="Arial" direction="ltr">${t}</text></g>`;};
+  g.S.forEach((z,i)=>{const cx=(z.x0+z.x1)/2,mh=g.H-z.ht-z.hb;
+   if(G.mode==='vph'&&(G.all||i===G.i)){s+=pill(cx,g.y0+z.ht/2,Math.round(z.ht)+' מ"מ')+pill(cx,g.y0+z.ht+mh/2,Math.round(mh)+' מ"מ')+pill(cx,g.y0+g.H-z.hb/2,Math.round(z.hb)+' מ"מ');}
+   if(G.mode==='vpv'&&(i===G.i||i===G.i-1))s+=pill(cx,g.y0+g.H*.12,Math.round(z.w)+' מ"מ');});}
+ return s;}
+function vpDrag(o,lx,ly,all){const g=vpG(o),S=o.p.secs,st=v=>Math.round(v/10)*10;
+ if(G.mode==='vph'){const rel=ly-g.y0;(all?S.map((_,i)=>i):[G.i]).forEach(i=>{const z=S[i];
+   if(G.k==='ht')z.ht=Math.max(0,Math.min(g.H-z.hb-VP_MIN,st(rel)));else z.hb=Math.max(0,Math.min(g.H-z.ht-VP_MIN,st(g.H-rel)));});}
+ else{const a=S[G.i-1],b=S[G.i],x0=g.S[G.i-1].x0,sum=a.w+b.w;let nw=st(lx-x0);nw=Math.max(VP_MINW,Math.min(sum-VP_MINW,nw));a.w=nw;b.w=sum-nw;}}
 function vpDialog(o,tmp){tmp=tmp||JSON.parse(JSON.stringify(Object.assign({},o.p,{secs:vpSecs(o)})));
  const sel_=(f,opts,v)=>`<select data-f="${f}">${opts.map(([a,b])=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${b}</option>`).join('')}</select>`,num=(f,v,min,max)=>`<input data-f="${f}" type="number" dir="ltr" min="${min}" max="${max}" step="10" value="${v}">`,FR=Object.entries(VPF),L=t=>`<span class="hint" style="margin:0">${t}</span>`;
  let h=`<div class="fld"><label>שם</label><input id="v_name" value="${esc(tmp.name||'')}"></div><div class="fld"><label>שלט מעל הלוח</label><input id="v_tag" value="${esc(tmp.tag||'')}"></div>
@@ -4265,6 +4284,7 @@ function handlesSVG(){const o=sel&&get(sel);if(!o||o.type==='wire'||o.locked||wi
   return s;}
  if(o.type==='wcard'){const r=9/view.s,{h}=sizeOf(o),[x,y]=fromLocal(o,0,-h/2-r*1.6);let s=`<g data-cl="1" style="cursor:ns-resize"><title>גרור כדי להאריך או לקצר את הכבל</title><circle cx="${x}" cy="${y}" r="${r*2}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${r}" fill="#ff8c00" stroke="#fff" stroke-width="${r*.28}"/><path d="M${x} ${y-r*.55}v${r*1.1}M${x-r*.35} ${y-r*.25}l${r*.35} ${-r*.3}l${r*.35} ${r*.3}M${x-r*.35} ${y+r*.25}l${r*.35} ${r*.3}l${r*.35} ${-r*.3}" fill="none" stroke="#000" stroke-width="${r*.18}" stroke-linecap="round"/></g>`;
   if(G&&G.mode==='cl'){const t=`${(Math.max(+o.p.cl||0,CABLEN[o.type])/1000).toFixed(2)} מ'`;s+=`<g pointer-events="none" transform="translate(${x+r*2} ${y})"><rect x="0" y="${-r*1.1}" width="${r*6.4}" height="${r*2.2}" rx="${r*.4}" fill="#000" stroke="#ff8c00" stroke-width="${r*.15}"/><text x="${r*3.2}" y="0" font-size="${r*1.3}" fill="#ffb340" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="Arial">${t}</text></g>`;}return s;}
+ if(o.type==='vfdcab')return vpHandles(o);
  if(o.type==='shpoly'){const r=9/view.s;return (o.p.pts||[]).map(([lx,ly],i)=>{const [x,y]=fromLocal(o,lx,ly);return `<g data-spv="${i}" style="cursor:move"><title>גרור כדי להאריך / לקצר</title><circle cx="${x}" cy="${y}" r="${r*2}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${r}" fill="#3b82f6" stroke="#fff" stroke-width="${r*.28}"/></g>`;}).join('');}
  let pre='';if(o.type==='callout'){const r=9/view.s,[x,y]=ctTip(o);pre=`<g data-tip="1" style="cursor:move"><circle cx="${x}" cy="${y}" r="${r*2}" fill="transparent"/><circle cx="${x}" cy="${y}" r="${r}" fill="#ff8c00" stroke="#fff" stroke-width="${r*.28}"/></g>`;}
  if(!D.resize)return pre;const {w,h}=sizeOf(o),r=10/view.s;
@@ -6490,6 +6510,7 @@ svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);P.set(
  const dEl=e.target.closest('[data-dim]');if(dEl){G.dim=dEl.dataset.dim;return;}
  const hEl=e.target.closest('[data-h]'),so=sel&&get(sel);
  const cutEl=e.target.closest('[data-cut]');if(cutEl&&so&&!so.locked&&!globalLock){cutToggle(so,cutEl.dataset.cut);G.mode='cutx';return;}
+ {const vh=e.target.closest('[data-vph],[data-vpv]');if(vh&&so&&so.type==='vfdcab'&&!so.locked&&!globalLock){so.p.secs=JSON.parse(JSON.stringify(vpSecs(so)));G.o=so;G.all=e.shiftKey;if(vh.dataset.vph){const [i,k]=vh.dataset.vph.split(',');G.mode='vph';G.i=+i;G.k=k;}else{G.mode='vpv';G.i=+vh.dataset.vpv;}return;}}
  const spEl=e.target.closest('[data-spv]');if(spEl&&so&&so.type==='shpoly'&&!so.locked&&!globalLock){G.mode='spv';G.o=so;G.i=+spEl.dataset.spv;return;}
  const cpEl=e.target.closest('[data-cp],[data-cm]');if(cpEl&&so&&(so.type==='cable'||isPipe(so)||CABRT[so.type])&&!so.locked&&!wireMode&&!globalLock){so.p.route=cabRoute(so).map(p=>({...p}));let i;
   if(cpEl.dataset.cm!==undefined){const [wx,wy]=toWorld(e.clientX,e.clientY),[lx,ly]=toLocal(so,wx,wy);i=+cpEl.dataset.cm+1;so.p.route.splice(i,0,{x:r2(lx),y:r2(ly)});G.added=1;}else i=+cpEl.dataset.cp;
@@ -6548,6 +6569,7 @@ svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)&&measMode&&e.point
   o.p.off=r2(G.off0+d);{const md=mdMode(o.p.mode,...mdPt(o.p.a),...mdPt(o.p.b)),[ax,ay]=mdPt(o.p.a),[bx,by]=mdPt(o.p.b),base=md==='h'?(ay+by)/2:(ax+bx)/2,t=dimSnap(md==='h'?'y':'x',base+o.p.off,o);if(t!==null)o.p.off=r2(t-base);}render();}
  else if(G.mode==='qwire'){const [x,y]=toWorld(e.clientX,e.clientY);G.cur=[x,y];{const fo=get(G.from.r),inb=fo&&SELF_WIRE.has(fo.type);G.to=termAt(x,y,qRad('snap',e.pointerType!=='mouse'),G.from.r,inb?G.from.t:null);}render();}
  else if(G.mode==='resize'){const [wx,wy]=toWorld(e.clientX,e.clientY);doResize(G,wx,wy);render();}
+ else if(G.mode==='vph'||G.mode==='vpv'){const o=G.o,[wx,wy]=toWorld(e.clientX,e.clientY),[lx,ly]=toLocal(o,wx,wy);G.all=G.all||e.shiftKey;vpDrag(o,lx,ly,G.all);G.moved=true;render();}
  else if(G.mode==='spv'){const o=G.o,i=G.i,[wx,wy]=toWorld(e.clientX,e.clientY);let [lx,ly]=toLocal(o,wx,wy);o.p.pts[i]=[r2(gs(lx)),r2(gs(ly))];G.moved=true;render();}
  else if(G.mode==='cpt'&&CABRT[G.o.type]&&G.i===0){}
  else if(G.mode==='cpt'){const o=G.o,R=o.p.route,i=G.i,[wx,wy]=toWorld(e.clientX,e.clientY);let [lx,ly]=toLocal(o,wx,wy);const th=10/view.s;
@@ -6745,6 +6767,7 @@ function endPtr(e){if(!P.has(e.pointerId))return;P.delete(e.pointerId);
  if(g.mode==='mdoff'){GUIDES=[];if(g.moved){commit();renderNow();updateBar();}else{const now=Date.now(),dbl=LASTTAP.id===g.id&&now-LASTTAP.t<450&&Math.hypot(e.clientX-LASTTAP.x,e.clientY-LASTTAP.y)<24;LASTTAP={id:g.id,t:dbl?0:now,x:e.clientX,y:e.clientY};select(g.id,g.add);if(dbl&&get(g.id))mdQuick(get(g.id));}return;}
  if(DROPFULL&&g.mode==='drag'&&g.moved)toast('אין מקום פנוי בפס הזה לרכיב — פנה מקום או הארך את הפס');DROPR=null;DROPFULL=false;if(PORTHIT){PORTHIT=null;render();}if(GUIDES.length||DDIMS){GUIDES=[];DDIMS=null;render();}
  if(g.mode==='cutx')return;
+ if(g.mode==='vph'||g.mode==='vpv'){if(g.moved){const o=g.o;o.p.w=o.p.secs.reduce((a,z)=>a+(+z.w),0);o.p.ns=o.p.secs.length;commit();renderNow();if(pMode==='props'&&sel===o.id)try{vpDialog(o);}catch(_){}toast(g.mode==='vph'?'גובה התאים עודכן':'רוחב השדות עודכן');}else renderNow();return;}
  if(g.mode==='spv'){if(g.moved){commit();renderNow();toast('הקו נערך');}else renderNow();return;}
  if(g.mode==='cpt'){CGUIDE=[];PORTHIT=null;const o=g.o,R=o.p.route;if(!g.moved){if(g.added){R.splice(g.i,1);}else if(g.i>0&&g.i<R.length-1){R.splice(g.i,1);toast('הכיפוף הוסר');}else{renderNow();return;}}
   if(CABRT[o.type])o.p.cl=Math.round((CABLEN[o.type]||0)+senLen(o));else cabRecentre(o);commit();renderNow();updateBar();return;}
