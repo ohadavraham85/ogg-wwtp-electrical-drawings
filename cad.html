@@ -1734,7 +1734,7 @@ const vpClosed=o=>vpG(o).S.some(z=>[z.ft||'cover',z.fm,z.fb||'door'].some(k=>k&&
 /* item 131: drag handles on a selected drive cabinet — bars on the lines between the top / middle / bottom cells
    (data-vph="i,ht|hb") and between sections (data-vpv="i"); the neighbour cell / section gives up the same amount,
    so the total height / width stay; Shift drags every section's line together; live sizes while dragging. */
-const VP_MIN=200,VP_MINW=300;
+const VP_MIN=200,VP_MINW=300,VP_MINF=60;
 function vpHandles(o){const g=vpG(o),r=9/view.s,k=1/view.s;let s='';const P=(lx,ly)=>fromLocal(o,lx,ly),drag=G&&G.o===o&&(G.mode==='vph'||G.mode==='vpv');
  const bar=(attr,lx,ly,hor,tip)=>{const [x,y]=P(lx,ly),L=r*3.2,T=r*.9;return `<g ${attr} style="cursor:${hor?'ns-resize':'ew-resize'}"><title>${tip}</title><rect x="${x-(hor?L:T*2.2)}" y="${y-(hor?T*2.2:L)}" width="${hor?2*L:T*4.4}" height="${hor?T*4.4:2*L}" fill="transparent"/><rect x="${x-(hor?L:T/2)}" y="${y-(hor?T/2:L)}" width="${hor?2*L:T}" height="${hor?T:2*L}" rx="${T/2}" fill="#3b82f6" stroke="#fff" stroke-width="${r*.22}"/></g>`;};
  const guide=(ax,ay,bx,by)=>{const [x1,y1]=P(ax,ay),[x2,y2]=P(bx,by);return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#3b82f6" stroke-width="${1.4*k}" stroke-dasharray="${6*k} ${4*k}" pointer-events="none"/>`;};
@@ -1754,7 +1754,7 @@ function vpHandles(o){const g=vpG(o),r=9/view.s,k=1/view.s;let s='';const P=(lx,
 function vpDrag(o,lx,ly,one){const g=vpG(o),S=o.p.secs,st=v=>Math.round(v/10)*10;
  if(G.mode==='vph'){const rel=ly-g.y0;(one?[G.i]:S.map((_,i)=>i)).forEach(i=>{const z=S[i],c=g.S[i];
    if(G.k==='ht')z.fht=Math.max(0,Math.min(g.H-c.fhb-VP_MIN,st(rel)));else z.fhb=Math.max(0,Math.min(g.H-c.fht-VP_MIN,st(g.H-rel)));});}
- else{S.forEach((z,i)=>z.fw=g.S[i].fw);const a=S[G.i-1],b=S[G.i],x0=g.S[G.i-1].fx0,sum=a.fw+b.fw;let nw=st(lx-x0);nw=Math.max(VP_MINW,Math.min(sum-VP_MINW,nw));a.fw=nw;b.fw=sum-nw;}}
+ else{S.forEach((z,i)=>z.fw=g.S[i].fw);const a=S[G.i-1],b=S[G.i],x0=g.S[G.i-1].fx0,sum=a.fw+b.fw;let nw=st(lx-x0);nw=Math.max(VP_MINF,Math.min(sum-VP_MINF,nw));a.fw=nw;b.fw=sum-nw;}}
 function vpDialog(o,tmp){tmp=tmp||JSON.parse(JSON.stringify(Object.assign({},o.p,{secs:vpSecs(o)})));
  const sel_=(f,opts,v)=>`<select data-f="${f}">${opts.map(([a,b])=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${b}</option>`).join('')}</select>`,num=(f,v,min,max)=>`<input data-f="${f}" type="number" dir="ltr" min="${min}" max="${max}" step="10" value="${v}">`,FR=Object.entries(VPF),L=t=>`<span class="hint" style="margin:0">${t}</span>`;
  let h=`<div class="fld"><label>שם</label><input id="v_name" value="${esc(tmp.name||'')}"></div><div class="fld"><label>שלט מעל הלוח</label><input id="v_tag" value="${esc(tmp.tag||'')}"></div>
