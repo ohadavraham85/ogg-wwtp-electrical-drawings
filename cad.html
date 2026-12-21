@@ -6030,8 +6030,10 @@ function shFit(){const R=layoutRect(),S=shRect();if(!R||!S)return false;const o=
    content with it, by the same factor) — the print scale (1:n) stays exactly as it was, only the on-screen
    size changes, same as zooming a map; the point under the pointer stays under the pointer */
 let PGZ=1;
+/* item 151: the smallest zoom — low enough for a site-wide drawing on one A3 page (~1:2000) */
+const VMIN=.002;
 function pageZoom(cx,cy,f){PGZ=Math.min(3,Math.max(.3,PGZ*f));
- const r=svg.getBoundingClientRect(),wx=(cx-r.left-view.tx)/view.s,wy=(cy-r.top-view.ty)/view.s,s=Math.min(30,Math.max(.04,view.s*f));
+ const r=svg.getBoundingClientRect(),wx=(cx-r.left-view.tx)/view.s,wy=(cy-r.top-view.ty)/view.s,s=Math.min(30,Math.max(VMIN,view.s*f));
  view.s=s;view.tx=cx-r.left-wx*s;view.ty=cy-r.top-wy*s;applyView();}
 /* ＋ : a blank page right away, beside what is already drawn in this document */
 function layAddBlank(d0){laySync();let d=d0||curDoc();if(d==='both')d='panel';if(curDoc()!==d)switchDoc(d);const [,lk,ok]=LAYDOC.find(x=>x[0]===d),prev=state[lk]||{paper:'A3',orient:'L',scale:SHDEFN[d]};
@@ -6613,7 +6615,7 @@ svg.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button===2)
 svg.addEventListener('pointermove',e=>{if(!P.has(e.pointerId)&&measMode&&e.pointerType==='mouse'){const [x,y]=toWorld(e.clientX,e.clientY);if(measMode==='smart'){MS.sm=smartAt(x,y);render();return;}if(measMode==='tape'){if(MS.a&&!MS.frozen)MS.cur=tapeAt(MS.a,x,y);else MS.hov=mdSnap(x,y);render();return;}MS.hov=measMode==='obj'?mdSnap(x,y):mdPick(x,y);if(MS.a)MS.cur=MS.hov;render();return;}if(!P.has(e.pointerId)){if(e.pointerType==='mouse'&&QW()){const [x,y]=toWorld(e.clientX,e.clientY),h=termAt(x,y,qRad('press',false));
    if((h&&(!HOV||HOV.r!==h.r||HOV.t!==h.t))||(!h&&HOV)){HOV=h;svg.style.cursor=h?'crosshair':'';render();}}return;}P.set(e.pointerId,{x:e.clientX,y:e.clientY});
  if(pinch&&P.size>=2){const [a,b]=[...P.values()];const d=Math.hypot(a.x-b.x,a.y-b.y),cx=(a.x+b.x)/2,cy=(a.y+b.y)/2;const r=svg.getBoundingClientRect();
-  const s=Math.min(30,Math.max(.04,pinch.v.s*d/pinch.d));const wx=(pinch.cx-r.left-pinch.v.tx)/pinch.v.s,wy=(pinch.cy-r.top-pinch.v.ty)/pinch.v.s;
+  const s=Math.min(30,Math.max(VMIN,pinch.v.s*d/pinch.d));const wx=(pinch.cx-r.left-pinch.v.tx)/pinch.v.s,wy=(pinch.cy-r.top-pinch.v.ty)/pinch.v.s;
   view.s=s;view.tx=cx-r.left-wx*s;view.ty=cy-r.top-wy*s;applyView();return;}
  if(G&&G.mode==='ink'&&e.pointerType==='pen'&&((e.buttons&2)||(e.buttons&32))){G.mode='erase';G.n=0;INKDRAFT=null;}
  if(G&&(G.mode==='ink'||G.mode==='erase')){if(G.mode==='ink'){const [wx,wy]=toWorld(e.clientX,e.clientY),L=INKDRAFT[INKDRAFT.length-1];if(Math.hypot(wx-L[0],wy-L[1])*view.s>=2){INKDRAFT.push([r2(wx),r2(wy)]);render();}}else{const [wx,wy]=toWorld(e.clientX,e.clientY);G.n+=inkErase(wx,wy);}return;}
@@ -6900,7 +6902,7 @@ function zoomAt(cx,cy,f){const r=svg.getBoundingClientRect();
  // scrolling over the sheet itself zooms only the drawing (free zoom, same print scale); scrolling outside it
  // zooms the whole page (its on-screen size grows/shrinks too), continuously, via pageZoom
  if(shActive()){const S=shRect();if(S){const lx=cx-r.left,ly=cy-r.top,inside=lx>=S.x&&lx<=S.x+S.w&&ly>=S.y&&ly<=S.y+S.h;if(!inside){pageZoom(cx,cy,f);return;}}}
- const s=Math.min(30,Math.max(.04,view.s*f));const wx=(cx-r.left-view.tx)/view.s,wy=(cy-r.top-view.ty)/view.s;view.s=s;view.tx=cx-r.left-wx*s;view.ty=cy-r.top-wy*s;applyView();}
+ const s=Math.min(30,Math.max(VMIN,view.s*f));const wx=(cx-r.left-view.tx)/view.s,wy=(cy-r.top-view.ty)/view.s;view.s=s;view.tx=cx-r.left-wx*s;view.ty=cy-r.top-wy*s;applyView();}
 function zoomCenter(f){const r=svg.getBoundingClientRect();zoomAt(r.left+(16+r.width-84)/2,(80+sheetTop())/2,f);}
 
 /* ================= bounds / fit ================= */
@@ -6920,7 +6922,7 @@ function shFitDrawing(){const R=layoutRect(),e=pageExt(),a=layActive(),lay=a&&st
  laySet(lay,{scale:n});const [,lk]=LAYDOC.find(x=>x[0]===curDoc());if(state[lk])state[lk].scale=n;placeOnSheet(e);laySync();commit();buildLayTabs();return shFit();}
 function fit(){if(shActive()&&!SHHIDE&&shFit())return;const r=svg.getBoundingClientRect(),e0=viewExt();let e=e0;if(e0&&showAxes){const o=ORG();e={x0:Math.min(e0.x0,o.x-30),y0:Math.min(e0.y0,o.y-30),x1:Math.max(e0.x1,o.x+30),y1:Math.max(e0.y1,o.y+30)};}if(!e){view.s=1;view.tx=r.width/2;view.ty=r.height/2;applyView();return;}
  const top=topBottom()+(ACAD?24:64),bot=sheetTop()-(ACAD?20:36),left=44,right=r.width-24-(ACAD?acDockW():0),aw=right-left,ah=bot-top,b={x:e.x0,y:e.y0,w:e.x1-e.x0,h:e.y1-e.y0};
- view.s=Math.min(30,Math.max(.04,Math.min(aw/(b.w+20),ah/(b.h+20))));view.tx=left+aw/2-(b.x+b.w/2)*view.s;view.ty=top+ah/2-(b.y+b.h/2)*view.s;applyView();}
+ view.s=Math.min(30,Math.max(VMIN,Math.min(aw/(b.w+20),ah/(b.h+20))));view.tx=left+aw/2-(b.x+b.w/2)*view.s;view.ty=top+ah/2-(b.y+b.h/2)*view.s;applyView();}
 
 /* ================= top bar actions ================= */
 $('bDel').onclick=deleteSelected;
