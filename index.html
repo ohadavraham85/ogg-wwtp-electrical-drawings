@@ -235,11 +235,11 @@ html.uil #topbar .tbWho,html.uil #topbar .tbClock{color:var(--mut)}html.uil #top
 <script src="vendor/firebase/firebase-firestore-compat.js"></script>
 <script>
 'use strict';
-const VERSION = 414;
+const VERSION = 415;
 // Shown at the bottom of the sign-in screen, and as a popup the first time this
 // version runs on a device — update this string whenever VERSION is bumped, to a
 // short line describing what changed.
-const WHATS_NEW = 'לוח ממירי תדר: הגרירה משנה רק את הדלתות והמכסים, לכל הרוחב (Shift — שדה אחד), והמבנה שמאחור נשאר; תיקון: לחיצה על שרטוט במסך הבית לא פותחת יותר שרטוט אחר';
+const WHATS_NEW = 'נעילת דף: השרטוט נשאר במקומו ובקנה המידה שלו בתוך המסגרת, וממשיכים לערוך; הסימון של רכיב נעול כבר לא מודפס';
 const LAST_VER_KEY = 'ohadcad-last-seen-version';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
