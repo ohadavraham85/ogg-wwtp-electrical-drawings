@@ -4090,6 +4090,55 @@ const LIB=[
     {g:'סמלים',items:[['sock','שקע'],['sock3','שקע תלת־פאזי'],['sw','מפסק / מתג'],['light','גוף תאורה'],['lightf','גוף תאורה לד ארוך'],['emerg','תאורת חירום'],['jb','קופסת חיבורים'],['pbs','עמדת לחצנים'],['estop','לחצן חירום'],['mot','מנוע (סמל)'],['smoke','גלאי עשן'],['pnl','לוח חשמל (סמל)']].map(([k,n])=>({t:'tsym',n,p:{sk:k}}))},
     {g:'עמודי תאורה',items:[{t:'tpole',n:'עמוד תאורה 4 מ\' עם פרוז׳קטור',p:{ph:'4'}},{t:'tpole',n:'עמוד תאורה 6 מ\' עם 2 פרוז׳קטורים',p:{ph:'6'}},{t:'tpole',n:'עמוד תאורה 8 מ\' עם 4 פרוז׳קטורים',p:{ph:'8'}},{t:'tpole',n:'עמוד תאורה 10 מ\' — 2 זרועות עם פרוז׳קטורים',p:{ph:'10',parm:'double'}},{t:'tpole',n:'עמוד תאורה 8 מ\' — פנס רחוב',p:{ph:'8',parm:'single',phead:'street'}},{t:'tpole',n:'עמוד תאורה 12 מ\' — 2 פנסי רחוב',p:{ph:'12',parm:'double',phead:'street'}},{t:'ttray',n:'קו חיבור בין עמודים (עם כיתוב)',p:{tk:'cable',tw:40,len:3000}}]},
     {g:'טקסט וסימון',items:[{t:'legend',n:'מקרא בהיטל',p:{fs:450}},{t:'tnorth',n:'חץ צפון'},{t:'tnorth',n:'מצפן (N E S W)',p:{kind:'rose'}},{t:'label',n:'כיתוב בהיטל',p:{text:'כיתוב',fs:150}},{t:'callout',n:'הערה עם חץ בהיטל',p:{text:'הערה',fs:120,tx:-600,ty:-400}}]}]});})();
+/* item 153: smart panel / plan library — one item per part type in each group; the other sizes / models become
+   presets ("דגם / גודל" in the properties, PRESETS[type]) and stay findable in the library search (LIBX) */
+const PRESETS={},LIBX=[];
+const PRE_KEEP=new Set(['shline','shpoly','shrect','shellipse','tsym','label','callout','legend']); /* drawing tools / plan symbols stay one per kind */
+const PRE_NM={cabinet:'ארון עומד',vfdcab:'לוח ממירי תדר',enclosure:'לוח קיר',pillar:'פילר',hbox:'לוח ביתי מודולרי',cibox:'קופסת CI',partition:'מחיצת פח',gland:'אנטיגרון',cutdin:'פתח למאמ"תים',cutmccb:'פתח למפסק כוח',qr:'קוד QR',nplate:'שלט לוח',rail:'פס DIN',duct:'תעלת חיווט',zprof:'פרופיל לקשירת כבלים',
+ iso:'מפסק ראשי',nsxm:'מפסק ComPacT NSXm',acb:'מפסק אוויר MasterPacT MTZ',nsx:'מפסק ComPacT NSX',nsxrh:'ידית מצמד לדלת',mcb:'מאמ"ת (MCB)',rcd:'מפסק פחת / RCBO',lc1d:'מגען TeSys D',lc2d:'זוג מגענים מחוגרים TeSys D',lc1k:'מגען מיני TeSys K',lc2k:'זוג מגעני מיני מחוגרים TeSys K',gv2:'מפסק מנוע GV2',rxm:'ממסר + בסיס',
+ ats480:'מתנע רך ATS480',atv630:'ווסת ATV630',tbg:'קבוצת מהדקים',tb:'מהדק',tbd:'מהדק כפול',tbf:'מהדק פיוז',comb:'מסרק',busbar:'פס צבירה',dblk:'בלוק חלוקה מדורג',xbox:'קופסת לחצנים Harmony',pbdbl:'לחצן כפול Harmony',ab194l:'בורר פקט AB 194L',ab800f:'בורר AB 800F',pl22m:'נורית 22 עם מד',
+ f5k:'מודול FLEX 5000',stx5k:'מתג Stratix 5700',m340rack:'שאסי M340',m340mod:'כרטיס M340',clxrack:'שאסי ControlLogix',clxmod:'כרטיס ControlLogix',pxps:'ספק Phoenix Contact',anm:'מד אנלוגי לדלת',satec:'מד הספק SATEC',ctr:'משנה זרם טבעתי',
+ wsock:'שקע',wcee:'שקע CEE',wsbox:'קופסת שקעים',gwx:'GEWISS מודולרי',wsw:'מפסק קיר',wiso:'מפסק בטחון',wmag:'אלקטרומגנט לדלת',wcard:'קורא כרטיסים',nrack:'ארון תקשורת',lan:'כבל תקשורת',keyst:'שקע קיסטון',kplate:'פנל קיר לקיסטונים',nequip:'פאנל / ציוד 19"',
+ lvlh:'מד גובה הידרוסטטי',udb:'מתמר אולטרסוני',kflow:'מד ספיקה KROHNE',ptx:'משדר לחץ',pgauge:'מד לחץ (מנומטר)',mvalve:'מגוף חשמלי',svalve:'ברז סולנואיד',xck:'מפסק גבול XC',prox:'גשש קרבה',hmis:'מסך HMI',flood:'פרוז׳קטור LED',lpole:'עמוד תאורה',hbay:'גוף היי-ביי LED',batten:'גוף תאורה מוגן IP65',
+ genset:'גנרטור Caterpillar',dsec:'בקר גנרטור DSE',atsw:'מפסק החלפה ממונע',emotor:'מנוע / משאבה',subpit:'בור שאיבה',cable:'כבל',conduit:'צינור',hpipe:'צינור',hvalve:'מגוף',hfit:'אביזר צנרת',floor:'רצפה',adoor:'דלת / פתח',awin:'חלון',wall:'קיר',
+ sm6:'תא SM6-36',f400:'תא F400',flus:'יחידת Flusarc 36',mvtx:'שנאי ארדן',tdoor:'דלת',twin:'חלון / מעבר בקיר',tcol:'עמוד',tcab:'לוח',tequip:'ציוד',ttray:'תעלת כבלים',tfloor:'פתח ברצפה',tfurn:'',tpole:'עמוד תאורה',tnorth:'חץ צפון'};
+const PRE_GN={'M340 — ספקי כוח':'M340 — כרטיסים (ספק, מעבד, כניסות / יציאות)','ControlLogix — ספקי כוח':'ControlLogix — כרטיסים (ספק, מעבד, כניסות / יציאות)'};
+const preKey=e=>JSON.stringify([e.p||{},e.rot||0]);
+(function presetLib(){LIB.forEach(T=>{if(T.sld||T.draw)return;
+  T.groups.forEach(g=>{const by={};g.items.forEach(e=>{(by[e.t]=by[e.t]||[]).push(e);});
+   const out=[];g.items.forEach(e=>{const L=by[e.t];if(L.length<2||PRE_KEEP.has(e.t)){out.push(e);return;}
+    const P=PRESETS[e.t]=PRESETS[e.t]||[];L.forEach(x=>{if(!P.some(q=>preKey(q)===preKey(x)))P.push(x);});
+    if(L[0]!==e){LIBX.push({T,e});return;}
+    const nm=PRE_NM[e.t];const one={...e,n:(nm||e.n.split(' — ')[0])+' · '+L.length+(e.t==='vfdcab'?' גדלים':' דגמים'),pre:1};if(e.t==='vfdcab')one.pick=1;out.push(one);LIBX.push({T,e});});
+   g.items=out;if(PRE_GN[g.g])g.g=PRE_GN[g.g];});
+  T.groups=T.groups.filter(g=>g.items.length);});})();
+/* a type needs the preset choice unless its own select lists already cover what differs between the presets */
+function preNeeded(t){const P=PRESETS[t];if(!P||P.length<2)return false;const D=DEF[t]||{};const ks=new Set();P.forEach(e=>Object.keys(e.p||{}).forEach(k=>ks.add(k)));
+ const vary=[...ks].filter(k=>k!=='tag'&&k!=='name'&&new Set(P.map(e=>JSON.stringify((e.p||{})[k]))).size>1);
+ return vary.some(k=>!(D.sel&&D.sel[k]))||P.some(e=>(e.rot||0)!==(P[0].rot||0));}
+function preIndex(o){const P=PRESETS[o.type]||[],d=(DEF[o.type]||{}).def||{};return P.findIndex(e=>Object.entries(e.p||{}).every(([k,v])=>k==='tag'||k==='name'||String(o.p[k]??d[k])===String(v))&&(e.rot||0)===((o.rot||0)%360));}
+function presetFld(o){if(!preNeeded(o.type))return '';const P=PRESETS[o.type],i=preIndex(o);
+ return `<div class="fld"><label>דגם / גודל</label><select id="f_preset">${i<0?'<option value="-1" selected>מותאם (שונה מהדגמים)</option>':''}${P.map((e,k)=>`<option value="${k}" ${k===i?'selected':''}>${esc(e.n)}</option>`).join('')}</select></div>`;}
+function presetApply(o,k){const P=PRESETS[o.type],e=P&&P[k];if(!e)return;const D=DEF[o.type]||{},d=D.def||{};
+ let T0=[];try{T0=(D.terms?D.terms(o):[]).map(([x,y])=>fromLocal(o,x,y));}catch(_){}
+ const i0=preIndex(o),old=i0>=0?P[i0].p||{}:{};
+ /* keys the presets set go back to the part's defaults first, so nothing of the old model stays behind */
+ const ks=new Set();P.forEach(q=>Object.keys(q.p||{}).forEach(x=>ks.add(x)));
+ const tag0=o.p.tag,userTag=tag0&&String(tag0)!==String(old.tag??d.tag??'');
+ ks.forEach(x=>{if(x==='tag')return;if(x in d)o.p[x]=JSON.parse(JSON.stringify(d[x]));else delete o.p[x];});
+ Object.entries(e.p||{}).forEach(([x,v])=>{if(x==='tag'&&userTag)return;o.p[x]=JSON.parse(JSON.stringify(v));});
+ if(!('tag' in (e.p||{}))&&!userTag&&'tag' in d)o.p.tag=userTag?tag0:(tag0||d.tag);
+ if(P.some(q=>(q.rot||0)!==(P[0].rot||0)))o.rot=e.rot||0;
+ o.p.name=partName(e);
+ let N=0;try{N=D.terms?D.terms(o).length:0;}catch(_){}
+ state.objs.forEach(w=>{if(w.type!=='wire'||!w.pts)return;w.pts.forEach((q,j)=>{if(q&&q.r===o.id&&q.t>=N){const Q=T0[q.t];w.pts[j]=Q?{x:Q[0],y:Q[1]}:w.pts[j];}});});}
+document.addEventListener('change',e=>{if(!e.target||e.target.id!=='f_preset')return;e.stopPropagation();const o=sel&&get(sel);if(!o||+e.target.value<0)return;
+ presetApply(o,+e.target.value);commit();renderNow();updateBar();try{editDialog();}catch(_){}toast('הדגם הוחלף: '+(o.p.name||o.type));},true);
+/* a part whose size can only be chosen when it is added (the drive panel brings its drives) asks first */
+function presetPick(t){const P=PRESETS[t]||[];modal(PRE_NM[t]||t,`<div class="hint" style="margin-top:0">בוחרים גודל — אחרי ההוספה כל חלק ניתן לעריכה.</div><div style="display:flex;flex-direction:column;gap:6px">${P.map((e,i)=>`<button class="wbtn" data-ppk="${i}" style="text-align:start;padding:9px 10px">${esc(e.n)}</button>`).join('')}</div>`);
+ $('modal').querySelectorAll('[data-ppk]').forEach(b=>b.onclick=()=>{closeModal();addItem(P[+b.dataset.ppk]);});}
+/* library buttons point into LIB (t,g,ii) or, for search hits on a preset, into LIBX (t='x') */
+function libItem(ds){return ds.t==='x'?LIBX[+ds.ii].e:LIB[+ds.t].groups[+ds.g].items[+ds.ii];}
 const DUCTW=[25,40,60,80,100,120];
 const THUMBP={m340rack:{slots:4},clxrack:{slots:4},nplate:{fs:12},wall:{w:600,h:200},shline:{len:120,lw:6},shrect:{w:160,h:110,lw:6},shellipse:{w:140,h:140,lw:6},callout:{text:'הערה',fs:20,tip:{x:-40,y:-40}},wsbox:{tag:''},floor:{len:900,tag:''},traysh:{len:500},traymesh:{len:500},rail:{len:110},partition:{len:110},mplate:{w:90,h:130},duct:{len:110},busbar:{len:110},comb:{mods:4},enclosure:{w:120,h:150},cabinet:{view:'front'}};
 
@@ -4611,7 +4660,7 @@ function toWorld(cx,cy){const r=svg.getBoundingClientRect();return [(cx-r.left-v
 /* ================= thumbnails ================= */
 function thumbSVG(o){let {w,h}=sizeOf(o);const p=o.type==='cabinet'?20:3,v=(o.rot||0)%180;if(v)[w,h]=[h,w];return `<svg viewBox="${-w/2-p} ${-h/2-p} ${w+2*p} ${h+2*p}" style="direction:ltr"><g transform="rotate(${v?90:0})">${DEF[o.type].draw(o)}${o.type==='cabinet'&&o.p.view==='front'?cabFront(o):''}</g></svg>`;}
 /* item 152: a library label like "מפסק — מאמ"ת / פחת / …" names the part by its own kind, so legends and lists stay clean */
-function partName(e){const n=e.n||'';if(!/ — .*(במאפיינים|\/)/.test(n))return n;const f=typeof SFAMOF!=='undefined'&&SFAMOF[e.t];const L=f&&f.find(x=>x[0]===e.t);return L?L[1]:n.split(' — ')[0];}
+function partName(e){const n=e.n||'';if(e.pre)return n.split(' · ')[0];if(!/ — .*(במאפיינים|\/)/.test(n))return n;const f=typeof SFAMOF!=='undefined'&&SFAMOF[e.t];const L=f&&f.find(x=>x[0]===e.t);return L?L[1]:n.split(' — ')[0];}
 function mkObj(e,forThumb){const D=DEF[e.t];const p=JSON.parse(JSON.stringify(Object.assign({},D.def,e.p||{},{name:partName(e)})));if((e.t==='conduit'||e.t==='hpipe'||e.t==='lan')&&!p.route){const L=+p.len||1000;p.route=[{x:-L/2,y:0},{x:L/2,y:0}];}if(ACC.includes(e.t)&&!(e.p&&e.p.color))p.color=curColor;
 if(forThumb&&THUMBP[e.t])Object.assign(p,THUMBP[e.t]);
  if(e.t==='duct')p.dw=curDW;
@@ -5066,6 +5115,7 @@ let LIBLIST=true;try{LIBLIST=localStorage.getItem('ohadcad.libview')!=='grid';}c
 function buildSheet(){buildTabs();const q=libQ.trim().toLowerCase();
  if(q){const res=[],seen=new Set(),words=q.split(/\s+/).filter(Boolean).map(w=>/[א-ת]/.test(w)&&w.length>3?w.replace(/(ות|ים|ה|ת)$/,''):w);
   LIB.forEach((T,ti)=>inDoc(T)&&!T.draw&&T.groups.forEach((g,gi)=>g.items.forEach((e,ii)=>{const tx=(e.n+' '+g.g+' '+T.tab).toLowerCase();if(!seen.has(e)&&words.every(w=>tx.includes(w))){seen.add(e);res.push([ti,gi,ii,e]);}})));
+  LIBX.forEach(({T,e},ii)=>{if(!inDoc(T)||seen.has(e))return;const tx=(e.n+' '+T.tab).toLowerCase();if(words.every(w=>tx.includes(w))&&!res.some(r=>r[3].n===e.n)){seen.add(e);res.push(['x',0,ii,e]);}});
   $('sheetBody').innerHTML=res.length?`<div class="grp sres">תוצאות (${res.length})</div><div class="grid">`+res.map(([ti,gi,ii,e])=>itemBtn(ti,gi,ii,e)).join('')+'</div>':'<div class="hint" style="margin-top:12px">לא נמצאו רכיבים.</div>';return;}
  const T=LIB[curTab]||{groups:[]};let h=`<div class="libview"><button data-lv="list" class="${LIBLIST?'on':''}">☰ רשימה</button><button data-lv="grid" class="${LIBLIST?'':'on'}">▦ משבצות</button></div><div class="hint ldhint">✋ ${matchMedia('(pointer:coarse)').matches?'החזק רגע על רכיב וגרור אותו':'גרור רכיב'} אל השרטוט כדי למקם אותו בדיוק — או ${matchMedia('(pointer:coarse)').matches?'הקש':'לחץ'} עליו להוספה אוטומטית</div>`+`<div class="libtools"><button data-fold="open">פתח הכל</button><button data-fold="close">סגור הכל</button></div>`;
  // phones: the recent parts head the library (there is no recents strip there)
@@ -5113,7 +5163,7 @@ function sheetClick(e){const t=e.target;if(t.id==='sldGen'){genSld();return;}
  const lv=t.closest('[data-lv]');if(lv){LIBLIST=lv.dataset.lv==='list';try{localStorage.setItem('ohadcad.libview',LIBLIST?'list':'grid');}catch(_){}document.body.classList.toggle('liblist',LIBLIST);buildSheet();return;}
  const c=t.closest('[data-c]');if(c){curColor=c.dataset.c;const o=sel&&get(sel);if(o&&['mcb','rcd','cont','lamp','busbar','label','pb','pbl','pl22'].includes(o.type)){o.p.color=curColor;commit();renderNow();}buildSheet();return;}
  const dw=t.closest('[data-dw]');if(dw){curDW=+dw.dataset.dw;const o=sel&&get(sel);if(o&&o.type==='duct'){o.p.dw=curDW;commit();renderNow();updateBar();}buildSheet();return;}
- const it=t.closest('.item');if(it){if(LDSW)return;addItem(LIB[+it.dataset.t].groups[+it.dataset.g].items[+it.dataset.ii]);return;}
+ const it=t.closest('.item');if(it){if(LDSW)return;addItem(libItem(it.dataset));return;}
  const wc=t.closest('[data-wc]');if(wc){wireColor=wc.dataset.wc;const o=sel&&get(sel);if(o&&o.type==='wire'){o.p.color=wireColor;commit();}renderNow();buildWirePanel();return;}
  const sc=t.closest('[data-sec]');if(sc){wireSec=sc.dataset.sec;const o=sel&&get(sel);if(o&&o.type==='wire'){o.p.sec=wireSec;commit();}renderNow();buildWirePanel();return;}
  if(t.closest('#wOrth')){orth=!orth;buildWirePanel();return;}
@@ -5129,7 +5179,7 @@ $('wireBar').addEventListener('change',e=>{if(e.target.id==='wSec'){wireSec=e.ta
    there. A plain click / tap still adds it in the automatic place. */
 var LD=null,LDSW=false,DRAGNEW=null,DRAWOPEN=false;
 function ldOverCanvas(x,y){const el=document.elementFromPoint(x,y);return !!el&&!!el.closest('#stage')&&!el.closest('#top,#docTabs');}
-function ldStart(){const d=LD,it=d.it,e=LIB[+it.dataset.t].groups[+it.dataset.g].items[+it.dataset.ii];d.on=true;d.name=e.n;d.o=mkObj(e);
+function ldStart(){const d=LD,it=d.it,e=libItem(it.dataset);d.on=true;d.name=e.n;d.o=mkObj(e);
  const g=document.createElement('div');g.id='ldGhost';g.innerHTML=it.querySelector('.th').innerHTML+`<span>${esc(e.n)}</span>`;document.body.appendChild(g);d.g=g;
  if(d.it.closest('#mDraw'))ddClose();document.body.classList.add('libdrag');toast('שחרר במקום הרצוי בשרטוט · לביטול — שחרר על הסרגל העליון');if(navigator.vibrate&&d.touch)try{navigator.vibrate(15);}catch(_){}ldMove(d.x,d.y);}
 function ldMove(x,y){const d=LD;d.g.style.left=x+'px';d.g.style.top=y+'px';
@@ -5137,7 +5187,7 @@ function ldMove(x,y){const d=LD;d.g.style.left=x+'px';d.g.style.top=y+'px';
  else{DRAGNEW=null;d.g.classList.remove('over');}render();}
 function ldEnd(d,drop){document.body.classList.remove('libdrag');if(d.g)d.g.remove();const o=DRAGNEW;DRAGNEW=null;LDSW=true;setTimeout(()=>LDSW=false,80);
  if(!drop||!o){renderNow();if(drop)toast('שחרר את הרכיב מעל השרטוט כדי להוסיף אותו');return;}
- try{const t=d.it&&d.it.dataset;if(t)recPush(LIB[+t.t].groups[+t.g].items[+t.ii]);}catch(_){}autoTag(o);state.objs.push(o);hboxRails(o);sel=o.id;closePanel();splitThrough(o);sldJoin([o]);commit();renderNow();updateBar();toast(`נוסף: ${d.name}`);}
+ try{const t=d.it&&d.it.dataset;if(t)recPush(libItem(t));}catch(_){}autoTag(o);state.objs.push(o);hboxRails(o);sel=o.id;closePanel();splitThrough(o);sldJoin([o]);commit();renderNow();updateBar();toast(`נוסף: ${d.name}`);}
 $('sheetBody').addEventListener('pointerdown',e=>{const it=e.target.closest('.item');if(!it||LD||(e.pointerType==='mouse'&&e.button!==0))return;
  LD={it,x:e.clientX,y:e.clientY,id:e.pointerId,touch:e.pointerType!=='mouse',on:false};
  if(LD.touch)LD.t=setTimeout(()=>{if(LD&&!LD.on)ldStart();},320);});
@@ -5156,7 +5206,7 @@ $('sheetBody').addEventListener('contextmenu',e=>{if(e.target.closest('.item'))e
 function buildDrawMenu(){const ti=LIB.findIndex(T=>T.draw),T=LIB[ti];if(!T)return;let h='<div class="ddt">✎ שרטוט וסימון</div>';
  T.groups.forEach((g,gi)=>{h+=`<div class="ddt">${g.g}</div><div class="dgrid">`+g.items.map((e,ii)=>`<button class="item" data-t="${ti}" data-g="${gi}" data-ii="${ii}" title="${esc(e.n)} — לחיצה מוסיפה · גרירה ממקמת"><div class="th">${thumbOf(e)}</div><span class="nm">${esc(e.n)}</span></button>`).join('')+'</div>';});
  $('mDraw').innerHTML=h+`<div class="dhint">${T.hint}</div>`;}
-$('mDraw').addEventListener('click',e=>{const it=e.target.closest('.item');if(!it||LDSW)return;if(wireMode)setWire(false);if(measMode)setMeas(null);addItem(LIB[+it.dataset.t].groups[+it.dataset.g].items[+it.dataset.ii]);});
+$('mDraw').addEventListener('click',e=>{const it=e.target.closest('.item');if(!it||LDSW)return;if(wireMode)setWire(false);if(measMode)setMeas(null);addItem(libItem(it.dataset));});
 $('mDraw').addEventListener('pointerdown',e=>{const it=e.target.closest('.item');if(!it||LD||(e.pointerType==='mouse'&&e.button!==0))return;
  LD={it,x:e.clientX,y:e.clientY,id:e.pointerId,touch:e.pointerType!=='mouse',on:false};if(LD.touch)LD.t=setTimeout(()=>{if(LD&&!LD.on)ldStart();},320);});
 $('mDraw').addEventListener('contextmenu',e=>{if(e.target.closest('.item'))e.preventDefault();});
@@ -5429,14 +5479,15 @@ function recDrop(k,n){try{localStorage.setItem('ohadcad.rec.'+k,JSON.stringify(r
 function favList(k){try{return JSON.parse(localStorage.getItem('ohadcad.fav.'+k)||'[]');}catch(e){return [];}}
 function favToggle(k,n){setTimeout(()=>prefsPush({fav:{panel:favList('panel'),sld:favList('sld'),top:favList('top')}}),0);let L=favList(k);if(L.includes(n))L=L.filter(x=>x!==n);else{if(L.length>=FAVMAX){toast(`אפשר עד ${FAVMAX} מועדפים — הסר אחד קודם`);return;}L.push(n);toast('נוסף למועדפים: '+n);}
  try{localStorage.setItem('ohadcad.fav.'+k,JSON.stringify(L));}catch(e){}buildFav();}
-function favFind(k,n){for(let ti=0;ti<LIB.length;ti++){const T=LIB[ti];if(!!T.sld!==(k==='sld'))continue;for(let gi=0;gi<T.groups.length;gi++){const ii=T.groups[gi].items.findIndex(e=>e.n===n);if(ii>=0)return [ti,gi,ii,T.groups[gi].items[ii]];}}return null;}
+function favFind(k,n){const r=favFind0(k,n);if(r)return r;if(k==='sld')return null;const ii=LIBX.findIndex(x=>x.e.n===n);return ii<0?null:['x',0,ii,LIBX[ii].e];}
+function favFind0(k,n){for(let ti=0;ti<LIB.length;ti++){const T=LIB[ti];if(!!T.sld!==(k==='sld'))continue;for(let gi=0;gi<T.groups.length;gi++){const ii=T.groups[gi].items.findIndex(e=>e.n===n);if(ii>=0)return [ti,gi,ii,T.groups[gi].items[ii]];}}return null;}
 function buildFav(){const B=$('favBar');if(!B)return;const ks=state.tab==='both'?['panel','sld']:[state.tab==='sld'?'sld':state.tab==='top'?'top':'panel'];let h='<span class="favlbl">🕘 אחרונים</span>'+(PREFS_OK()&&PRST==='err'?`<span class="favsync" title="${PRST==='ok'?'מסונכרן לחשבון — מופיע בכל המכשירים':PRST==='err'?'לא מסונכרן לחשבון — הקש לבדיקה':'מתחבר לחשבון…'}" style="flex:none;cursor:pointer;font-size:12px;font-weight:800;padding:2px 6px;border-radius:4px;color:#fff;background:${PRST==='ok'?'#16a34a':PRST==='err'?'#dc2626':'#6b7280'}">☁${PRST==='ok'?'✓':PRST==='err'?'✗':'…'}</span>`:''),n=0;
  ks.forEach(k=>recList(k).forEach(name=>{const f=favFind(k,name);if(!f)return;const [ti,gi,ii,e]=f;n++;
   h+=`<button class="item fav" data-t="${ti}" data-g="${gi}" data-ii="${ii}" title="${esc(e.n)}\nלחיצה מוסיפה · גרירה ממקמת" aria-label="${esc(e.n)}"><div class="th${DEF[e.t]?.sld?' lt':''}">${thumbOf(e)}</div><div class="nm">${esc(e.n)}</div><span class="favx" data-unrec="${esc(e.n)}" data-fk="${k}" title="הסר מהרשימה">×</span></button>`;}));
  if(!n)h+=`<span class="favhint">הרכיבים שתוסיף יופיעו כאן — ${FAVMAX} האחרונים</span>`;
  B.innerHTML=h;}
 $('favBar').addEventListener('click',e=>{if(e.target.closest('.favsync')){prefsCheck();return;}const x=e.target.closest('[data-unrec]');if(x){e.stopPropagation();recDrop(x.dataset.fk,x.dataset.unrec);return;}
- const it=e.target.closest('.item');if(it&&!LDSW)addItem(LIB[+it.dataset.t].groups[+it.dataset.g].items[+it.dataset.ii]);});
+ const it=e.target.closest('.item');if(it&&!LDSW)addItem(libItem(it.dataset));});
 $('favBar').addEventListener('pointerdown',e=>{const it=e.target.closest('.item');if(!it||e.target.closest('[data-unfav]')||LD||(e.pointerType==='mouse'&&e.button!==0))return;
  LD={it,x:e.clientX,y:e.clientY,id:e.pointerId,touch:e.pointerType!=='mouse',on:false};if(LD.touch)LD.t=setTimeout(()=>{if(LD&&!LD.on)ldStart();},320);});
 $('favBar').addEventListener('contextmenu',e=>{if(e.target.closest('.item'))e.preventDefault();});
@@ -5542,7 +5593,8 @@ function polyCaption(P,text,fs){let tot=0;for(let i=1;i<P.length;i++)tot+=Math.h
  return `<g transform="translate(${r2(mx)} ${r2(my)}) rotate(${r2(a)})">${rows}</g>`;}
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&SHP){SHP=null;render();toast('ציור הצורה בוטל');}
  else if(ev.key==='Enter'&&SHP&&SHP.e.t==='shpoly'){ev.preventDefault();shpolyFinish();}});
-function addItem(e){try{pageAdopt(e);}catch(err){}if((e.t==='shrect'||e.t==='shellipse'||e.t==='shline'||e.t==='shpoly'||e.t==='troom')&&!e._direct){shpStart(e);return;}if(e.t==='mblk'&&e.p&&e.p.pick){mblkPick();return;}if(e.t==='mblk'&&e.p.meter){insertMeterBlock(e.p.meter);return;}if(e.t==='mblk'&&e.p.vfd630){insertVFDBlock();return;}if(e.t==='vfdcab'&&e.p&&e.p.nd&&!e._direct){setTimeout(()=>recPush(e),0);insertVfdPanel(e.p);return;}if(e.t==='mblk'&&(e.p.kind==='ats480'||e.p.ats)){insertATSBlock();return;}if(e.t==='mblk'){insertMotorBlock(e.p.kind,e.p.lines);return;}setTimeout(()=>recPush(e),0);const o=mkObj(e);if(o.type==='legend'&&!(e.p&&e.p.fs))o.p.fs=state.tab==='top'?450:state.tab==='sld'?10:14;placeNew(o);if(o.type==='atvhmi'){const b=sel&&get(sel);if(b&&b.type==='atv630'){const {w,h}=atvSz(b),tw=Math.min(w*.6,74),th=tw*1.45,ty=-h/2+h*.06+h*.5*.12;o.x=b.x;o.y=r2(b.y+ty+th/2);o.p.tag=b.p.tag||'';}}if(o.type==='nmap'){const b=sel&&get(sel),r=b&&b.type==='nrack'?b:(b&&b.type==='nequip'?state.objs.find(q=>q.type==='nrack'&&Math.abs(q.x-b.x)<1):null)||state.objs.find(q=>q.type==='nrack');if(!r){toast('הוסף קודם ארון תקשורת');return;}o.p.rk=r.id;const d=nrDim(r);o.p.w=d.inch===10?300:420;o.x=r2(r.x+d.W/2+40+o.p.w/2);o.y=nmapGeo(o).cy;}if(DEF[o.type]?.ru){const b=sel&&get(sel),R=b&&b.type==='nrack'?[b]:state.objs.filter(q=>q.type==='nrack');for(const r of R){if((r.p.inch==='10')!==(o.p.inch==='10'))continue;const f=rackFree(r,o);if(f){o.x=r.x;o.y=f.y;break;}}}if(o.type==='nsxrh'){const b=sel&&get(sel);if(b&&(b.type==='nsx'||b.type==='nsxm')){o.x=b.x;o.y=b.y;if(b.type==='nsxm')o.p.rating='NSXm · LV426937';else if(/(400|630)/.test(b.p.rating||b.p.name||''))o.p.rating='NSX400-630 · LV432598';else o.p.rating='NSX100-250 · LV429340';}}state.objs.push(o);hboxRails(o);const nck=coilsFor(o);sel=o.id;commit();renderNow();updateBar();if(innerWidth<760)closePanel();if(o.type==='cabinet')fit();else ensureVisible(o);toast(nck?`נוסף: ${e.n} + ${nck>1?'2 סלילים':'הסליל שלו'}`:`נוסף: ${e.n}`);}
+function addItem(e){try{pageAdopt(e);}catch(err){}if((e.t==='shrect'||e.t==='shellipse'||e.t==='shline'||e.t==='shpoly'||e.t==='troom')&&!e._direct){shpStart(e);return;}if(e.t==='mblk'&&e.p&&e.p.pick){mblkPick();return;}
+ if(e.pick&&PRESETS[e.t]){presetPick(e.t);return;}if(e.t==='mblk'&&e.p.meter){insertMeterBlock(e.p.meter);return;}if(e.t==='mblk'&&e.p.vfd630){insertVFDBlock();return;}if(e.t==='vfdcab'&&e.p&&e.p.nd&&!e._direct){setTimeout(()=>recPush(e),0);insertVfdPanel(e.p);return;}if(e.t==='mblk'&&(e.p.kind==='ats480'||e.p.ats)){insertATSBlock();return;}if(e.t==='mblk'){insertMotorBlock(e.p.kind,e.p.lines);return;}setTimeout(()=>recPush(e),0);const o=mkObj(e);if(o.type==='legend'&&!(e.p&&e.p.fs))o.p.fs=state.tab==='top'?450:state.tab==='sld'?10:14;placeNew(o);if(o.type==='atvhmi'){const b=sel&&get(sel);if(b&&b.type==='atv630'){const {w,h}=atvSz(b),tw=Math.min(w*.6,74),th=tw*1.45,ty=-h/2+h*.06+h*.5*.12;o.x=b.x;o.y=r2(b.y+ty+th/2);o.p.tag=b.p.tag||'';}}if(o.type==='nmap'){const b=sel&&get(sel),r=b&&b.type==='nrack'?b:(b&&b.type==='nequip'?state.objs.find(q=>q.type==='nrack'&&Math.abs(q.x-b.x)<1):null)||state.objs.find(q=>q.type==='nrack');if(!r){toast('הוסף קודם ארון תקשורת');return;}o.p.rk=r.id;const d=nrDim(r);o.p.w=d.inch===10?300:420;o.x=r2(r.x+d.W/2+40+o.p.w/2);o.y=nmapGeo(o).cy;}if(DEF[o.type]?.ru){const b=sel&&get(sel),R=b&&b.type==='nrack'?[b]:state.objs.filter(q=>q.type==='nrack');for(const r of R){if((r.p.inch==='10')!==(o.p.inch==='10'))continue;const f=rackFree(r,o);if(f){o.x=r.x;o.y=f.y;break;}}}if(o.type==='nsxrh'){const b=sel&&get(sel);if(b&&(b.type==='nsx'||b.type==='nsxm')){o.x=b.x;o.y=b.y;if(b.type==='nsxm')o.p.rating='NSXm · LV426937';else if(/(400|630)/.test(b.p.rating||b.p.name||''))o.p.rating='NSX400-630 · LV432598';else o.p.rating='NSX100-250 · LV429340';}}state.objs.push(o);hboxRails(o);const nck=coilsFor(o);sel=o.id;commit();renderNow();updateBar();if(innerWidth<760)closePanel();if(o.type==='cabinet')fit();else ensureVisible(o);toast(nck?`נוסף: ${e.n} + ${nck>1?'2 סלילים':'הסליל שלו'}`:`נוסף: ${e.n}`);}
 function ensureVisible(o){const r=svg.getBoundingClientRect();const sx=o.x*view.s+view.tx,sy=o.y*view.s+view.ty;if(sx<20||sx>r.width-20||sy<topBottom()+20||sy>sheetTop()-80){const [cx,cy]=viewCenter();view.tx+=(cx-o.x)*view.s;view.ty+=(cy-o.y)*view.s;applyView();}}
 
 /* ================= wiring ================= */
@@ -6085,7 +6137,7 @@ function layAddBlank(d0){laySync();let d=d0||curDoc();if(d==='both')d='panel';if
 /* the part put on a blank page decides its kind */
 const SHDEFN={panel:10,sld:1.5,top:50};
 function pageEmpty(){const R=layoutRect();if(!R)return false;return !state.objs.some(o=>{if(o.type==='wire')return false;const b=bbW(o);return b.x1>R.x0&&b.x0<R.x1&&b.y1>R.y0&&b.y0<R.y1;});}
-function itemDoc(e){const T=LIB.find(T=>(T.groups||[]).some(g=>(g.items||[]).includes(e)));return !T||T.any?null:T.top?'top':T.sld?'sld':'panel';}
+function itemDoc(e){const T=LIB.find(T=>(T.groups||[]).some(g=>(g.items||[]).includes(e)))||(LIBX.find(x=>x.e===e)||{}).T;return !T||T.any?null:T.top?'top':T.sld?'sld':'panel';}
 function pageAdopt(e){if(!shActive())return;const d=itemDoc(e),cd=curDoc();if(!d||d===cd||!pageEmpty())return;const a=layActive(),lay=a&&state.lays.find(x=>x.id===a);if(!lay)return;
  const [,lk0]=LAYDOC.find(x=>x[0]===cd);if(state[lk0]&&state[lk0].lid===lay.id)delete state[lk0];lay.d=d;switchDoc(d);const [,lk,ok]=LAYDOC.find(x=>x[0]===d);
  // in its new document the page goes to an empty spot, at that document's usual scale, and is shown fixed
@@ -7205,7 +7257,7 @@ function cabDialog(o,tmp){tmp=tmp||JSON.parse(JSON.stringify(o.p));const sel_=(f
  h+=`<div class="grp" style="font-size:16px">שדות (${tmp.secs.length}) — משמאל לימין</div>`;
  tmp.secs.forEach((z,i)=>{h+=`<div data-i="${i}" style="display:grid;grid-template-columns:auto 1fr 1fr;gap:6px;align-items:center;margin-bottom:8px;background:#2f2f2f;border-radius:10px;padding:8px"><b>${i+1}</b>${sel_('w',WS,z.w)}${sel_('fr',FS,z.f)}<span></span>${z.f==='door'?sel_('hinge',HS,z.hinge||'L'):z.f==='cover'?sel_('od',[['0','ללא דלת חיצונית'],['1','עם דלת חיצונית']],z.od||'0'):'<span></span>'}<button data-del="${i}" class="wbtn" style="padding:8px">🗑 הסר</button>${z.f==='cover'&&z.od==='1'?`<span></span>${sel_('hinge',HS,z.hinge||'L')}<span></span>`:''}<span></span>${sel_('mp',[['1','עם פח אחורי'],['0','ללא פח אחורי']],z.mp||'1')}<span></span><span></span>${sel_('ph',[0,1,2,3,4,5].map(n=>[n,n?n+' מחיצות אופקיות':'ללא מחיצות אופקיות']),z.ph||0)}${sel_('pv',[0,1,2,3].map(n=>[n,n?n+' מחיצות אנכיות':'ללא מחיצות אנכיות']),z.pv||0)}</div>`;});
  h+=`<button class="wbtn pri" id="c_add" style="width:100%">+ הוסף שדה</button>`;
- openPanel('props','ארון מתכת');const B=$('propsBody');B.innerHTML=h;B.oninput=null;
+ openPanel('props','ארון מתכת');const B=$('propsBody');B.innerHTML=presetFld(o)+h;B.oninput=null;
  const save=()=>{tmp.name=$('c_name').value||tmp.name;tmp.tag=$('c_tag').value;const g0=cabG(o);o.p=JSON.parse(JSON.stringify(tmp));const g1=cabG(o);o.x=r2(o.x+g0.x0-g1.x0);o.y=r2(o.y+g0.floor-g1.floor);commit();renderNow();updateBar();};
  const sync=()=>{tmp.name=$('c_name').value;tmp.tag=$('c_tag').value;};
  B.onchange=e=>{const t=e.target,f=t.dataset.f;if(t.id==='c_name'||t.id==='c_tag'){save();return;}if(!f)return;const row=t.closest('[data-i]');
@@ -7234,7 +7286,7 @@ function editDialog(){const o=sel&&get(sel);
    const oth=selIds().filter(i=>i!==o.id).map(get).filter(q=>q&&q.type==='wire');if(oth.length)['color','sec','ph','tm'].forEach(k=>{if(o.p[k]!==W0[k])oth.forEach(q=>{if(o.p[k]==null)delete q.p[k];else q.p[k]=o.p[k];});});
    commit();renderNow();updateBar();});if($('f_wrst'))$('f_wrst').onclick=()=>{delete o.p.ym;delete o.p.yt;delete o.p.xm;commit();renderNow();updateBar();toast('המסלול חזר לסידור האוטומטי');editDialog();};return;}
  const D=DEF[o.type];let h=`<div class="fld"><label>שם הרכיב</label><input id="f_name" value="${esc(o.p.name)}"></div>`;
- if(SFAMOF[o.type])h+=`<div class="fld"><label>סוג</label><select id="f_ftype">${SFAMOF[o.type].filter(([t])=>DEF[t]).map(([t,n])=>`<option value="${t}" ${t===o.type?'selected':''}>${n}</option>`).join('')}</select></div>`;
+ h+=presetFld(o);if(SFAMOF[o.type])h+=`<div class="fld"><label>סוג</label><select id="f_ftype">${SFAMOF[o.type].filter(([t])=>DEF[t]).map(([t,n])=>`<option value="${t}" ${t===o.type?'selected':''}>${n}</option>`).join('')}</select></div>`;
  (D.editOf?D.editOf(o):D.edit).forEach(k=>{const v=o.p[k]??'';
   if(k==='pins'&&(o.type==='stb'||o.type==='tbg')){const base=TBSETS[o.p.set]||TBSETS['5P'],cur=TBSET(o);
    h+=`<div class="fld"><label>${D.lbl.pins}</label><div class="hint" style="margin:0 0 4px">מוצג משמאל לימין, בדיוק כמו סדר הפינים בציור</div><div dir="ltr" style="display:flex;gap:4px;flex-wrap:wrap">${base.map((_,i)=>`<select id="f_pin${i}" dir="ltr" style="flex:1;min-width:58px">${base.map(x=>`<option value="${x}" ${x===(cur[i]??base[i])?'selected':''}>${x||'(בלי)'}</option>`).join('')}</select>`).join('')}</div></div>`;}

@@ -235,11 +235,11 @@ html.uil #topbar .tbWho,html.uil #topbar .tbClock{color:var(--mut)}html.uil #top
 <script src="vendor/firebase/firebase-firestore-compat.js"></script>
 <script>
 'use strict';
-const VERSION = 428;
+const VERSION = 429;
 // Shown at the bottom of the sign-in screen, and as a popup the first time this
 // version runs on a device — update this string whenever VERSION is bumped, to a
 // short line describing what changed.
-const WHATS_NEW = 'ספרייה חכמה בחד קווי: 69 פריטים במקום 215 — את הסוג, הקטבים, הדגם והצבע בוחרים במאפיינים';
+const WHATS_NEW = 'ספרייה חכמה גם בחזית הלוח ובהיטל: פריט אחד לכל רכיב, והדגם / הגודל נבחרים במאפיינים';
 const LAST_VER_KEY = 'ohadcad-last-seen-version';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

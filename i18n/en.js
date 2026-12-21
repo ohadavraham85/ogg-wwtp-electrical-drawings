@@ -3,6 +3,13 @@
    i18n layer (I18N) swaps text nodes, titles and placeholders outside the drawing.
    Part names and the drawing's own text stay as drawn. */
 window.OHAD_EN={
+  "דגם / גודל":"Model / size",
+  "מותאם (שונה מהדגמים)":"Custom (differs from the models)",
+  "הדגם הוחלף: ":"Model changed: ",
+  "בוחרים גודל — אחרי ההוספה כל חלק ניתן לעריכה.":"Pick a size — every part can be edited after it is added.",
+  "דגמים":"models",
+  "גדלים":"sizes",
+
   "סוג":"Kind",
   "בלוקים מוכנים":"Ready-made blocks",
   "מעגל מנוע קומפלט":"Complete motor circuit",
