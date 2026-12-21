@@ -3,6 +3,14 @@
    i18n layer (I18N) swaps text nodes, titles and placeholders outside the drawing.
    Part names and the drawing's own text stay as drawn. */
 window.OHAD_EN={
+  "מבנה (מסגרת ופלטה)":"Structure (frame and plate)",
+  "חזית (דלתות ופאנלים) — משתנה גם בגרירה":"Front (doors and panels) — also changes by dragging",
+  "רוחב החזית":"Front width",
+  "גובה החזית העליונה":"Top front height",
+  "גובה החזית התחתונה":"Bottom front height",
+  "כמו התא":"same as the cell",
+  "בשדה אחד רוחב החזית הוא רוחב הלוח":"With one section the front width is the panel width",
+
   "הפאנל נמחק":"Panel deleted",
   "אין דלת שליד":"No door beside it",
   "הדלת שליד הורחבה":"The door beside it was widened",

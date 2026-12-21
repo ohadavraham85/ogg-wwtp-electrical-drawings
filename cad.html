@@ -1767,20 +1767,30 @@ function vpDialog(o,tmp){tmp=tmp||JSON.parse(JSON.stringify(Object.assign({},o.p
  let h=`<div class="fld"><label>שם</label><input id="v_name" value="${esc(tmp.name||'')}"></div><div class="fld"><label>שלט מעל הלוח</label><input id="v_tag" value="${esc(tmp.tag||'')}"></div>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div class="fld"><label>גובה (מ"מ)</label>${num('h',tmp.h||2000,1200,2400)}</div><div class="fld"><label>סוקל</label>${sel_('plinth',[[0,'ללא'],[100,'100 מ"מ'],[200,'200 מ"מ']],tmp.plinth)}</div></div>`;
  const W=tmp.secs.reduce((a,z)=>a+(+z.w),0);h+=`<div class="grp" style="font-size:15px">שדות (${tmp.secs.length}) — רוחב כולל ${Math.round(W)} מ"מ — משמאל לימין</div>`;
- tmp.secs.forEach((z,i)=>{h+=`<div data-i="${i}" class="vpsec" style="display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 8px;align-items:center;margin-bottom:10px;border:1px solid var(--line,#444);border-radius:8px;padding:8px">
-  <b>${i+1}</b>${L('רוחב (מ"מ)')}${num('w',Math.round(z.w),300,1400)}
+ const GF=vpG(Object.assign({},o,{p:Object.assign({},o.p,{secs:tmp.secs})})),same=(a,b)=>Math.abs(a-b)<.5?`<span class="hint" style="margin:0;white-space:nowrap">כמו התא</span>`:'',HD=t=>`<span></span><b style="grid-column:2/4;font-size:13px;opacity:.85;border-bottom:1px solid var(--line,#444);padding-top:4px">${t}</b>`;
+ tmp.secs.forEach((z,i)=>{const q=GF.S[i];h+=`<div data-i="${i}" class="vpsec" style="display:grid;grid-template-columns:auto 1fr 1fr;gap:6px 8px;align-items:center;margin-bottom:10px;border:1px solid var(--line,#444);border-radius:8px;padding:8px">
+  <b>${i+1}</b><b style="grid-column:2/4;font-size:13px;opacity:.85;border-bottom:1px solid var(--line,#444)">מבנה (מסגרת ופלטה)</b>
+  <span></span>${L('רוחב (מ"מ)')}${num('w',Math.round(z.w),300,1400)}
   <span></span>${L('תא עליון: גובה / חזית')}<span></span><span></span>${num('ht',z.ht,0,800)}${sel_('ft',FR,z.ft||'cover')}
   <span></span>${L('תא אמצעי: חזית')}${sel_('fm',FR,z.fm||'none')}
   <span></span>${L('תא תחתון: גובה / חזית')}<span></span><span></span>${num('hb',z.hb,0,1200)}${sel_('fb',FR,z.fb||'door')}
+  ${HD('חזית (דלתות ופאנלים) — משתנה גם בגרירה')}
+  <span></span>${L('רוחב החזית')}<span style="display:flex;gap:6px;align-items:center">${num('fw',Math.round(q.fw),0,4000)}${same(q.fw,q.w)}</span>
+  <span></span>${L('גובה החזית העליונה')}<span style="display:flex;gap:6px;align-items:center">${num('fht',Math.round(q.fht),0,2000)}${same(q.fht,q.ht)}</span>
+  <span></span>${L('גובה החזית התחתונה')}<span style="display:flex;gap:6px;align-items:center">${num('fhb',Math.round(q.fhb),0,2000)}${same(q.fhb,q.hb)}</span>
   <span></span>${L('צירי הדלתות')}${sel_('hg',[['L','צירים שמאל'],['R','צירים ימין']],z.hg||'L')}
   <span></span>${L('מאווררים')}<span></span><span></span>${sel_('fn',[[0,'בלי'],[1,'מאוורר אחד'],[2,'שני מאווררים']],z.fn==null?1:z.fn)}${sel_('fz',[120,150,200,250,320].map(v=>[v,v+' מ"מ']),z.fz||250)}
   <span></span>${L('מיקום המאווררים')}${sel_('fl',[['top','תא עליון'],['mid','חזית התא האמצעי'],['bot','דלת תחתונה']],z.fl||'top')}
   <span></span><button data-cp="${i}" class="wbtn" style="padding:7px">העתק לכל השדות</button><button data-del="${i}" class="wbtn" style="padding:7px">🗑 הסר שדה</button></div>`;});
- h+=`<button class="wbtn pri" id="v_add" style="width:100%">+ הוסף שדה</button><button class="wbtn" id="v_frs" style="width:100%;margin-top:6px">החזר את החזיתות לגודל התאים</button><div class="hint">גובה התא האמצעי = הגובה פחות התא העליון והתחתון. את גודל החזיתות (דלתות ומכסים) משנים בגרירת הידיות הכחולות על הלוח — המבנה שמאחוריהן נשאר. חזית סגורה מסתירה את הציוד שמאחוריה.</div>`;
+ h+=`<button class="wbtn pri" id="v_add" style="width:100%">+ הוסף שדה</button><button class="wbtn" id="v_frs" style="width:100%;margin-top:6px">החזר את החזיתות לגודל התאים</button><div class="hint">גובה התא האמצעי = הגובה פחות התא העליון והתחתון. את גודל החזיתות (דלתות ומכסים) משנים כאן ב"חזית" או בגרירת הידיות הכחולות על הלוח — המבנה שמאחוריהן נשאר. רוחב חזית שמשתנה לוקח או נותן לשדה שמימינו. חזית סגורה מסתירה את הציוד שמאחוריה.</div>`;
  openPanel('props','לוח ממירי תדר');const B=$('propsBody');B.innerHTML=h;B.oninput=null;
  const save=()=>{tmp.name=$('v_name').value||tmp.name;tmp.tag=$('v_tag').value;const g0=vpG(o),L0=o.x-g0.W/2,F0=o.y+(g0.H+g0.P)/2;
   tmp.w=tmp.secs.reduce((a,z)=>a+(+z.w),0);tmp.ns=tmp.secs.length;o.p=JSON.parse(JSON.stringify(tmp));const g1=vpG(o);o.x=r2(L0+g1.W/2);o.y=r2(F0-(g1.H+g1.P)/2);commit();renderNow();updateBar();};
  B.onchange=e=>{const t=e.target,f=t.dataset.f;if(t.id==='v_name'||t.id==='v_tag'){save();return;}if(!f)return;const row=t.closest('[data-i]');
+  if(row&&(f==='fw'||f==='fht'||f==='fhb')){const i=+row.dataset.i,G0=vpG(o),v=Math.max(0,Math.round(+t.value||0));
+   if(f==='fw'){tmp.secs.forEach((q,k)=>q.fw=G0.S[k].fw);const n=tmp.secs.length;if(n<2){toast('בשדה אחד רוחב החזית הוא רוחב הלוח');vpDialog(o,tmp);return;}const j=i<n-1?i+1:i-1,sum=tmp.secs[i].fw+tmp.secs[j].fw,nv=Math.min(sum,v);tmp.secs[i].fw=nv;tmp.secs[j].fw=sum-nv;}
+   else{const z=tmp.secs[i],other=f==='fht'?G0.S[i].fhb:G0.S[i].fht;z[f]=Math.min(v,Math.max(0,G0.H-other-VP_MIN));}
+   save();vpDialog(o,tmp);return;}
   if(row){const z=tmp.secs[+row.dataset.i];z[f]=['w','ht','hb','fn','fz'].includes(f)?Math.max(0,+t.value||0):t.value;if(f==='w'){z.w=Math.max(300,Math.min(1400,z.w));tmp.secs.forEach(q=>delete q.fw);}if(f==='ht')delete z.fht;if(f==='hb')delete z.fhb;save();vpDialog(o,tmp);return;}
   tmp[f]=+t.value||0;save();};
  B.onclick=e=>{const d=e.target.closest('[data-del]'),c=e.target.closest('[data-cp]');
