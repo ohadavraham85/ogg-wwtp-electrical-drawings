@@ -1699,7 +1699,7 @@ function vpG(o){const H=+o.p.h||2000,P=+o.p.plinth||0,S0=vpSecs(o),W=S0.reduce((
  const S=S0.map(z=>{const w=+z.w||600,ht=Math.max(0,Math.min(H-200,+z.ht||0)),hb=Math.max(0,Math.min(H-200-ht,+z.hb||0)),
    fht=Math.max(0,Math.min(H-200,z.fht!=null?+z.fht:ht)),fhb=Math.max(0,Math.min(H-200-fht,z.fhb!=null?+z.fhb:hb)),r={...z,w,ht,hb,fht,fhb,x0:x,x1:x+w};x+=w;return r;});
  /* item 135: the fronts (doors / covers) have their own sizes fht / fhb / fw, dragged apart from the structure behind */
- const fws=S.map(z=>+z.fw>0?+z.fw:null),ok=fws.every(v=>v)&&Math.abs(fws.reduce((a,v)=>a+v,0)-W)<1;let fx=-W/2;S.forEach((z,i)=>{z.fw=ok?fws[i]:z.w;z.fx0=fx;z.fx1=fx+z.fw;fx+=z.fw;});
+ const fws=S.map(z=>z.fw!=null&&z.fw!==''&&+z.fw>=0?+z.fw:null),ok=fws.every(v=>v!=null)&&fws.some(v=>v>0)&&Math.abs(fws.reduce((a,v)=>a+v,0)-W)<1;let fx=-W/2;S.forEach((z,i)=>{z.fw=ok?fws[i]:z.w;z.fx0=fx;z.fx1=fx+z.fw;fx+=z.fw;});
  const s0=S[0]||{ht:0,hb:0};return {W,H,P,y0,S,ns:S.length,sw:W/S.length,ht:s0.ht,hb:s0.hb,my0:y0+s0.ht,my1:y0+H-s0.hb};}
 function vpFan(cx,cy,q){let s=`<rect x="${cx-q/2}" y="${cy-q/2}" width="${q}" height="${q}" rx="${q*.03}" fill="#eceeef" stroke="#7b8085" stroke-width="${Math.max(.8,q*.006)}"/><rect x="${cx-q*.42}" y="${cy-q*.38}" width="${q*.84}" height="${q*.8}" fill="#e2e4e5" stroke="#9aa0a6" stroke-width=".8"/>`;
  for(let k=0;k<11;k++){const y=cy-q*.34+k*q*.07;s+=`<line x1="${cx-q*.38}" y1="${y}" x2="${cx+q*.38}" y2="${y}" stroke="#8d9296" stroke-width="${q*.022}"/>`;}
@@ -1716,7 +1716,7 @@ function vpFans(z,x0,y,h,where){if(z.fl!==where||!(+z.fn>0)||h<=0)return '';cons
  const cy=where==='bot'?y+h-q/2-40:y+h/2;let s='';for(let i=0;i<n;i++){const cx=x0+z.w*(n>1?(i?.72:.28):.5);s+=vpFan(cx,cy,q);}return s;}
 /* draws the cabinet; front=1 draws only the closed middle fronts (over the parts inside, from content0) */
 function vpDraw(o,front){const g=vpG(o),{W,H,P,y0,S}=g,x0=-W/2;let s='';
- if(front){S.forEach(z=>{const f={...z,w:z.fw},x=z.fx0,w=z.fw,mt=y0+z.fht,mh=H-z.fht-z.fhb,yb=y0+H-z.fhb,cell=(y,h,k,where)=>k==='none'?vpFans(f,x,y,h,where):vpCell(x,y,w,h,k,z.hg,vpFans(f,x,y,h,where));
+ if(front){S.forEach(z=>{if(z.fw<1)return;const f={...z,w:z.fw},x=z.fx0,w=z.fw,mt=y0+z.fht,mh=H-z.fht-z.fhb,yb=y0+H-z.fhb,cell=(y,h,k,where)=>k==='none'?vpFans(f,x,y,h,where):vpCell(x,y,w,h,k,z.hg,vpFans(f,x,y,h,where));
    s+=cell(y0,z.fht,z.ft||'cover','top');if(z.fm&&z.fm!=='none')s+=`<rect x="${x+10}" y="${mt}" width="${w-20}" height="${mh}" fill="#cfd2d4"/>`+cell(mt,mh,z.fm,'mid');else s+=vpFans(f,x,mt,mh,'mid');s+=cell(yb,z.fhb,z.fb||'door','bot');});return s;}
  if(P)s+=`<rect x="${x0}" y="${y0+H}" width="${W}" height="${P}" fill="#2f3235" stroke="#1a1a1a" stroke-width="1.2"/>`;
  s+=`<rect x="${x0}" y="${y0}" width="${W}" height="${H}" fill="#cfd2d4" stroke="#55595c" stroke-width="2.5"/>`;
@@ -1734,14 +1734,14 @@ const vpClosed=o=>vpG(o).S.some(z=>[z.ft||'cover',z.fm,z.fb||'door'].some(k=>k&&
 /* item 131: drag handles on a selected drive cabinet — bars on the lines between the top / middle / bottom cells
    (data-vph="i,ht|hb") and between sections (data-vpv="i"); the neighbour cell / section gives up the same amount,
    so the total height / width stay; Shift drags every section's line together; live sizes while dragging. */
-const VP_MIN=200,VP_MINW=300,VP_MINF=60;
+const VP_MIN=200,VP_MINW=300,VP_SNAPF=100;
 function vpHandles(o){const g=vpG(o),r=9/view.s,k=1/view.s;let s='';const P=(lx,ly)=>fromLocal(o,lx,ly),drag=G&&G.o===o&&(G.mode==='vph'||G.mode==='vpv');
  const bar=(attr,lx,ly,hor,tip)=>{const [x,y]=P(lx,ly),L=r*3.2,T=r*.9;return `<g ${attr} style="cursor:${hor?'ns-resize':'ew-resize'}"><title>${tip}</title><rect x="${x-(hor?L:T*2.2)}" y="${y-(hor?T*2.2:L)}" width="${hor?2*L:T*4.4}" height="${hor?T*4.4:2*L}" fill="transparent"/><rect x="${x-(hor?L:T/2)}" y="${y-(hor?T/2:L)}" width="${hor?2*L:T}" height="${hor?T:2*L}" rx="${T/2}" fill="#3b82f6" stroke="#fff" stroke-width="${r*.22}"/></g>`;};
  const guide=(ax,ay,bx,by)=>{const [x1,y1]=P(ax,ay),[x2,y2]=P(bx,by);return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#3b82f6" stroke-width="${1.4*k}" stroke-dasharray="${6*k} ${4*k}" pointer-events="none"/>`;};
  const X0=-g.W/2,X1=g.W/2;
  if(drag&&G.mode==='vph'){const z=g.S[G.i],y=G.k==='ht'?g.y0+z.fht:g.y0+g.H-z.fhb;s+=G.one?guide(z.fx0,y,z.fx1,y):guide(X0,y,X1,y);}
  if(drag&&G.mode==='vpv'){const x=g.S[G.i].fx0;s+=guide(x,g.y0,x,g.y0+g.H);}
- g.S.forEach((z,i)=>{const cx=(z.fx0+z.fx1)/2;
+ g.S.forEach((z,i)=>{const cx=(z.fx0+z.fx1)/2;if(z.fw<1)return;
   s+=bar(`data-vph="${i},ht"`,cx,g.y0+z.fht,1,'גרור כדי לשנות את גובה החזית העליונה בכל הרוחב (Shift — רק בשדה הזה)');
   s+=bar(`data-vph="${i},hb"`,cx,g.y0+g.H-z.fhb,1,'גרור כדי לשנות את גובה החזית התחתונה בכל הרוחב (Shift — רק בשדה הזה)');
   if(i)s+=bar(`data-vpv="${i}"`,z.fx0,g.y0+g.H/2,0,'גרור כדי לשנות את רוחב הדלתות משני הצדדים');});
@@ -1751,10 +1751,17 @@ function vpHandles(o){const g=vpG(o),r=9/view.s,k=1/view.s;let s='';const P=(lx,
    if(G.mode==='vpv'&&(i===G.i||i===G.i-1))s+=pill(cx,g.y0+g.H*.12,Math.round(z.fw)+' מ"מ');});}
  return s;}
 /* item 135: only the fronts move — fht / fhb (every section unless Shift = one), fw between two fronts; the structure stays */
+/* item 149: the front cell under a world point → {i, row:'ft'|'fm'|'fb', kind} */
+function vpCellAt(o,wx,wy){const g=vpG(o),[lx,ly]=toLocal(o,wx,wy);for(let i=0;i<g.S.length;i++){const z=g.S[i];if(z.fw<1||lx<z.fx0||lx>z.fx1)continue;const r=ly-g.y0;if(r<0||r>g.H)return null;
+  const row=r<z.fht?'ft':r>g.H-z.fhb?'fb':'fm',kind=z[row]||(row==='ft'?'cover':row==='fb'?'door':'none');return {i,row,kind};}return null;}
+function vpFrontDel(o,c){const z=vpSecs(o)[c.i];o.p.secs=JSON.parse(JSON.stringify(vpSecs(o)));const s=o.p.secs[c.i];s[c.row]='none';const where={ft:'top',fm:'mid',fb:'bot'}[c.row];if((s.fl||'top')===where)s.fn=0;commit();renderNow();toast('הפאנל נמחק');}
+function vpFrontWiden(o,c){const g=vpG(o);o.p.secs=JSON.parse(JSON.stringify(vpSecs(o)));const S=o.p.secs;S.forEach((z,i)=>z.fw=g.S[i].fw);
+  let j=-1;for(let k=c.i-1;k>=0;k--)if(S[k].fw>0){j=k;break;}if(j<0)for(let k=c.i+1;k<S.length;k++)if(S[k].fw>0){j=k;break;}
+  if(j<0){toast('אין דלת שליד');return;}S[j].fw+=S[c.i].fw;S[c.i].fw=0;commit();renderNow();toast('הדלת שליד הורחבה');}
 function vpDrag(o,lx,ly,one){const g=vpG(o),S=o.p.secs,st=v=>Math.round(v/10)*10;
  if(G.mode==='vph'){const rel=ly-g.y0;(one?[G.i]:S.map((_,i)=>i)).forEach(i=>{const z=S[i],c=g.S[i];
    if(G.k==='ht')z.fht=Math.max(0,Math.min(g.H-c.fhb-VP_MIN,st(rel)));else z.fhb=Math.max(0,Math.min(g.H-c.fht-VP_MIN,st(g.H-rel)));});}
- else{S.forEach((z,i)=>z.fw=g.S[i].fw);const a=S[G.i-1],b=S[G.i],x0=g.S[G.i-1].fx0,sum=a.fw+b.fw;let nw=st(lx-x0);nw=Math.max(VP_MINF,Math.min(sum-VP_MINF,nw));a.fw=nw;b.fw=sum-nw;}}
+ else{S.forEach((z,i)=>z.fw=g.S[i].fw);const a=S[G.i-1],b=S[G.i],x0=g.S[G.i-1].fx0,sum=a.fw+b.fw;let nw=st(lx-x0);nw=Math.max(0,Math.min(sum,nw));if(nw<VP_SNAPF)nw=0;else if(sum-nw<VP_SNAPF)nw=sum;a.fw=nw;b.fw=sum-nw;}}
 function vpDialog(o,tmp){tmp=tmp||JSON.parse(JSON.stringify(Object.assign({},o.p,{secs:vpSecs(o)})));
  const sel_=(f,opts,v)=>`<select data-f="${f}">${opts.map(([a,b])=>`<option value="${a}" ${String(a)===String(v)?'selected':''}>${b}</option>`).join('')}</select>`,num=(f,v,min,max)=>`<input data-f="${f}" type="number" dir="ltr" min="${min}" max="${max}" step="10" value="${v}">`,FR=Object.entries(VPF),L=t=>`<span class="hint" style="margin:0">${t}</span>`;
  let h=`<div class="fld"><label>שם</label><input id="v_name" value="${esc(tmp.name||'')}"></div><div class="fld"><label>שלט מעל הלוח</label><input id="v_tag" value="${esc(tmp.tag||'')}"></div>
@@ -8703,9 +8710,12 @@ function acSug(){const I=$('acIn'),S=$('acSug');if(!I||!S)return;const L=acMatch
 /* ----- right-click menu ----- */
 function acCtx(e){if(!ACAD||PEN||HOME_OPEN)return;let g=e.target.closest&&e.target.closest('#world [data-id]');
  if(!g)for(const el of document.elementsFromPoint(e.clientX,e.clientY)){const h=el.closest&&el.closest('#world [data-id]');if(h){const o=get(h.dataset.id);if(o&&!o.locked&&!['cabinet','enclosure','underlay'].includes(o.type)||selIds().includes(h.dataset.id)){g=h;break;}}}
+ const [cwx,cwy]=toWorld(e.clientX,e.clientY);let VPC=null;
+ {const go=g&&get(g.dataset.id);for(const o of state.objs.slice().reverse()){if(o.type!=='vfdcab'||o.locked)continue;const c=vpCellAt(o,cwx,cwy);if(c&&(c.kind!=='none'||!go||go===o)){VPC={o,c};g=null;multi.clear();sel=o.id;renderNow();updateBar();break;}}}
  if(g){multi.clear();sel=g.dataset.id;renderNow();updateBar();}
  const n=selIds().length,B=id=>{const b=$(id);return !!b&&!b.disabled;};const it=[];
  const P=(ic,t,fn,k,ok,cls)=>it.push({ic,t,fn,k,ok:ok!==false,cls});
+ if(VPC&&!globalLock){const {o,c}=VPC,FN={ft:'העליון',fm:'האמצעי',fb:'התחתון'}[c.row];if(c.kind!=='none')P('del','מחק את הפאנל ('+FN+')',()=>vpFrontDel(o,c),'');if(vpSecs(o).length>1)P('fit','הרחב את הדלת שליד לכסות את השדה',()=>vpFrontWiden(o,c),'');it.push(0);}
  if(n){P('copy','שכפול',acCall('bDup'),'CO',B('bDup'));P('rot','סיבוב 90°',acCall('bRot'),'RO',B('bRot'));P('mir','מראה',acCall('bMir'),'MI',B('bMir'));it.push(0);
   P('props','מאפיינים',()=>qpOpen(),'PR',n===1);P('align','יישור ומרחקים',acCall('bAlign'),'AL',B('bAlign'));P('layers','סדר: הבא לחזית',()=>zOrder('front'),'',!globalLock);P('layers','סדר: שלח לרקע',()=>zOrder('back'),'',!globalLock);
   P('select','צור בלוק',acCall('bBlk'),'B',B('bBlk'));P('select','פוצץ בלוק',acCall('bUnblk'),'X',B('bUnblk'));it.push(0);
