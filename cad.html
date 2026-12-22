@@ -4357,10 +4357,13 @@ function cableArrows(ps,sw,col,X){let s='';const A=Math.max(sw*5,80);for(let i=0
  if(on.length){for(let k=0;k<=40;k++){const t=A*1.5+(L-A*3)*k/40,d=Math.min(...on.map(c=>Math.abs(c-t)))-Math.abs(t-L/2)*.05;if(d>bd){bd=d;bt=t;}}if(Math.min(...on.map(c=>Math.abs(c-bt)))<A)continue;}
  const mx=a.x+ux*bt,my=a.y+uy*bt,tx=mx+ux*A/2,ty=my+uy*A/2,bx=mx-ux*A/2,by=my-uy*A/2,nx=-uy*A*.45,ny=ux*A*.45;
  s+=`<path d="M${r2(tx)} ${r2(ty)}L${r2(bx+nx)} ${r2(by+ny)}L${r2(bx-nx)} ${r2(by-ny)}Z" fill="${col}" stroke="${isLight()?'rgba(0,0,0,.6)':'rgba(255,255,255,.8)'}" stroke-width="${isLight()?1:3}" pointer-events="none"/>`;}return s;}
+/* a wire / cable is easy to hit at any zoom (≥ 14 screen px wide) and lights up under the mouse (screen only) */
+let EXPORTING=false;const WHIT=()=>EXPORTING?0:14/Math.max(1e-6,view.s);
+function wHov(w,P,sw){return !EXPORTING&&HOVID===w.id&&sel!==w.id&&!multi.has(w.id)?`<path ${P} stroke="#60a5fa" stroke-opacity=".55" stroke-width="${Math.max(sw+3,5/Math.max(1e-6,view.s))}" pointer-events="none"/>`:'';}
 function drawWire0(w,isSel){const LP=WL.get(w.id);const d=LP&&LP.length>1?hopPath(LP,WG.get(w.id),WB.get(w.id),mvEnds(w.pts)?(SEC[w.p.sec]||14):0):wirePath(w);if(!d)return '';if(w.p.joint){const a=resolve(w.pts[0]),b=resolve(w.pts[1]);if(a&&b&&Math.hypot(a.x-b.x,a.y-b.y)<.6)return `<g data-id="${w.id}"><circle cx="${a.x}" cy="${a.y}" r="6" fill="transparent"/><circle cx="${a.x}" cy="${a.y}" r="${isSel?3.2:2.2}" fill="${isSel?'#60a5fa':'#8b5a2b'}"/></g>`;}const sld=state.tab==='sld'||isSldObj(w);let sw=SEC[w.p.sec]||2.3;if(sld)sw=1.3;if(EXPMIN)sw=Math.max(sw,EXPMIN);const c=WCOL[w.p.color]||WCOL.black;const P=`d="${d}" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
- if(w.p.ph==='3'){const ps=LP&&LP.length>1?LP:wirePs(w),gap=sld?2.4:sw*1.25;let s=`<g data-id="${w.id}"><path ${P} stroke="transparent" stroke-width="${gap*2+sw+8}"/>`;if(isSel)s+=`<path ${P} stroke="#60a5fa" stroke-width="${gap*2+sw+3}"/>`;
+ if(w.p.ph==='3'){const ps=LP&&LP.length>1?LP:wirePs(w),gap=sld?2.4:sw*1.25;let s=`<g data-id="${w.id}"><path ${P} stroke="transparent" stroke-width="${Math.max(gap*2+sw+8,WHIT())}"/>`+wHov(w,P,gap*2+sw);if(isSel)s+=`<path ${P} stroke="#60a5fa" stroke-width="${gap*2+sw+3}"/>`;
   PH3.forEach((k,i)=>{const q=offPoly(ps,(i-1)*gap),dd='M'+q.map(p=>r2(p.x)+' '+r2(p.y)).join('L');s+=`<path d="${dd}" fill="none" stroke-linejoin="round" stroke="${WCOL[k].base}" stroke-width="${sw}"/>`;if(WCOL[k].dash)s+=`<path d="${dd}" fill="none" stroke="${WCOL[k].dash}" stroke-width="${sw}" stroke-dasharray="5 5"/>`;});return s+'</g>';}
- let s=`<g data-id="${w.id}"><path ${P} stroke="transparent" stroke-width="${sw+8}"/>`;
+ let s=`<g data-id="${w.id}"><path ${P} stroke="transparent" stroke-width="${Math.max(sw+8,WHIT())}"/>`+wHov(w,P,sw);
  if(isSel)s+=`<path ${P} stroke="#60a5fa" stroke-width="${sw+3.2}"/>`;
  s+=(sld?'':`<path ${P} stroke="${c.base==='#1d1d1d'&&!isLight()?'rgba(255,255,255,.7)':'rgba(0,0,0,.6)'}" stroke-width="${sw+(c.base==='#1d1d1d'&&!isLight()?2.4:.9)}"/>`)+`<path ${P} stroke="${c.base}" stroke-width="${sw}"/>`;
  if(c.dash)s+=`<path ${P} stroke="${c.dash}" stroke-width="${sw}" stroke-dasharray="5 5" stroke-linecap="butt"/>`;
@@ -8617,7 +8620,7 @@ const nextRev=()=>state.rev==null||state.rev===''?0:(+state.rev||0)+1;
 function revDone(t){const r=t&&t.rev!=null&&t.rev!==''&&!isNaN(+t.rev)?+t.rev:nextRev();state.rev=r;commit();}
 /* the drawn picture's real extent (an open door, a label sticking out), measured in a hidden svg; falls back to the parts' boxes */
 function drawnBox(b0){try{const ns='http://www.w3.org/2000/svg',sv=document.createElementNS(ns,'svg');sv.setAttribute('style','position:absolute;left:-99999px;top:0;width:10px;height:10px;visibility:hidden');const g=document.createElementNS(ns,'g');sv.appendChild(g);document.body.appendChild(sv);g.innerHTML=content({sel:false});const r=g.getBBox();sv.remove();if(!r.width||!r.height)return b0;const x0=Math.min(b0.x,r.x),y0=Math.min(b0.y,r.y),x1=Math.max(b0.x+b0.w,r.x+r.width),y1=Math.max(b0.y+b0.h,r.y+r.height);return {x:x0,y:y0,w:x1-x0,h:y1-y0};}catch(e){return b0;}}
-async function makePdf(t){toast('מכין תצוגה…');
+async function makePdf(t){HOVID=null;toast('מכין תצוגה…');
  // one drawing page for the panel front and one for the single-line diagram (each that has something on it)
  const docs=[];withDoc('panel',()=>{if(state.objs.length)docs.push('panel');});if(topObjs().length)docs.push('top');withDoc('sld',()=>{if(state.objs.length)docs.push('sld');});if(!docs.length)docs.push('panel');
  laySync();const PG=[];// pages in the order of the pages manager; a document with no page of its own gets one plain page
