@@ -3,6 +3,16 @@
    i18n layer (I18N) swaps text nodes, titles and placeholders outside the drawing.
    Part names and the drawing's own text stay as drawn. */
 window.OHAD_EN={
+  'כבל בתוואי חופשי': 'Free-route cable',
+  'כבל': 'Cable',
+  'הוסף נקודת פינה כאן': 'Add a corner here',
+  'החזר למסלול אוטומטי': 'Back to automatic route',
+  'מחק את הנקודה': 'Delete the point',
+  'הכבל חזר למסלול האוטומטי': 'The cable is back on its automatic route',
+  'נוספה נקודה — גרור אותה': 'Point added — drag it',
+  'גרור כדי להזיז את הקטע': 'Drag to move this run',
+  'גרור כדי להזיז את הפינה · קליק ימני: מחק נקודה': 'Drag to move the corner · right-click: delete point',
+
   'הקפאה (HOLD)': 'Hold (HOLD)',
   'הקפא (HOLD)': 'Put on HOLD',
   'שחרר הקפאה': 'Release hold',
