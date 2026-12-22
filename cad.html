@@ -3092,7 +3092,7 @@ const SDEF={
  srev:{layer:4,sld:true,edit:['tag','tag2','rating','desc'],def:{tag:'K1',tag2:'K2',rating:'LC2D 25A',desc:'היפוך כיוון'},ratings:['LC2D 25A','LC2D 32A','LC2D 38A','LC2D 40A','LC2D 50A','LC2D 65A','LC2D 80A'],
   size:o=>{const a=srevOne(o,0),z=DEF.scont.size(a);return {w:z.w*2+100,h:z.h+20};},
   terms:o=>{const a=srevOne(o,0),dx=DEF.scont.size(a).w/2+50;return [...termsOf(a).map(([x,y,l])=>[x-dx,y,l]),...termsOf(a).map(([x,y,l])=>[x+dx,y,l])];},
-  draw:o=>{const a=srevOne(o,0),dx=DEF.scont.size(a).w/2+50;let s=[0,1].map(k=>`<g transform="translate(${k?dx:-dx} 0)">${DEF.scont.draw(srevOne(o,k))}</g>`).join('');
+  draw:o=>{const a=srevOne(o,0),dx=DEF.scont.size(a).w/2+50,S0=SIMB;let s=[0,1].map(k=>{if(SIM&&SIM.E){const tg=k?o.p.tag2:o.p.tag,on=state.objs.some(c=>SIM_COIL.has(c.type)&&c.p.tag===tg&&SIM.E.has(c.id));SIMB={id:o.id,c:on,col:on?'#16a34a':'#dc2626'};}const r=`<g transform="translate(${k?dx:-dx} 0)">${DEF.scont.draw(srevOne(o,k))}</g>`;SIMB=S0;return r;}).join('');
    const iw=DEF.scont.size(a).w/2;s+=`<path d="M${-dx+iw-6} 22H${dx-iw+6}" stroke="${SK}" stroke-width="1.4" stroke-dasharray="4 3"/><path d="M${-dx+iw-6} 22V8M${dx-iw+6} 22V8" stroke="${SK}" stroke-width="1.4" stroke-dasharray="4 3"/><path d="M-5 17L5 17L0 25Z" fill="#fff" stroke="${SK}" stroke-width="1.4"/>`+txt(0,32,o.p.desc||'',5,SK,700);return s;}},
  sprox:{layer:4,sld:true,edit:['tag','rating','px','desc'],def:{tag:'B1',rating:'PNP NO 10-30VDC',px:'ind',desc:'גשש קרבה'},ratings:['PNP NO 10-30VDC','PNP NC 10-30VDC','NPN NO 10-30VDC'],size:()=>({w:40,h:60}),
   terms:()=>[[-10,-30,'+'],[0,-30,'−'],[10,-30,'OUT']],
@@ -7890,9 +7890,9 @@ function simSVG(){if(!SIM||!SIM.R)return '';const {W,L,Nn,f}=SIM.R;let s='<g poi
   if(!on)return;
   if(o.type==='smot'||o.type==='ssubp'){const T=termsOf(o),ks=T.map((t,i)=>f(`r:${o.id}:${i}`)),P=ks.map(r=>[...(L.get(r)||[])].find(x=>/^L[123]$/.test(x))),idx=P.map(x=>x?+x[1]:0);let cw=true;
     if(idx.length===3&&idx.every(Boolean)&&new Set(idx).size===3){const inv=(idx[0]>idx[1])+(idx[0]>idx[2])+(idx[1]>idx[2]);cw=inv%2===0;}
-    const r=Math.max(b.x1-b.x0,b.y1-b.y0)*.36;s+=`<g transform="translate(${r2(cx)} ${r2(o.type==='smot'?o.y+2:cy)})"><g class="${cw?'simcw':'simccw'}"><path d="M${r} 0A${r} ${r} 0 1 1 0 ${-r}" fill="none" stroke="#16a34a" stroke-width="2.2"/><path d="M0 ${-r}l${cw?-5:5} -3.5l0 7z" fill="#16a34a" transform="${cw?'':'scale(-1 1)'}"/></g></g>`+txt(r2(b.x1+2),r2(b.y0+4),cw?'↻':'↺',8,'#16a34a',800,'start');return;}
+    const r=Math.max(b.x1-b.x0,b.y1-b.y0)*.36;s+=`<rect x="${r2(b.x0-1)}" y="${r2(b.y0-1)}" width="${r2(b.x1-b.x0+2)}" height="${r2(b.y1-b.y0+2)}" rx="4" fill="#22c55e" fill-opacity=".22" stroke="#16a34a" stroke-width="1.4"/><g transform="translate(${r2(cx)} ${r2(o.type==='smot'?o.y+2:cy)})"><g class="${cw?'simcw':'simccw'}"><path d="M${r} 0A${r} ${r} 0 1 1 0 ${-r}" fill="none" stroke="#16a34a" stroke-width="2.2"/><path d="M0 ${-r}l${cw?-5:5} -3.5l0 7z" fill="#16a34a" transform="${cw?'':'scale(-1 1)'}"/></g></g>`+txt(r2(b.x1+2),r2(b.y0+4),cw?'↻':'↺',8,'#16a34a',800,'start');return;}
   if(SIM_COIL.has(o.type)){let t='';if(o.type==='stcoil'&&SIM.ts.has(o.id)&&!SIM.tdone.has(o.id))t=Math.max(0,simDelay(o)-(now-SIM.ts.get(o.id))/1000).toFixed(1)+'s';
-   s+=`<rect x="${r2(b.x0-1)}" y="${r2(b.y0-1)}" width="${r2(b.x1-b.x0+2)}" height="${r2(b.y1-b.y0+2)}" rx="3" fill="#fde047" fill-opacity=".28" stroke="#eab308" stroke-width="1"/>`+(t?txt(r2(b.x1+3),r2(cy),t,6,'#ca8a04',800,'start'):'');return;}
+   s+=`<rect x="${r2(b.x0-1)}" y="${r2(b.y0-1)}" width="${r2(b.x1-b.x0+2)}" height="${r2(b.y1-b.y0+2)}" rx="3" fill="#22c55e" fill-opacity=".28" stroke="#16a34a" stroke-width="1.4"/>`+(t?txt(r2(b.x1+3),r2(cy),t,6,'#ca8a04',800,'start'):'');return;}
   const col=o.type==='slamp'?({red:'#ef4444',green:'#22c55e',yellow:'#facc15',white:'#f8fafc',blue:'#3b82f6',orange:'#f97316'}[o.p.color]||'#facc15'):'#facc15';
   s+=`<circle cx="${r2(cx)}" cy="${r2(cy)}" r="${r2(Math.max(b.x1-b.x0,b.y1-b.y0)*.45)}" fill="${col}" fill-opacity=".35" stroke="${col}" stroke-width="1.2"/>`;});
  s+=`<text x="0" y="0" display="none"></text></g>`;return s;}
@@ -9714,6 +9714,9 @@ body.layro #ribbon .rg.edit .rgb,body.layro :is(#bDel,#bDup,#bRot,#bMir,#bLock,#
 
 /* item 178: no show / hide page button — there is always a page */
 #sbar [data-sb=sheet],[data-sb=sheet]{display:none!important}
+
+/* item 181: on a page there is no editing — no axes / 90° switches */
+body.layro [data-sb=axes],body.layro [data-sb=ortho]{display:none!important}
 </style>
 </body>
 </html>
