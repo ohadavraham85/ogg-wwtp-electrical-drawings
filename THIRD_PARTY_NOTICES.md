@@ -8,7 +8,7 @@ OhadCad includes or loads the following third-party software. Each remains under
 | pdf.js 3.11.174 (Mozilla) | `vendor/pdfjs/` (licence text in `vendor/pdfjs/LICENSE`) | Apache License 2.0 |
 | three.js r160 | `vendor/three/` (licence text in `vendor/three/LICENSE`), loaded only when the 3D view opens | MIT |
 | qrcode-generator 1.4.4 (Kazuhiko Arase) | `vendor/qrcode/` (licence text in `vendor/qrcode/LICENSE`), draws the QR code part | MIT |
-| jsPDF 2.5.1 | loaded from cdnjs when a PDF is downloaded | MIT |
+| jsPDF 2.5.1 | `vendor/jspdf/` (cdnjs as a fallback), loaded when a PDF is made | MIT |
 | Heebo, Inter, JetBrains Mono fonts | Google Fonts | SIL Open Font License 1.1 |
 
 Manufacturer and product names shown in the parts library (for example Schneider Electric,

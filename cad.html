@@ -8632,13 +8632,21 @@ function docQRText(){if(PUBV)return APP_URL+'cad.html?pub='+encodeURIComponent(P
 async function pubRevoke(){if(!cloudId||!SH||!SH.repub)return;centerAsk('לבטל את הקישור הציבורי?','הקוד הישן יפסיק לעבוד, ובשרטוט יופיע קוד חדש. מדבקות שכבר הודפסו לא יפתחו יותר את התוכנית.','בטל קישור',async()=>{try{const k=await SH.repub(cloudId);PUBC={id:cloudId,k};renderNow();toast('נוצר קישור ציבורי חדש — הישן בוטל');}catch(e){toast('לא הצלחתי לבטל את הקישור');}});}
 const FB_KEY='AIzaSyC0diRKAwDsr3O8iMRkxxOqkl1yw3-TUXY';
 async function pubView(k){document.body.classList.add('pubview');const ov=document.createElement('div');ov.id='pubV';ov.className='noemi';
- ov.innerHTML='<div class="pvh"><span class="pvb">OhadCad</span><span id="pvN">טוען את התוכנית…</span><button id="pvDl" type="button" hidden>הורד PDF</button></div><div id="pvP"></div>';document.body.appendChild(ov);
+ ov.innerHTML='<div class="pvh"><span class="pvb">OhadCad</span><span id="pvN">טוען את התוכנית…</span><span class="pvz"><button id="pvZo" type="button" title="הקטן">−</button><button id="pvZi" type="button" title="הגדל">＋</button></span><button id="pvDl" type="button" hidden>הורד PDF</button></div><div id="pvP"></div>';document.body.appendChild(ov);
+ /* the viewer may be pinch-zoomed (the app itself forbids it) */
+ try{const m=document.querySelector('meta[name=viewport]');if(m)m.content='width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=8,user-scalable=yes';}catch(_){}
+ let Z=1;const zm=f=>{Z=Math.max(1,Math.min(6,Z*f));const P=$('pvP');P.style.width=(Z*100)+'%';P.classList.toggle('zm',Z>1);};$('pvZi').onclick=()=>zm(1.5);$('pvZo').onclick=()=>zm(1/1.5);
  try{const r=await fetch(`https://firestore.googleapis.com/v1/projects/ohadcad/databases/(default)/documents/ohadcad_public/${encodeURIComponent(k)}?key=${FB_KEY}`);if(!r.ok)throw new Error('http '+r.status);
   const j=await r.json(),F=j.fields||{},sv=x=>x&&x.stringValue||'';state=JSON.parse(sv(F.data));state.name=sv(F.name)||state.name||'';sel=null;multi.clear();try{homeClose();}catch(_){}try{if(SIM)simStop();}catch(_){}renderNow();
   const P=await makePdf(Object.assign(pdfDefaults(),{_ret:1}));if(!P||!P.svgs||!P.svgs.length)throw new Error('empty');
   $('pvN').textContent=(state.name||'תוכנית')+(state.dwgno?' · '+state.dwgno:'');document.title=state.name||'OhadCad';
-  P.svgs.forEach((sv0,i)=>{const im=document.createElement('img');im.src=URL.createObjectURL(new Blob([sv0],{type:'image/svg+xml'}));im.alt='דף '+(i+1);$('pvP').appendChild(im);});
-  const b=$('pvDl');b.hidden=false;b.onclick=async()=>{b.disabled=true;b.textContent='מכין PDF…';try{saveFile(P.fname,await pdfBlob(P));}catch(e){toast('לא הצלחתי ליצור PDF');}b.disabled=false;b.textContent='הורד PDF';};
+  const n=P.svgs.length;$('pvN').textContent+=' · '+n+(n>1?' דפים':' דף');
+  P.svgs.forEach((sv0,i)=>{const fg=document.createElement('figure'),im=document.createElement('img');im.src=URL.createObjectURL(new Blob([sv0],{type:'image/svg+xml'}));im.alt='דף '+(i+1);fg.appendChild(im);const cp=document.createElement('figcaption');cp.textContent='דף '+(i+1)+' מתוך '+n;fg.appendChild(cp);$('pvP').appendChild(fg);});
+  /* the PDF is made at once, so the tap on the button downloads it straight away (phones refuse a download that starts after a wait) */
+  const b=$('pvDl');b.hidden=false;b.disabled=true;b.textContent='מכין PDF…';let PB=null;
+  try{PB=await pdfBlob(P);}catch(e){}
+  b.disabled=false;b.textContent='הורד PDF';
+  b.onclick=()=>{if(!PB){toast('לא הצלחתי ליצור PDF');return;}const u=URL.createObjectURL(PB),a=document.createElement('a');a.href=u;a.download=P.fname;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();toast('הקובץ יורד — '+P.fname);};
  }catch(e){$('pvN').textContent='התוכנית לא נמצאה, או שהקישור בוטל';}}
 function tbQRPath(x0,y0,q){const t=docQRText(),m=t&&qrMat(t);
  if(!m)return `<rect x="${x0}" y="${y0}" width="${q}" height="${q}" fill="none" stroke="#999" stroke-width=".3" stroke-dasharray="1.5 1"/><text x="${x0+q/2}" y="${y0+q/2-1}" font-size="2.2" font-family="Arial" text-anchor="middle" fill="#777">QR</text><text x="${x0+q/2}" y="${y0+q/2+2.6}" font-size="1.8" font-family="Arial" text-anchor="middle" fill="#777" direction="rtl">יופיע אחרי השמירה</text>`;
@@ -8699,7 +8707,9 @@ function pdfDims(k){let s='';const sw=.25/k,fs=2.8/k,off=10/k,ar=2/k;
   s+=`<path d="M${B.x0} ${yd}l${ar*1.5} ${-ar/2}v${ar}zM${B.x1} ${yd}l${-ar*1.5} ${-ar/2}v${ar}zM${xd} ${B.y0}l${-ar/2} ${ar*1.5}h${ar}zM${xd} ${B.y1}l${-ar/2} ${-ar*1.5}h${ar}z" fill="#000"/>`;
   s+=T((B.x0+B.x1)/2,yd-ar,w)+T(xd-ar,(B.y0+B.y1)/2,h,1);});return s;}
 function svgToJpeg(svgStr,W,H,dpi){return new Promise((res,rej)=>{const px=dpi/25.4,img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=Math.round(W*px);c.height=Math.round(H*px);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(img,0,0,c.width,c.height);try{res(c.toDataURL('image/jpeg',.96));}catch(e){rej(e);}};img.onerror=rej;img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svgStr);});}
-function loadJsPDF(){return window.jspdf?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});}
+function loadJsPDF(){if(window.jspdf)return Promise.resolve();const ld=src=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});
+ // our own copy first (works offline and where the CDN is blocked), the CDN as a fallback
+ return ld('vendor/jspdf/jspdf.umd.min.js').catch(()=>ld('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'));}
 // Run fn with document d (panel / sld / both) showing, then put back what was showing.
 function withDoc(d,fn){const cur=state.tab==='sld'?'sld':state.tab==='top'?'top':state.tab==='both'?'both':'panel';if(cur===d)return fn();const s0=sel;sel=null;
  joinAll(d,splitAll());try{return fn();}finally{joinAll(cur,splitAll());sel=s0;}}
@@ -9692,6 +9702,12 @@ html body.sldtab #ribbon .rg.nosld{display:none!important}
 #pubV #pvP{display:flex;flex-direction:column;align-items:center;gap:14px;padding:14px}
 #pubV #pvP img{width:100%;max-width:1400px;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.18)}
 body.pubview>*:not(#pubV):not(#toast){visibility:hidden}
+#pubV .pvz{display:flex;gap:4px}#pubV .pvz button{width:36px;height:36px;border-radius:8px;background:#374151;color:#fff;font-size:20px;line-height:1}
+#pubV #pvP{min-width:100%;box-sizing:border-box}#pubV #pvP.zm{align-items:flex-start}
+#pubV figure{margin:0;width:100%;max-width:1400px;display:flex;flex-direction:column;align-items:center}#pubV #pvP.zm figure{max-width:none}
+#pubV figcaption{font-size:13px;color:#374151;margin-top:4px}
+#pubV,#pubV *{touch-action:auto!important;user-select:auto}
+
 
 /* item 176: on a page the drawing is not edited — edit buttons fade */
 body.layro #ribbon .rg.edit .rgb,body.layro :is(#bDel,#bDup,#bRot,#bMir,#bLock,#bAlign,#bBlk,#bUnblk,#rWire,#rMWire,#bText,#bMeas,#bPen,#bBrush,#bOrder,#bDraw){opacity:.35;pointer-events:none}
