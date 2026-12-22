@@ -4596,8 +4596,10 @@ function renderNow(){HOLDC=null;simGuard();if(HOME_OPEN&&HOME_ST&&state!==HOME_S
  let tail=(SIM?simSVG():'')+(SIM?'':handlesSVG()+wireEditSVG())+dimsSVG()+guidesSVG()+portHitSVG()+inkDraftSVG()+dropSVG()+measSVG()+rotSVG()+layHandlesSVG()+calSVG()+shpSVG()+ddSVG()+cableGuideSVG()+(DRAGNEW?`<g opacity=".8" pointer-events="none">${objSVG(DRAGNEW,true)}</g>`:'')+bandSVG()+qWireSVG();
  const terms=termsSVG();LODMIN=0;if(!fast)s+=terms+tail,tail='';
  if(s===undefined)s='';if(wireMode){for(const o of state.objs){if(o.type==='wire')continue;const rr=MVT.has(o.type)?Math.max(30,7/view.s):Math.max(2.8,3.5/view.s),sw=Math.max(.7,1.4/view.s);termsOf(o).forEach(t=>{const [x,y]=fromLocal(o,t[0],t[1]);s+=`<circle cx="${x}" cy="${y}" r="${r2(rr)}" fill="rgba(34,211,238,.25)" stroke="#22d3ee" stroke-width="${r2(sw)}" pointer-events="none"/>`;});}
-  if(draft&&draft.pts.length){const c=WCOL[wireColor];const d=wirePath(null,draft.pts);if(d)s+=`<path d="${d}" fill="none" stroke="${c.base}" stroke-width="${SEC[wireSec]}" stroke-linecap="round" stroke-linejoin="round" opacity=".85" pointer-events="none"/>`;
-   draft.pts.map(resolve).forEach((p,i)=>{if(p)s+=`<circle cx="${p.x}" cy="${p.y}" r="${i?2.2:3.4}" fill="#fff" stroke="#22d3ee" stroke-width="1" pointer-events="none"/>`;});}}
+  const k=1/Math.max(1e-6,view.s),dw=Math.max(SEC[wireSec]||1,3*k);
+  if(draft&&draft.pts.length){const c=WCOL[wireColor];const d=wirePath(null,draft.pts);if(d)s+=`<path d="${d}" fill="none" stroke="#f59e0b" stroke-width="${r2(dw+2*k)}" stroke-linecap="round" stroke-linejoin="round" opacity=".55" pointer-events="none"/><path d="${d}" fill="none" stroke="${c.base}" stroke-width="${r2(dw)}" stroke-linecap="round" stroke-linejoin="round" pointer-events="none"/>`;
+   draft.pts.map(resolve).forEach((p,i)=>{if(p)s+=`<circle cx="${r2(p.x)}" cy="${r2(p.y)}" r="${r2((i?4:5.5)*k)}" fill="#fff" stroke="#f59e0b" stroke-width="${r2(1.6*k)}" pointer-events="none"/>`;});}
+  s+=wireRubber();}
  if(fast)patchWorld([['pre',pre],...P,['terms',terms],['tail',tail+s]]);else world.innerHTML=s;renderUlay();}
 /* Rulers along the bottom and left edges in mm from the origin (Y up), the
    origin's two axes across the drawing, and where the mouse is. */
@@ -5718,6 +5720,25 @@ function wManFollow(){for(const w of state.objs){if(w.type!=='wire'||w.p.man!=='
  if(w.pts[0].r)fix(0,1,2);const L=w.pts.length-1;if(w.pts[L].r)fix(L,L-1,L-2);}}
 function wireAddPt(w,x,y){wManual(w);const P=w.pts.map(resolve);let bi=0,bd=1e18,bp=null;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1];if(!a||!b)continue;const dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/L)),px=a.x+t*dx,py=a.y+t*dy,d=Math.hypot(px-x,py-y);if(d<bd){bd=d;bi=i;bp={x:r2(gs(px)),y:r2(gs(py))};}}
  if(bp){w.pts.splice(bi+1,0,bp);commit();renderNow();toast('נוספה נקודה — גרור אותה');}}
+/* item 174: while routing, a live line runs from the last point to the mouse (square, as the click will place it),
+   the point under the mouse is marked, and a terminal in reach lights green with its name */
+let WMM=null;
+function wTag(x,y,t){const k=1/Math.max(1e-6,view.s),tw=(String(t).length*.62+1.2)*13*k;return `<g pointer-events="none">${shpTag(x+16*k+tw/2,y-16*k,t)}</g>`;}
+function wirePreviewPts(x,y){const tr=nearestTerm(x,y,Math.max(5,20/view.s));const np=tr?resolve(tr):{x:gs(x),y:gs(y)};if(!draft||!draft.pts.length)return {tr,P:[np]};
+ const last=draft.pts[draft.pts.length-1],prev=resolve(last);if(!prev)return {tr,P:[np]};let q=np;const P=[prev];
+ if(orth&&Math.abs(prev.x-q.x)>.5&&Math.abs(prev.y-q.y)>.5){if(!tr){if(Math.abs(q.x-prev.x)<Math.abs(q.y-prev.y))q={x:prev.x,y:q.y};else q={x:q.x,y:prev.y};}else P.push(last.r?{x:prev.x,y:q.y}:{x:q.x,y:prev.y});}
+ P.push(q);return {tr,P};}
+function wireRubber(){if(!wireMode||!WMM)return '';const k=1/Math.max(1e-6,view.s),{tr,P}=wirePreviewPts(WMM[0],WMM[1]);let s='';
+ if(P.length>1)s+=`<path d="M${P.map(p=>r2(p.x)+' '+r2(p.y)).join('L')}" fill="none" stroke="#f59e0b" stroke-width="${r2(2.2*k)}" stroke-dasharray="${r2(8*k)} ${r2(5*k)}" stroke-linecap="round" pointer-events="none"/>`;
+ const e=P[P.length-1];
+ if(tr){const o=get(tr.r),t=o&&termsOf(o)[tr.t],nm=t&&t[2]!=null?String(t[2]):'',lb=(o&&o.p&&o.p.tag?o.p.tag+(nm?' · ':''):'')+nm;
+  s+=`<circle cx="${r2(e.x)}" cy="${r2(e.y)}" r="${r2(11*k)}" fill="rgba(34,197,94,.25)" stroke="#16a34a" stroke-width="${r2(2.4*k)}" pointer-events="none"/><circle cx="${r2(e.x)}" cy="${r2(e.y)}" r="${r2(3.5*k)}" fill="#16a34a" pointer-events="none"/>`;
+  s+=wTag(e.x,e.y,(lb?lb+' — ':'')+(draft&&draft.pts.length?'לחץ לסיום':'לחץ להתחלה'));}
+ else{s+=`<path d="M${r2(e.x-7*k)} ${r2(e.y)}H${r2(e.x+7*k)}M${r2(e.x)} ${r2(e.y-7*k)}V${r2(e.y+7*k)}" stroke="#f59e0b" stroke-width="${r2(2*k)}" pointer-events="none"/>`;
+  if(draft&&draft.pts.length)s+=wTag(e.x,e.y,'לחץ לפינה · Esc לביטול');else s+=wTag(e.x,e.y,'לחץ על נקודת חיבור או נקודה להתחלה');}
+ return s;}
+svg.addEventListener('pointermove',e=>{if(!wireMode||e.pointerType!=='mouse'){if(WMM){WMM=null;}return;}WMM=toWorld(e.clientX,e.clientY);render();});
+svg.addEventListener('pointerleave',()=>{if(WMM){WMM=null;render();}});
 function finishWire(){if(draft&&draft.pts.length>=2){const w={id:uid(),type:'wire',p:{color:wireAutoColor([draft.pts[0],draft.pts[draft.pts.length-1]],wireColor),sec:wSecFor([draft.pts[0],draft.pts[draft.pts.length-1]],wireSec),...(mvEnds([draft.pts[0],draft.pts[draft.pts.length-1]])?{color:'black'}:{}),name:'חוט'},pts:draft.pts};wClean(w);state.objs.push(w);draft=null;commit();toast('החוט נוסף');}else draft=null;renderNow();updateBar();}
 
 /* ================= multi-wire =================
