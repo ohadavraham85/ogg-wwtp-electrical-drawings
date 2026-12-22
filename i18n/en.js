@@ -3,6 +3,8 @@
    i18n layer (I18N) swaps text nodes, titles and placeholders outside the drawing.
    Part names and the drawing's own text stay as drawn. */
 window.OHAD_EN={
+ 'לחץ לשחרור נעילה':'Click to unlock',
+ 'הנעילה שוחררה · Ctrl+Z מחזיר':'Unlocked · Ctrl+Z undoes',
  'סרוק להורדת תוכנית':'Scan to download the drawing',
  'בטל קישור ציבורי':'Revoke public link',
  'התוכנית לא נמצאה, או שהקישור בוטל':'Drawing not found, or the link was revoked',

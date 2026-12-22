@@ -4395,7 +4395,7 @@ function holdToggle(){const L=selIds().map(get).filter(o=>o&&o.type!=='wire');if
  L.forEach(o=>{o.p=o.p||{};if(off)delete o.p.hold;else if(!o.p.hold)o.p.hold='HOLD';});HOLDC=null;commit();renderNow();updateBar();toast(off?'ההקפאה שוחררה':'הוקפא (HOLD) — לחיצה כפולה על התיבה משנה את הכיתוב');}
 function objSVG(o,isSel){const D=DEF[o.type];if(!D)return '';const {w,h}=sizeOf(o);SIMB=SIM&&SIM.E&&D.sld?simBState(o):null;
  let s=`<g data-id="${o.id}"${o.type==='mdim'?' data-t="mdim"':''} transform="translate(${o.x} ${o.y}) rotate(${o.rot})${o.mx?' scale(-1 1)':''}">`+(D.sld&&o.type!=='sframe'?`<rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" fill="transparent"/>`:'')+(o.mx||(((+o.rot||0)%360+360)%360>135&&((+o.rot||0)%360+360)%360<225)?uprightText(D.draw(o),o.rot,o.mx):D.draw(o));SIMB=null;if(holdGrey(o)){const k=s.indexOf('>')+1;s=s.slice(0,k)+HOLDG+s.slice(k)+'</g></g>';}
- if(o.locked&&isSel){const q=Math.max(2.4,Math.min(6,Math.min(w,h)*.08));s+=`<g transform="translate(${w/2-q*1.3} ${-h/2+q*1.3}) scale(${q/10})" pointer-events="none"><rect x="-7" y="-1" width="14" height="10" rx="2" fill="#6b7280" stroke="#fff" stroke-width="1.4"/><path d="M-4 -1v-3a4 4 0 0 1 8 0v3" fill="none" stroke="#6b7280" stroke-width="2.2"/></g>`;} // item 147: no orange dot in print / export
+ if(o.locked&&isSel&&0){}// item 147: no orange dot in print / export
  if(isSel)s+=`<rect x="${-w/2-2.5}" y="${-h/2-2.5}" width="${w+5}" height="${h+5}" rx="2" fill="rgba(59,130,246,.08)" stroke="#3b82f6" stroke-width="1.6" stroke-dasharray="5 3" vector-effect="non-scaling-stroke"/>`;
  return s+'</g>'+(XRI?xrLabel(o):'')+(XZI?xzLabel(o):'')+(ABI?abMark(o):'')+(state.tab==='top'&&tdOn()?allDims(o):'')+(state.tab==='top'&&o.p&&o.p.el!=null&&o.p.el!==''?elevLabel(o):'');}
 /* height above the floor of a plan part (p.el, mm): an elevation mark ▽ with "+2.40" beside the part's top-right corner, printed too */
@@ -4623,7 +4623,7 @@ const LKEY=()=>state.tab==='sld'?'layoutS':state.tab==='top'?'layoutT':'layout';
 function layoutRect(){const L=state[LKEY()];if(!L||!L.on)return null;let [W,H]=PAPER[L.paper]||PAPER.A3;if(L.orient==='P')[W,H]=[H,W];const n=+L.scale||10,o=ORG();return {W,H,n,x0:o.x,y0:o.y-H*n,x1:o.x+W*n,y1:o.y,L};}
 function viewExt(){const e=drawExt(true),R=layoutRect();if(!R)return e;if(!e)return {x0:R.x0,y0:R.y0,x1:R.x1,y1:R.y1};return {x0:Math.min(e.x0,R.x0),y0:Math.min(e.y0,R.y0),x1:Math.max(e.x1,R.x1),y1:Math.max(e.y1,R.y1)};}
 let TBREC=null,TBC=[];const TBK={'שם השרטוט':'title','פרויקט':'project','Author · שרטט':'drafter','File · קובץ':'title','מס׳ שרטוט':'dwgno','גרסה':'rev','קנה מידה':'scale','בדק / אישר':'ca'};
-let SHHIDE=(()=>{try{return localStorage.getItem('ohadcad.shhide')==='1';}catch(e){return false;}})();
+let SHHIDE=false; // item 178: there is always a page; its show / hide button is gone
 function toggleSheetShow(){SHHIDE=!SHHIDE;try{localStorage.setItem('ohadcad.shhide',SHHIDE?'1':'0');}catch(e){}renderNow();try{shSync();}catch(e){}toast(SHHIDE?'דף הייצוא מוסתר':'דף הייצוא מוצג');}
 function layoutSVG(){const R=layoutRect();if(!R||SHHIDE){TBC=[];return '';}const {W,H,n,x0,y0}=R,X=v=>x0+v*n,Y=v=>y0+v*n,lt=isLight(),ln=lt?'#1f2937':'#94a3b8',th=W<230?34:30,B=H-15;
  let s=`<g pointer-events="none"><rect x="${x0}" y="${y0}" width="${W*n}" height="${H*n}" fill="${lt?'#fff':'rgba(255,255,255,.04)'}" stroke="${ln}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
@@ -6128,8 +6128,9 @@ function rotHandle(o){if(!canRot(o))return '';const {w,h}=sizeOf(o),k=1/view.s,s
   `<path d="M${hx-r*.45} ${hy-r*.15}a${r*.5} ${r*.5} 0 1 1 ${r*.18} ${r*.55}" fill="none" stroke="#000" stroke-width="${1.6*k}" stroke-linecap="round"/><path d="M${hx-r*.62} ${hy-r*.5}l${r*.12} ${r*.42}l${r*.4} ${-r*.12}" fill="none" stroke="#000" stroke-width="${1.6*k}" stroke-linecap="round" stroke-linejoin="round"/>`+
   (G&&G.mode==='rot'&&G.o===o?`<g transform="translate(${hx+16*k} ${hy-16*k})"><rect x="0" y="${-10*k}" width="${46*k}" height="${20*k}" rx="${4*k}" fill="#000" stroke="#ff8c00" stroke-width="${1.2*k}"/><text x="${23*k}" y="0" font-size="${12*k}" fill="#ffb340" font-weight="700" text-anchor="middle" dominant-baseline="central" font-family="Arial" direction="ltr">${Math.round(o.rot)}°</text></g>`:'')+`</g>`;}
 /* item 157: a locked part under the mouse shows a small grey lock (screen overlay only, never printed) */
-function hovLockSVG(){const o=HOVID&&get(HOVID);if(!o||!(o.locked||globalLock)||o.type==='wire'||!DEF[o.type])return '';let w,h;try{({w,h}=sizeOf(o));}catch(_){return '';}
- const k=1/view.s,[x,y]=fromLocal(o,w/2,-h/2);return `<g transform="translate(${x+4*k} ${y-16*k}) scale(${k})" pointer-events="none"><rect x="-1" y="5" width="16" height="11" rx="2.5" fill="#6b7280" stroke="#fff" stroke-width="1.4"/><path d="M3 5V2.5a4 4 0 0 1 8 0V5" fill="none" stroke="#6b7280" stroke-width="2.4"/><circle cx="7" cy="10.5" r="1.5" fill="#fff"/></g>`;}
+function hovLockSVG(){if(globalLock||G)return '';const ids=[...new Set([HOVID,sel].filter(Boolean))];return ids.map(id=>{const o=get(id);if(!o||!o.locked||o.type==='wire'||!DEF[o.type])return '';let w,h;try{({w,h}=sizeOf(o));}catch(_){return '';}
+ const big=document.body.classList.contains('dev-phone')||matchMedia('(pointer:coarse)').matches,k=(big?1.6:1)/view.s,[x,y]=fromLocal(o,w/2,-h/2);return `<g data-unlk="${o.id}" transform="translate(${x+4*k} ${y-18*k}) scale(${k})" style="cursor:pointer"><title>לחץ לשחרור נעילה</title><rect x="-5" y="-4" width="24" height="24" rx="5" fill="transparent"/><rect x="-1" y="5" width="16" height="11" rx="2.5" fill="#6b7280" stroke="#fff" stroke-width="1.4"/><path d="M3 5V2.5a4 4 0 0 1 8 0V5" fill="none" stroke="#6b7280" stroke-width="2.4"/><circle cx="7" cy="10.5" r="1.5" fill="#fff"/></g>`;}).join('');}
+svg.addEventListener('pointerdown',e=>{const u=e.target.closest&&e.target.closest('[data-unlk]');if(!u)return;e.stopImmediatePropagation();e.preventDefault();const o=get(u.dataset.unlk);if(!o)return;o.locked=false;sel=o.id;commit();renderNow();updateBar();toast('הנעילה שוחררה · Ctrl+Z מחזיר');},true);
 function rotSVG(){if(wireMode||measMode)return hovLockSVG();const a=sel&&get(sel),b=HOVID&&HOVID!==sel&&get(HOVID);const GI=multi.size?grpRotIds():null,inG=q=>q&&(GI&&GI.includes(q.id)||q.blk);return (a&&!multi.size&&!a.blk?rotHandle(a):'')+(GI&&!(G&&G.mode==='rot')?grotHandle():'')+(b&&!G&&!inG(b)?rotHandle(b):'')+hovLockSVG();}
 svg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||P.has(e.pointerId))return;const t=e.target.closest('[data-id],[data-rot]'),id=t?(t.dataset.rot||t.dataset.id):null;
  if(id){clearTimeout(hovT);if(id!==HOVID){HOVID=id;render();}}else if(HOVID){clearTimeout(hovT);hovT=setTimeout(()=>{HOVID=null;render();},700);}});
@@ -8957,7 +8958,7 @@ function acRibbon(){const E=(ic,n,fn,tip,on,big)=>({ic,n,fn,tip:tip||n,on,big});
   {t:'סימולציה',it:[E('sim','סימולציה',acSb('sim'),'לוחצים על מפסקים ולחצנים ורואים את המתח זורם (חד קווי)',()=>!!(typeof SIM!=='undefined'&&SIM),1)]}]},
  {k:'view',t:'תצוגה',g:[
   {t:'ניווט',it:['#bFit',['#bGrid:s','#bPaper:s','#bTerms:s']]},
-  {t:'דפים',it:[E('sheetmode','עבודה בדפים',toggleSheets,'הדף קבוע והשרטוט זז בתוכו (מה שרואים = מה שמודפס)',()=>SHL,1),[E('sheet','הצג דף',acSb('sheet'),'הצג / הסתר את מסגרת הדף',()=>!SHHIDE),E('pages','ניהול דפים',layManager,'כל הדפים: שם, גודל, קנה מידה, סדר'),E('plock','נעל דף',togglePageLock,'השרטוט לא זז ולא משנה קנה מידה בתוך המסגרת; עדיין אפשר לערוך',()=>pageLk())]]},
+  {t:'דפים',it:[E('sheetmode','עבודה בדפים',toggleSheets,'הדף קבוע והשרטוט זז בתוכו (מה שרואים = מה שמודפס)',()=>SHL,1),[E('pages','ניהול דפים',layManager,'כל הדפים: שם, גודל, קנה מידה, סדר'),E('plock','נעל דף',togglePageLock,'השרטוט לא זז ולא משנה קנה מידה בתוך המסגרת; עדיין אפשר לערוך',()=>pageLk())]]},
   {t:'עזרים',it:[[E('orthol','90° (F8)',acSb('ortho'),'גרירה רק אופקית / אנכית',()=>ORTHO),E('axes','צירים',acSb('axes'),'צירים',()=>showAxes),E('dims','מידות בהיטל',acSb('tdims'),'כל המידות בהיטל העליון',()=>tdOn())],[E('origin','ראשית לרכיב',setOrigin,'ראשית צירים בפינת הרכיב הנבחר'),E('origin0','איפוס ראשית',resetOrigin,'ראשית צירים בפינת השרטוט')]]},
   {t:'רקע',it:[[E('ulimp','ייבוא רקע',ulImport,'תמונה / PDF / DXF כרקע'),E('layers','ניהול רקעים',ulManager,'נעילה, שקיפות, כיול'),E('moon','רקע כהה / בהיר',acCall('bDark'),'רקע השרטוט: כהה / בהיר')]]},
   {t:'ממשק',it:[[E('rbmin','מזער את הסרט',acRbMin,'מסתיר את הכפתורים ומשאיר את הלשוניות (לחיצה כפולה על לשונית)'),E('gear','הגדרות',()=>{if(typeof homeSettings==='function')homeSettings();else homeOpen();},'הגדרות האפליקציה')]]}]},
@@ -9694,6 +9695,9 @@ body.pubview>*:not(#pubV):not(#toast){visibility:hidden}
 
 /* item 176: on a page the drawing is not edited — edit buttons fade */
 body.layro #ribbon .rg.edit .rgb,body.layro :is(#bDel,#bDup,#bRot,#bMir,#bLock,#bAlign,#bBlk,#bUnblk,#rWire,#rMWire,#bText,#bMeas,#bPen,#bBrush,#bOrder,#bDraw){opacity:.35;pointer-events:none}
+
+/* item 178: no show / hide page button — there is always a page */
+#sbar [data-sb=sheet],[data-sb=sheet]{display:none!important}
 </style>
 </body>
 </html>
