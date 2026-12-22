@@ -50,7 +50,8 @@ service cloud.firestore {
     // Public copies of drawings (item 177), under a secret key printed as a QR on the drawing:
     // anyone with the link may read one; approved users write them when they save.
     match /ohadcad_public/{key} {
-      allow read: if true;
+      allow get: if true;   // only by its exact key — nobody can list the collection
+      allow list: if false;
       allow create, update, delete: if isApproved();
     }
 
