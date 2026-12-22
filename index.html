@@ -235,11 +235,11 @@ html.uil #topbar .tbWho,html.uil #topbar .tbClock{color:var(--mut)}html.uil #top
 <script src="vendor/firebase/firebase-firestore-compat.js"></script>
 <script>
 'use strict';
-const VERSION = 437;
+const VERSION = '438';
 // Shown at the bottom of the sign-in screen, and as a popup the first time this
 // version runs on a device — update this string whenever VERSION is bumped, to a
 // short line describing what changed.
-const WHATS_NEW = 'במחשב: Esc מבטל ויוצא מכל פעולה, ו-Delete מוחק את מה שנבחר';
+const WHATS_NEW = 'קוד QR פתוח לכל מי שסורק (צפייה והורדת PDF), דף לקריאה בלבד — עורכים במודל, שרטוט כבלים באצבע בטלפון, ומגען מחוגר נכנס בסימולציה';
 const LAST_VER_KEY = 'ohadcad-last-seen-version';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -273,6 +273,10 @@ const OWNER = db.doc('ohadcad_meta/owner');
 const USERS = db.collection('ohadcad_users');
 const REQUESTS = db.collection('ohadcad_requests');
 const DESIGNS = db.collection('ohadcad_designs');
+// item 177: a public copy of each drawing under a secret key, read by anyone who scans its QR (cad.html?pub=<key>)
+const PUBLIC = db.collection('ohadcad_public');
+function newPubKey() { const a = new Uint8Array(18); crypto.getRandomValues(a); return Array.from(a, (b) => 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 56]).join(''); }
+function publishDesign(d) { if (!d || !d.pub || d.kind || d.deleted) return Promise.resolve(); return PUBLIC.doc(d.pub).set({ name: d.name || '', data: d.data || '', dwgno: d.dwgno || '', updatedAt: d.updatedAt || new Date().toISOString() }).catch(() => {}); }
 const PREFS = db.collection('ohadcad_prefs');   // one document per user (email): settings that follow them to every device
 const OK_KEY = 'ohadcad-approved-uid';
 
@@ -395,7 +399,7 @@ function info(d) {
     id: d.id, name: d.name, parts: d.parts || 0, dwgno: d.dwgno || '',
     createdBy: d.createdBy, createdAt: d.createdAt,
     updatedBy: d.updatedBy, updatedAt: d.updatedAt, updatedDevice: d.updatedDevice || '',
-    folder: d.folder || '', kind: d.kind || '',
+    folder: d.folder || '', kind: d.kind || '', pub: d.pub || '',
     canDelete: isOwner || d.createdByEmail === me.email,
   };
 }
@@ -496,6 +500,7 @@ const bridge = {
           createdBy: me.label, createdByEmail: me.email, createdAt: now,
           updatedBy: me.label, updatedByEmail: me.email, updatedAt: now, updatedDevice: deviceName(), deleted: false };
     let d = dwgno ? { ...d0, dwgno } : d0;
+    if (!d.kind && !d.pub) d = { ...d, pub: newPubKey() };
     // never write over a newer save: ask the server which version it holds (input.base = the version the tool's copy is
     // based on); a newer one there is refused as 'conflict' so the tool keeps its changes as a copy. Offline: no answer, write as before.
     let sv = null;
@@ -513,6 +518,7 @@ const bridge = {
     }
     if (new Blob([input.data]).size > MAX_DESIGN) { const e = new Error('too-big'); e.code = 'too-big'; e.size = new Blob([input.data]).size; throw e; }
     const w = writeDesign(d);
+    w.then(() => publishDesign(d)).catch(() => {});
     // the server's answer within a few seconds; no answer = offline, saved on the device and sent later
     const r = await Promise.race([w.then(() => 'ok'), new Promise((res) => setTimeout(() => res('later'), 8000))]);
     return { ...info(d), pending: r === 'later' };
@@ -522,11 +528,17 @@ const bridge = {
   async version(id, vid) { const doc = await DESIGNS.doc(id).collection('versions').doc(vid).get(); return doc.exists ? { name: doc.data().name, data: doc.data().data } : null; },
   // keep the drawing as it is now as a version (before a restore)
   async snapshot(id) { await ready; const d = designs.get(id); if (d && d.data) await keepVersion(d); },
+  // item 177: the drawing's public key (made and published now for an older drawing); repub = a new key, the old link stops working
+  async pubKey(id) { await ready; const d = designs.get(id); if (!d || d.kind) return ''; if (d.pub) return d.pub;
+    const k = newPubKey(), n = { ...d, pub: k }; designs.set(id, n); try { await DESIGNS.doc(id).update({ pub: k }); await publishDesign(n); } catch (e) { designs.set(id, d); return ''; } return k; },
+  async repub(id) { await ready; const d = designs.get(id); if (!d || d.kind) return ''; const old = d.pub, k = newPubKey(), n = { ...d, pub: k };
+    await DESIGNS.doc(id).update({ pub: k }); designs.set(id, n); listeners.forEach((f) => f()); if (old) PUBLIC.doc(old).delete().catch(() => {}); await publishDesign(n); return k; },
   async remove(id) {
     await ready;
     const d = designs.get(id);
     if (!d) return;
     designs.delete(id);
+    if (d.pub) PUBLIC.doc(d.pub).delete().catch(() => {});
     DESIGNS.doc(id).update({ deleted: true, updatedBy: me.label, updatedByEmail: me.email, updatedAt: new Date().toISOString() })
       .catch(() => toast('אין הרשאה למחוק את הלוח הזה'));
     listeners.forEach((f) => f());

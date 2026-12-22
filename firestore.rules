@@ -47,6 +47,13 @@ service cloud.firestore {
             || isOwner() || resource.data.createdByEmail == myEmail());
     }
 
+    // Public copies of drawings (item 177), under a secret key printed as a QR on the drawing:
+    // anyone with the link may read one; approved users write them when they save.
+    match /ohadcad_public/{key} {
+      allow read: if true;
+      allow create, update, delete: if isApproved();
+    }
+
     // Earlier versions of a drawing, kept automatically before it is overwritten.
     // Read and add by approved users; trimmed (deleted) only by the owner or the drawing's creator.
     match /ohadcad_designs/{id}/versions/{vid} {

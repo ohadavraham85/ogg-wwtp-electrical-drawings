@@ -3,6 +3,14 @@
    i18n layer (I18N) swaps text nodes, titles and placeholders outside the drawing.
    Part names and the drawing's own text stay as drawn. */
 window.OHAD_EN={
+ 'סרוק להורדת תוכנית':'Scan to download the drawing',
+ 'בטל קישור ציבורי':'Revoke public link',
+ 'התוכנית לא נמצאה, או שהקישור בוטל':'Drawing not found, or the link was revoked',
+ 'דף — רק התאמת הדף. לעריכה עבור ללשונית המודל (לחיצה כפולה על רכיב)':'Page — layout only. To edit, go to the model tab (double-click a part)',
+ 'עברת ללשונית המודל — כאן עורכים':'You are on the model tab — edit here',
+ 'הרם את האצבע להצבת פינה':'Lift your finger to place a corner',
+ 'הרם את האצבע כאן':'Lift your finger here',
+ 'גרור אל נקודת חיבור והרם את האצבע':'Drag to a terminal and lift your finger',
   'הפעולה בוטלה': 'Cancelled',
   'יצאת משרטוט כבל': 'Left cable drawing',
 
