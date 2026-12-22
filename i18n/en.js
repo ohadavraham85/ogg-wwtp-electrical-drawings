@@ -3,6 +3,13 @@
    i18n layer (I18N) swaps text nodes, titles and placeholders outside the drawing.
    Part names and the drawing's own text stay as drawn. */
 window.OHAD_EN={
+  'הקפאה (HOLD)': 'Hold (HOLD)',
+  'הקפא (HOLD)': 'Put on HOLD',
+  'שחרר הקפאה': 'Release hold',
+  'ההקפאה שוחררה': 'Hold released',
+  'שחרר': 'Release',
+  'בחר לוח או רכיב להקפאה': 'Select a board or part to hold',
+
   'זיהוי': 'Identity',
   'דגם ומידות': 'Model & size',
   'חשמל': 'Electrical',
