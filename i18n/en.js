@@ -3,6 +3,9 @@
    i18n layer (I18N) swaps text nodes, titles and placeholders outside the drawing.
    Part names and the drawing's own text stay as drawn. */
 window.OHAD_EN={
+  'הפעולה בוטלה': 'Cancelled',
+  'יצאת משרטוט כבל': 'Left cable drawing',
+
   'לחץ לסיום': 'click to finish',
   'לחץ להתחלה': 'click to start',
   'לחץ לפינה · Esc לביטול': 'click for a corner · Esc to cancel',
