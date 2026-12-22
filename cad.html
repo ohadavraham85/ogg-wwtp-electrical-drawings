@@ -7731,17 +7731,21 @@ function wireNets(objs,extra){const par=new Map(),f=k=>{if(!par.has(k))par.set(k
    coils / lamps / horns glow, motors turn — clockwise, or anticlockwise when their U V W see an odd phase order. ■ ends it
    and the drawing is untouched (the states live in SIM only). */
 let SIM=null;
-const SIM_TOG=new Set(['sbrk','sacb','srcd','smpcb','siso','sdisc','slbs','sfsd','smem','ssel','skeysw','slimit','sfloat','spress','sthermo','sclockc']),SIM_PB=new Set(['spbno','spbnc','sestop']),
+const SIM_TOG=new Set(['sbrk','sacb','srcd','smpcb','siso','sdisc','slbs','sfsd','smem','ssel','skeysw','slimit','sfloat','spress','sthermo','sclockc','sprox']),SIM_PB=new Set(['spbno','spbnc','sestop']),
  SIM_NC0=new Set(['spbnc','sestop','snc','stnc']),SIM_PASS=new Set(['sfuse','sol','sct','skwh','spm','samm','strafo','svfd','svfd3','sss','sats480','sjb','spsu','sats','sct2','ssatec']),
  SIM_LOAD=new Set(['smot','slamp','shorn','slight','sheat','ssock','ssv','smaglock','smv','ssubp','scoil','stcoil','stcoiloff','sload','spl22m','sptcr']),SIM_COIL=new Set(['scoil','stcoil','stcoiloff']);
-function simPairs(o){const T=termsOf(o);if(T.length<2)return [];if(o.type==='sco')return null;const top=T.map((t,i)=>[t,i]).filter(([t])=>t[1]<0).sort((a,b)=>a[0][0]-b[0][0]),bot=T.map((t,i)=>[t,i]).filter(([t])=>t[1]>0).sort((a,b)=>a[0][0]-b[0][0]);
+function simPairs(o){const T=termsOf(o);if(T.length<2)return [];if(o.type==='sco')return null;if(o.type==='sprox')return [[0,2]];const top=T.map((t,i)=>[t,i]).filter(([t])=>t[1]<0).sort((a,b)=>a[0][0]-b[0][0]),bot=T.map((t,i)=>[t,i]).filter(([t])=>t[1]>0).sort((a,b)=>a[0][0]-b[0][0]);
  if(top.length&&top.length===bot.length)return top.map((t,i)=>[t[1],bot[i][1]]);return [[0,1]];}
 /* item 170: a change-over contact worked by a limit / float / pressure / thermostat / selector / key toggles on a tap,
    one worked by a pushbutton conducts while held — only a relay / contactor contact ('none') follows its coil */
 const SCO_TOG=new Set(['limit','float','press','temp','turn','key']);
-const simTog=o=>SIM_TOG.has(o.type)||(o.type==='sco'&&SCO_TOG.has(o.p&&o.p.cact)),simPb=o=>SIM_PB.has(o.type)||(o.type==='sco'&&o.p&&o.p.cact==='push');
+/* a contact nothing drives (no coil / timer / switch with its tag) is worked by hand on a tap — e.g. a limit switch drawn as a plain NO / NC / C/O contact */
+const SIM_CT=new Set(['sno','snc','stno','stnc','sauxq','scont','sco']);
+function simOrphan(o){if(!SIM_CT.has(o.type))return false;const tg=o.p&&o.p.tag;if(o.type==='sco'&&o.p.cact&&o.p.cact!=='none')return false;
+ return !state.objs.some(q=>q!==o&&q.p&&q.p.tag===tg&&(SIM_COIL.has(q.type)||SIM_TOG.has(q.type)||SIM_PB.has(q.type)||q.type==='srev'));}
+const simTog=o=>SIM_TOG.has(o.type)||(o.type==='sco'&&SCO_TOG.has(o.p&&o.p.cact))||simOrphan(o),simPb=o=>SIM_PB.has(o.type)||(o.type==='sco'&&o.p&&o.p.cact==='push');
 function scoAct(o,E){if(simTog(o))return !!(SIM.st[o.id]&&SIM.st[o.id].c);if(simPb(o))return SIM.pressed.has(o.id);const tg=o.p.tag;return state.objs.some(c=>SIM_COIL.has(c.type)&&c.p.tag===tg&&E.has(c.id));}
-function simDevClosed(o,E){const st=SIM.st[o.id];if(SIM_TOG.has(o.type))return !!(st&&st.c);if(SIM_PB.has(o.type)){const pr=SIM.pressed.has(o.id);return o.type==='spbno'?pr:!pr;}
+function simDevClosed(o,E){const st=SIM.st[o.id];if(SIM_TOG.has(o.type))return !!(st&&st.c);if(simOrphan(o)){const a=!!(st&&st.c);return SIM_NC0.has(o.type)?!a:a;}if(SIM_PB.has(o.type)){const pr=SIM.pressed.has(o.id);return o.type==='spbno'?pr:!pr;}
  const tg=o.p&&o.p.tag;if(o.type==='srev')return null;
  if(['sno','snc','scont','stno','stnc','sauxq'].includes(o.type)){let act=false;const coils=state.objs.filter(q=>SIM_COIL.has(q.type)&&q.p.tag===tg);
   if(coils.length)act=coils.some(c=>c.type==='stcoil'?(E.has(c.id)&&SIM.tdone.has(c.id)):c.type==='stcoiloff'?(E.has(c.id)||SIM.toff.has(c.id)):E.has(c.id));
