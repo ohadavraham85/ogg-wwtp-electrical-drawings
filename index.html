@@ -235,11 +235,11 @@ html.uil #topbar .tbWho,html.uil #topbar .tbClock{color:var(--mut)}html.uil #top
 <script src="vendor/firebase/firebase-firestore-compat.js"></script>
 <script>
 'use strict';
-const VERSION = '446';
+const VERSION = '447';
 // Shown at the bottom of the sign-in screen, and as a popup the first time this
 // version runs on a device — update this string whenever VERSION is bumped, to a
 // short line describing what changed.
-const WHATS_NEW = 'מסגרות 3D עם הסרגל של השרטוט עצמו (בית / פרויקט / תצוגה / פלט), סיבוב 90° ומראה, וקווי מידה על חלק שנבחר + מידות כוללות לכמה חלקים.';
+const WHATS_NEW = 'מסגרות 3D: מלבן / עיגול / קו שבור מציירים קווי מתאר; "סמן לברזל" — בוחרים פרופיל או פח ולוחצים על הקווים; עיגול → טבעת מגולגלת; משוך / דחוף על צורה סגורה.';
 const LAST_VER_KEY = 'ohadcad-last-seen-version';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
