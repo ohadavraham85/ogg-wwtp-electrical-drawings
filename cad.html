@@ -314,7 +314,7 @@ body.libdrag,body.libdrag *{cursor:grabbing!important;user-select:none;-webkit-u
 #sheetBody .item{-webkit-touch-callout:none;touch-action:pan-y}
 /* crosshair following the mouse */
 #xh,#yh{position:fixed;z-index:2;pointer-events:none;display:none;background:rgba(255,140,0,.55)}
-#xh{left:0;right:0;height:1px}#yh{top:0;bottom:0;width:1px}
+#xh{left:0;right:0;top:0;height:1px;will-change:transform}#yh{top:0;bottom:0;left:0;width:1px;will-change:transform}
 body.sld #xh,body.sld #yh{background:rgba(194,65,12,.5)}
 /* bottom status bar: coordinates + switches */
 #sbar{position:fixed;left:max(26px,env(safe-area-inset-left));bottom:calc(26px + env(safe-area-inset-bottom));z-index:4;display:flex;align-items:center;gap:4px;padding:3px;background:var(--card);border:1.5px solid var(--acc);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.5);direction:rtl;max-width:calc(100vw - 190px);overflow-x:auto;scrollbar-width:none}
@@ -4694,7 +4694,10 @@ function grabAt(e){if(G&&G.mode==='drag')return 'grabbing';if(G||wireMode||measM
  if(o.locked||globalLock)return 'not-allowed';return (sel===o.id||multi.has(o.id))&&o.type!=='wire'?'move':'pointer';}
 svg.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'){xhHide();return;}const gc=grabAt(e),cur=gc||(HOV||showCross?'crosshair':'');if(svg.style.cursor!==cur)svg.style.cursor=cur;
  if(!showCross||gc){xhHide();return;}const r=svg.getBoundingClientRect();
- $('xh').style.display=$('yh').style.display='block';$('xh').style.top=(e.clientY-r.top+r.top)+'px';$('yh').style.left=e.clientX+'px';});
+ $('xh').style.display=$('yh').style.display='block';xhAt(e);});
+// item 186: the crosshair follows the mouse at once — its own fast event, a compositor-only transform
+const XH=$('xh'),YH=$('yh');function xhAt(e){XH.style.transform='translate3d(0,'+e.clientY+'px,0)';YH.style.transform='translate3d('+e.clientX+'px,0,0)';}
+svg.addEventListener('onpointerrawupdate' in window?'pointerrawupdate':'pointermove',e=>{if(e.pointerType==='mouse')xhAt(e);},{passive:true});
 svg.addEventListener('pointerleave',xhHide);
 $('bPaper').onclick=togglePaper;
 $('bTerms').onclick=()=>{toggleTerms();sbSync();};
@@ -7661,7 +7664,8 @@ async function fbPut(it){const data=JSON.stringify(it);
  if(SH&&SH.feedbacks){const nd=await SH.save({id:it.id||undefined,name:'משוב — '+(it.doc||''),data,parts:0,kind:'fb'});it.id=nd.id;return it;}
  const a=fbLocal();if(!it.id)it.id=uid();const i=a.findIndex(x=>x.id===it.id);if(i>=0)a[i]=it;else a.unshift(it);fbLocalSet(a);return it;}
 async function fbDel(id){if(SH&&SH.feedbacks){await SH.remove(id);return;}fbLocalSet(fbLocal().filter(x=>x.id!==id));}
-function fbShot(){return new Promise(res=>{try{const r=svg.getBoundingClientRect(),W=Math.max(1,Math.round(r.width)),H=Math.max(1,Math.round(r.height)),c=svg.cloneNode(true);
+function fbShot(){if(window.F3&&F3.shown&&F3.canvas){try{F3.draw();const s=F3.canvas,k=Math.min(1,1400/s.width),cv=document.createElement('canvas');cv.width=Math.round(s.width*k);cv.height=Math.round(s.height*k);cv.getContext('2d').drawImage(s,0,0,cv.width,cv.height);return Promise.resolve(cv);}catch(e){}}
+ return new Promise(res=>{try{const r=svg.getBoundingClientRect(),W=Math.max(1,Math.round(r.width)),H=Math.max(1,Math.round(r.height)),c=svg.cloneNode(true);
  c.setAttribute('xmlns','http://www.w3.org/2000/svg');c.setAttribute('width',W);c.setAttribute('height',H);c.removeAttribute('style');c.removeAttribute('class');
  const bg=getComputedStyle(stage).backgroundColor||'#fff',img=new Image();
  img.onload=()=>{const k=Math.min(1,1400/W),cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);const g=cv.getContext('2d');g.fillStyle=bg&&bg!=='rgba(0, 0, 0, 0)'?bg:'#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(img,0,0,cv.width,cv.height);res(cv);};
@@ -7730,6 +7734,7 @@ function openDrawer(){const T=(ic,n,fn,tip,on)=>({ic,n,fn,tip:tip||n,on:!!on});
   {k:'view',t:'תצוגת השרטוט',it:[
    T('dots','נקודות חיבור',toggleTerms,'הדגשת נקודות החיבור',showTerms),T('axes','צירים',toggleAxes,'צירים וסרגלים',showAxes),T('origin','ראשית לרכיב',setOrigin,'קבע ראשית צירים בפינת הרכיב הנבחר'),T('origin0','איפוס ראשית',resetOrigin,'ראשית צירים בפינת השרטוט')]},
   ];
+ if(window.F3&&F3.shown){const keep=S.filter(g=>['proj','fb','home'].includes(g.k));keep.push({k:'out',t:'הדפסה וייצוא',it:[T('table','רשימת חיתוך',()=>F3.cut(),'רשימת חיתוך ומשקל'),T('shpdf','PDF',()=>F3.pdf(),'PDF: ארבעה מבטים ורשימת חיתוך'),T('exp','הורד קובץ',()=>saveFile(safeName(state.name)+'.json',JSON.stringify(state)),'הורד קובץ פרויקט (JSON)')]});S.splice(0,S.length,...keep);}
  const O=dsecOpen(),fl=[];let h=`<div class="dhead"><img src="icons/wordmark-${uiLight()?'light':'dark'}.svg" alt="OhadCad" height="24"><button class="dx" data-x="1" title="סגור">✕</button></div><div class="dproj"><b>${esc(state.name)}</b><span>${[state.dwgno?'מס׳ '+esc(state.dwgno):'',state.rev!=null&&state.rev!==''?'Rev '+esc(String(state.rev)):''].filter(Boolean).join(' · ')||'&nbsp;'}</span></div>`;
  S.forEach(g=>{h+=`<section class="dsec${O[g.k]?' open':''}" data-k="${g.k}"><button class="dsh" data-sec="${g.k}"><span>${g.t}</span><i>${g.it.length}</i><svg viewBox="0 0 24 24" class="dchev"><path d="M15 6l-6 6 6 6"/></svg></button><div class="dgrid">`+g.it.map(t=>{fl.push(t);return `<button class="dt${t.on?' on':''}" data-i="${fl.length-1}" title="${esc(t.tip)}">${ico(t.ic)}<span>${t.n}</span></button>`;}).join('')+`</div></section>`;});
  $('dbox').innerHTML=h;$('drawer').classList.remove('hidden');
