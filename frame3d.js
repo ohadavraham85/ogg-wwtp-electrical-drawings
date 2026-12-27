@@ -80,7 +80,7 @@ const isPhone=()=>document.body.classList.contains('dev-phone');
 const selItems=()=>state.f3.items.filter(i=>MS.has(i.id));
 function setSel(ids){MS=new Set(ids);SEL=ids.length?ids[ids.length-1]:null;F3.built='';rebuild();side();preview();}
 /* line icons (24 × 24, stroke) for the ribbon / the phone's tool rail */
-const SVGI={as:'<path d="M4 20l6-6"/><path d="M14 4l6 6-8 8-6-6z"/><path d="M13 9l2 2"/>',ln:'<path d="M5 19L19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>',box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',
+const SVGI={axl:'<path d="M5 4v15h15"/><path d="M5 15h4v4"/>',hole:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',weld:'<path d="M3 19h18"/><path d="M6 19l6-8 6 8"/><path d="M8 16q2-2 4 0t4 0"/>',as:'<path d="M4 20l6-6"/><path d="M14 4l6 6-8 8-6-6z"/><path d="M13 9l2 2"/>',ln:'<path d="M5 19L19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>',box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',
  mem:'<path d="M3 15l12-8h6v4L9 19H3z"/><path d="M15 7v4h6M9 15v4M3 15h6l12-8"/>',rect:'<rect x="4" y="6" width="16" height="12" rx="1"/>',circ:'<circle cx="12" cy="12" r="8"/>',
  poly:'<path d="M4 18l3-11 7 3 6-5v13z"/>',pp:'<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>',dim:'<path d="M3 12h18M6 9l-3 3 3 3M18 9l3 3-3 3M3 6v12M21 6v12"/>',
  sel:'<path d="M6 3l12 7-5.5 1.5L10 17z"/><path d="M12.5 11.5L17 19"/>',all:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12l3 3 5-6"/>',
@@ -95,11 +95,11 @@ const svgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 // [attr, key, label, ribbon tab, tip]; the phone shows them all in its bottom rail, ordered by use
 const BTN=[['t','ln','קו מתאר','draw','קו מתאר: קווים בלי פרופיל — אחר כך בוחרים להם סוג ברזל'],['t','box','תיבה','draw','תיבה: רוחב × עומק × גובה → 12 קווי מתאר'],
  ['t','mem','פרופיל','draw','פרופיל ישירות (בסוג שבחרת)'],['t','rect','מלבן','draw','מלבן על משטח העבודה'],['t','circ','עיגול','draw','עיגול על משטח העבודה'],['t','poly','קו שבור','draw','צורה חופשית על משטח העבודה'],
- ['t','as','סמן לברזל','draw','סמן ליצירת ברזל: בוחרים סוג אלמנט ברשימה, ואז כל לחיצה על קו מתאר הופכת אותו לברזל (גרירה = הרבה בבת אחת)'],['t','pp','משוך / דחוף','draw','צורה סגורה של קווי מתאר → פח / חלק מוצק בעומק שמקלידים; על פאה של לוח — עובי חדש'],['t','dim','מידה','draw','מידה בין שתי נקודות'],
+ ['t','hole','קדח','draw','קדח במידות: לחץ על פאה של פרופיל או פח, ואז קוטר, מיקום וכמות'],['t','weld','ריתוך','draw','ריתוך: לחץ על פרופיל ליד המפגש שלו עם חלק אחר'],['t','as','סמן לברזל','draw','סמן ליצירת ברזל: בוחרים סוג אלמנט ברשימה, ואז כל לחיצה על קו מתאר הופכת אותו לברזל (גרירה = הרבה בבת אחת)'],['t','pp','משוך / דחוף','draw','צורה סגורה של קווי מתאר → פח / חלק מוצק בעומק שמקלידים; על פאה של לוח — עובי חדש'],['t','dim','מידה','draw','מידה בין שתי נקודות'],
  ['t','sel','בחירה','edit','בחירה (Shift = הוספה, גרירה = מלבן בחירה)'],['a','all','בחר הכל','edit','בחר הכל (Ctrl+A)'],['a','del','מחק','edit','מחק את הנבחר (Delete)'],['a','props','מאפיינים','edit','מאפייני הנבחר'],
- ['v','iso','איזומטרי','view','מבט איזומטרי'],['v','front','חזית','view','מבט חזית'],['v','side','צד','view','מבט צד'],['v','top','מבט על','view','מבט מלמעלה'],['v','fit','התאם','view','התאם למסך'],
+ ['a','axl','90°','view','90° (F8): דולק = קווים רק בכיוונים ישרים; כבוי = בכל כיוון'],['v','iso','איזומטרי','view','מבט איזומטרי'],['v','front','חזית','view','מבט חזית'],['v','side','צד','view','מבט צד'],['v','top','מבט על','view','מבט מלמעלה'],['v','fit','התאם','view','התאם למסך'],
  ['a','cut','רשימת חיתוך','out','רשימת חיתוך ומשקל'],['a','pdf','PDF','out','PDF: ארבעה מבטים ורשימת חיתוך'],['a','help','עזרה','out','איך עובדים']];
-if(typeof ACI!=='undefined')Object.assign(ACI,{f3as:SVGI.as,f3mem:SVGI.mem,f3box:SVGI.box,f3ln:SVGI.ln,f3poly:SVGI.poly,f3pp:SVGI.pp,f3all:SVGI.all,f3iso:SVGI.iso,f3front:SVGI.front,f3side:SVGI.side,f3top:SVGI.top,f3cut:SVGI.cut,f3pdf:SVGI.pdf});
+if(typeof ACI!=='undefined')Object.assign(ACI,{f3axl:SVGI.axl,f3hole:SVGI.hole,f3weld:SVGI.weld,f3as:SVGI.as,f3mem:SVGI.mem,f3box:SVGI.box,f3ln:SVGI.ln,f3poly:SVGI.poly,f3pp:SVGI.pp,f3all:SVGI.all,f3iso:SVGI.iso,f3front:SVGI.front,f3side:SVGI.side,f3top:SVGI.top,f3cut:SVGI.cut,f3pdf:SVGI.pdf});
 const RTABS=[['draw','שרטוט'],['edit','עריכה'],['view','תצוגה'],['out','פלט']];
 function css(){if(document.getElementById('f3css'))return;const st=document.createElement('style');st.id='f3css';st.textContent=`
 #f3{position:fixed;inset:0;z-index:18;background:#eef1f4;display:flex;flex-direction:column;direction:rtl;font-family:Heebo,Arial,sans-serif}
@@ -195,7 +195,7 @@ F3.draw=draw;
 /* ---------- scene from state ---------- */
 const MAT={};function mats(){const TH=T();if(MAT.mem)return MAT;MAT.mem=new TH.MeshStandardMaterial({color:0x9aa3ad,metalness:.35,roughness:.55});MAT.ext=new TH.MeshStandardMaterial({color:0x7f96ad,metalness:.3,roughness:.6});
  MAT.sel=new TH.MeshStandardMaterial({color:0xf59e0b,metalness:.2,roughness:.5});MAT.drill=new TH.MeshBasicMaterial({color:0x1f2937});MAT.edge=new TH.LineBasicMaterial({color:0x1f2937});MAT.dim=new TH.LineBasicMaterial({color:0x2563eb});
- MAT.ln=new TH.LineBasicMaterial({color:0x0d9488});MAT.lnSel=new TH.LineBasicMaterial({color:0xf59e0b,depthTest:false});MAT.node=new TH.MeshBasicMaterial({color:0x0d9488});
+ MAT.pick=new TH.MeshBasicMaterial({visible:false});MAT.weld=new TH.MeshStandardMaterial({color:0x8a5a2b,metalness:.2,roughness:.8});MAT.face=new TH.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.28,side:TH.DoubleSide,depthTest:false});MAT.ln=new TH.LineBasicMaterial({color:0x0d9488});MAT.lnSel=new TH.LineBasicMaterial({color:0xf59e0b,depthTest:false});MAT.node=new TH.MeshBasicMaterial({color:0x0d9488});
  MAT.draft=new TH.MeshBasicMaterial({color:0xf59e0b,transparent:true,opacity:.35,side:TH.DoubleSide,depthTest:false});MAT.dline=new TH.LineBasicMaterial({color:0xf59e0b,depthTest:false});return MAT;}
 function textSprite(t,px){const TH=T(),c=document.createElement('canvas'),g=c.getContext('2d');g.font='700 44px Arial';const w=Math.ceil(g.measureText(t).width)+24;c.width=w;c.height=60;g.font='700 44px Arial';g.fillStyle='#fff';g.fillRect(0,0,w,60);g.strokeStyle='#2563eb';g.lineWidth=3;g.strokeRect(1.5,1.5,w-3,57);g.fillStyle='#1e3a8a';g.textBaseline='middle';g.fillText(t,12,31);
  const sp=new TH.Sprite(new TH.SpriteMaterial({map:new TH.CanvasTexture(c),depthTest:false,sizeAttenuation:true}));sp.scale.set(w/60*px,px,1);sp.renderOrder=5;return sp;}
@@ -207,18 +207,44 @@ function ringGeom(it){const TH=T(),s=secOf(it.prof),N=96,pos=[],idx=[],pl=it.pl;
  const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;}
 const CIRC_T=k=>k==='lc'||k==='ring';
 function circPts(it){return [[0,0],[1,0],[0,1],[-1,0],[0,-1]].map(([c,s],i)=>fromPl(it.pl,it.x+(i?it.r*c:0),it.y+(i?it.r*s:0),0));}
+let CSGL=0;function csgReady(){if((window.ThreeBvhCsg||window.ThreBvhCsg))return true;if(!CSGL){CSGL=1;const ld=src=>new Promise((res,rej)=>{const sc=document.createElement('script');sc.src=src;sc.onload=res;sc.onerror=rej;document.head.appendChild(sc);});
+  ld('vendor/csg/three-mesh-bvh.umd.js').then(()=>ld('vendor/csg/three-bvh-csg.umd.js')).then(()=>{if(F3.shown)rebuild();}).catch(()=>{CSGL=2;});}return false;}
+// a member's own geometry with its drills cut through (a real hole; until the library is loaded a dark bore is drawn instead)
+function cutMem(m,g){const ds=state.f3.items.filter(i=>(i.k==='drill'||i.k==='cutx')&&i.on===m.id);if(!ds.length||!g||!csgReady())return g;const TH=T(),C=(window.ThreeBvhCsg||window.ThreBvhCsg);
+ try{const ev=new C.Evaluator();ev.attributes=['position','normal'];ev.useGroups=false;['uv','uv1','uv2'].forEach(a=>g.deleteAttribute&&g.deleteAttribute(a));let A=new C.Brush(g.index?g.toNonIndexed():g);A.updateMatrixWorld();
+  ds.forEach(d=>{if(d.k==='cutx'){const x=extGeom({s:d.s,pl:d.pl,d:-(d.d+1),holes:[]});x.translate(...V.mul(d.pl.n,1));['uv'].forEach(a=>x.deleteAttribute(a));const B=new C.Brush(x.index?x.toNonIndexed():x);B.updateMatrixWorld();A=ev.evaluate(A,B,C.SUBTRACTION);return;}const c=new TH.CylinderGeometry(d.r,d.r,d.d+2,32);c.deleteAttribute('uv');c.applyQuaternion(new TH.Quaternion().setFromUnitVectors(new TH.Vector3(0,1,0),new TH.Vector3(...d.n)));c.translate(...V.add(d.p,V.mul(d.n,d.d/2-1)));const B=new C.Brush(c.toNonIndexed());B.updateMatrixWorld();A=ev.evaluate(A,B,C.SUBTRACTION);});
+  return A.geometry;}catch(e){return g;}}
+function secSpan(m,n){const s=secOf(m.prof),off=ancOff(m),F=memFrame(m),d=s.o.map(([x,y])=>V.dot(V.add(V.mul(F.ex,x+off[0]),V.mul(F.ey,y+off[1])),n));return [Math.min(...d),Math.max(...d)];}
+// a member's outline edges plus the rims of its holes (the cut mesh's own edges show its triangulation)
+function cutEdges(m,g0){const TH=T(),pos=[],eg=new TH.EdgesGeometry(g0,25),a=eg.attributes.position;for(let i=0;i<a.count;i++)pos.push(a.getX(i),a.getY(i),a.getZ(i));eg.dispose();
+ state.f3.items.filter(i=>i.k==='drill'&&i.on===m.id).forEach(d=>{const n=d.n,ref=Math.abs(n[1])>.9?[1,0,0]:[0,1,0],u=V.norm(V.cross(ref,n)),v=V.cross(n,u),[lo,hi]=secSpan(m,n),c0=V.dot(V.sub(d.p,m.a),n),far=hi-c0;
+  const rims=[0];if(d.d>=far-1)rims.push(far);rims.forEach(z=>{for(let i=0;i<32;i++){const P=j=>V.add(V.add(d.p,V.mul(n,z)),V.add(V.mul(u,d.r*Math.cos(j/32*Math.PI*2)),V.mul(v,d.r*Math.sin(j/32*Math.PI*2))));pos.push(...P(i),...P(i+1));}});});
+ state.f3.items.filter(i=>i.k==='cutx'&&i.on===m.id).forEach(d=>{const r=shapeOf(d.s).map(([u,v])=>fromPl(d.pl,u,v,0));r.forEach((P,i)=>pos.push(...P,...r[(i+1)%r.length]));});
+ const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(pos,3));return g;}
+// a weld: a bead round (part of) the member's end outline where it meets the other part
+function weldPts(w){const m=state.f3.items.find(i=>i.id===w.on);if(!m||m.k!=='mem')return null;const s=secOf(m.prof),off=ancOff(m),F=memFrame(m),L=V.len(V.sub(m.b,m.a)),c=endCut(m,w.end),cl=c?[V.dot(c,F.ex),V.dot(c,F.ey),V.dot(c,F.ez)]:null,
+  P0=w.end?m.b:m.a;let ring=s.o.map(([x,y])=>[x+off[0],y+off[1]]);const k=(+w.sz||3)*.35;
+ const ctr=ring.reduce((a,p)=>[a[0]+p[0]/ring.length,a[1]+p[1]/ring.length],[0,0]);ring=ring.map(([x,y])=>{const dx=x-ctr[0],dy=y-ctr[1],l=Math.hypot(dx,dy)||1;return [x+dx/l*k,y+dy/l*k];});
+ if(w.ty!=='all'){const n=ring.length,q=w.ty==='2'?.5:.25;ring=ring.slice(0,Math.max(2,Math.round(n*q))+1);}
+ let sh=0;if(!cl){const ez=F.ez;state.f3.items.forEach(o=>{if(o===m||o.k!=='mem')return;const d=V.sub(o.b,o.a),L2=V.dot(d,d)||1,t=Math.max(0,Math.min(1,V.dot(V.sub(P0,o.a),d)/L2)),Q=V.add(o.a,V.mul(d,t)),[lo,hi]=secSpan(o,ez),c=V.dot(V.sub(P0,o.a),ez);
+   if(V.len(V.sub(P0,Q))>Math.max(secOf(o.prof).w,secOf(o.prof).ht))return;const ext=w.end?c-lo:hi-c;if(ext>0&&ext<Math.max(secOf(o.prof).w,secOf(o.prof).ht)*1.01)sh=Math.max(sh,ext);});}
+ return ring.map(([x,y])=>{let z=0;if(cl&&Math.abs(cl[2])>.2)z=-(cl[0]*x+cl[1]*y)/cl[2];const zz=w.end?L+z-sh:z+sh;return V.add(m.a,V.add(V.add(V.mul(F.ex,x),V.mul(F.ey,y)),V.mul(F.ez,zz)));});}
+function weldLen(w){const p=weldPts(w);if(!p)return 0;let L=0;for(let i=1;i<p.length;i++)L+=V.len(V.sub(p[i],p[i-1]));if(w.ty==='all')L+=V.len(V.sub(p[0],p[p.length-1]));return Math.round(L);}
 function rebuild(){if(!root)return;const TH=T(),M=mats();while(root.children.length){const c=root.children.pop();c.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.isSprite&&o.material){if(o.material.map)o.material.map.dispose();o.material.dispose();}});}
  const f3=state.f3;let size=0;f3.items.forEach(it=>{let g=null,on=MS.has(it.id),mat=on?M.sel:(it.k==='ext'?M.ext:M.mem);
-  if(it.k==='mem')g=memGeom(it);else if(it.k==='ext')g=extGeom(it);
+  let g0=null;if(it.k==='mem'){g0=memGeom(it);g=cutMem(it,g0);if(g===g0)g0=null;}else if(it.k==='ext')g=extGeom(it);
+  else if(it.k==='weld'){const p=weldPts(it);if(!p||p.length<2)return;const crv=new TH.CatmullRomCurve3(p.map(q=>new TH.Vector3(...q)),it.ty==='all','catmullrom',.1);g=new TH.TubeGeometry(crv,Math.max(24,p.length*3),Math.max(1.2,(+it.sz||3)*.55),8,it.ty==='all');mat=on?M.sel:M.weld;}
   else if(it.k==='ln'){const ln=new TH.Line(new TH.BufferGeometry().setFromPoints([new TH.Vector3(...it.a),new TH.Vector3(...it.b)]),on?M.lnSel:M.ln);ln.userData.id=it.id;ln.userData.ol=1;if(on)ln.renderOrder=6;root.add(ln);
    size=Math.max(size,V.len(it.a),V.len(it.b));return;}
   else if(it.k==='lc'){const pts=Array.from({length:73},(_,i)=>{const a=i/72*Math.PI*2;return new TH.Vector3(...fromPl(it.pl,it.x+it.r*Math.cos(a),it.y+it.r*Math.sin(a),0));});
    const ln=new TH.Line(new TH.BufferGeometry().setFromPoints(pts),on?M.lnSel:M.ln);ln.userData.id=it.id;ln.userData.ol=1;if(on)ln.renderOrder=6;root.add(ln);size=Math.max(size,V.len(it.pl.o)+it.r);return;}
   else if(it.k==='ring')g=ringGeom(it);
+  else if(it.k==='cutx'){if(!on)return;g=extGeom({s:it.s,pl:it.pl,d:-it.d,holes:[]});mat=M.sel;}
+  else if(it.k==='drill'&&(window.ThreeBvhCsg||window.ThreBvhCsg)&&state.f3.items.some(m=>m.id===it.on&&m.k==='mem')){const hm=state.f3.items.find(m=>m.id===it.on),sp=secSpan(hm,it.n),dd=Math.max(1,Math.min(it.d,sp[1]-V.dot(V.sub(it.p,hm.a),it.n)));const c=new TH.CylinderGeometry(it.r+(on?.6:0),it.r+(on?.6:0),dd,32),q=new TH.Quaternion().setFromUnitVectors(new TH.Vector3(0,1,0),new TH.Vector3(...it.n));c.applyQuaternion(q);c.translate(...V.add(it.p,V.mul(it.n,dd/2)));g=c;mat=on?M.sel:M.pick;}
   else if(it.k==='drill'){const c=new TH.CylinderGeometry(it.r,it.r,it.d,32),q=new TH.Quaternion().setFromUnitVectors(new TH.Vector3(0,1,0),new TH.Vector3(...it.n));c.applyQuaternion(q);c.translate(...V.add(it.p,V.mul(it.n,it.d/2-.4)));g=c;mat=on?M.sel:M.drill;}
   else if(it.k==='dim'){const a=new TH.Vector3(...it.a),b=new TH.Vector3(...it.b),L=a.distanceTo(b);const ln=new TH.Line(new TH.BufferGeometry().setFromPoints([a,b]),M.dim);ln.userData.id=it.id;root.add(ln);
    const sp=textSprite(String(Math.round(L)),Math.max(40,L*.06));sp.position.copy(a.clone().add(b).multiplyScalar(.5));sp.userData.id=it.id;root.add(sp);return;}
-  if(!g)return;const mesh=new TH.Mesh(g,mat);mesh.userData.id=it.id;root.add(mesh);if(it.k!=='drill'){const e=new TH.LineSegments(new TH.EdgesGeometry(g,25),M.edge);e.userData.id=it.id;e.raycast=()=>{};root.add(e);}
+  if(!g)return;const mesh=new TH.Mesh(g,mat);mesh.userData.id=it.id;root.add(mesh);if(it.k!=='drill'&&it.k!=='weld'){const e=new TH.LineSegments(g0?cutEdges(it,g0):new TH.EdgesGeometry(g,25),M.edge);if(g0)g0.dispose();e.userData.id=it.id;e.raycast=()=>{};root.add(e);}
   g.computeBoundingSphere();size=Math.max(size,g.boundingSphere.radius+g.boundingSphere.center.length());});
  if(grid)scene.remove(grid);const span=Math.max(3000,Math.ceil(size*2.5/1000)*1000);grid=new TH.GridHelper(span,span/100,0xb8c0ca,0xd7dce2);const bb=bbox();grid.position.y=Math.min(0,bb?bb.min.y:0)-1;scene.add(grid);F3.built=JSON.stringify(f3);draw();}
 F3.sync=function(){if(!F3.shown)return;if(!state.f3){F3.hide();return;}if(JSON.stringify(state.f3)!==F3.built){if(MS.size){MS=new Set([...MS].filter(id=>state.f3.items.some(i=>i.id===id)));SEL=MS.size?[...MS].pop():null;}rebuild();side();preview();}const nm=ui&&ui.querySelector('.nm');if(nm)nm.textContent=state.name||'';};
@@ -233,23 +259,35 @@ function bindPointer(){canvas.addEventListener('pointerdown',e=>{if(e.button===1
   // mouse: the wheel pressed turns the view, Shift + wheel or the right button pans, the left button draws / picks (a drag with the
   // selection tool draws a selection band); touch: one finger turns (when not drawing), two fingers pan and zoom
   const mouse=e.pointerType==='mouse',mode=mouse?(e.button===2||(e.button===1&&e.shiftKey)?'pan':e.button===1?'rot':(e.button===0&&(TOOL==='sel'||TOOL==='as')?'band':null)):(e.shiftKey?'pan':'rot');
-  drag={x:e.clientX,y:e.clientY,th:camS.th,ph:camS.ph,tx:camS.tx,ty:camS.ty,tz:camS.tz,mode,moved:false};});
+  if(mouse&&e.button===1&&!e.shiftKey){const now=Date.now();if(now-LASTMID<350){LASTMID=0;fitAll();drag=null;return;}LASTMID=now;}
+  drag={x:e.clientX,y:e.clientY,th:camS.th,ph:camS.ph,tx:camS.tx,ty:camS.ty,tz:camS.tz,mode,moved:false,piv:mode==='rot'&&mouse?pointUnder(e):null};});
  canvas.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault();});
  canvas.addEventListener('pointermove',e=>{if(PT.has(e.pointerId))PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&PT.size===2){const [a,b]=[...PT.values()],d=Math.hypot(a.x-b.x,a.y-b.y);camS.dist=Math.max(200,Math.min(200000,pinch.dist*pinch.d/Math.max(10,d)));
    panBy((a.x+b.x)/2-pinch.mx,(a.y+b.y)/2-pinch.my,pinch);draw();return;}
   if(drag&&PT.size===1){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>5)drag.moved=true;
    if(drag.moved&&drag.mode==='band'){bandShow(drag.x,drag.y,e.clientX,e.clientY);return;}
-   if(drag.moved&&(drag.mode==='pan'||(drag.mode==='rot'&&(downAt.b===1||TOOL==='sel'||!DRAFT)))){if(drag.mode==='pan')panBy(dx,dy,drag);else{camS.th=drag.th-dx*.008;camS.ph=drag.ph+dy*.008;}draw();return;}}
+   if(drag.moved&&!drag.base){drag.base=1;drag.x=e.clientX;drag.y=e.clientY;return;}   // start from here: no jump at the threshold
+   if(drag.moved&&(drag.mode==='pan'||(drag.mode==='rot'&&(downAt.b===1||TOOL==='sel'||!DRAFT)))){if(drag.mode==='pan')panBy(dx,dy,drag);
+    else{const th=drag.th-dx*.008,ph=Math.max(-1.55,Math.min(1.55,drag.ph+dy*.008));camS.th=th;camS.ph=ph;
+     if(drag.piv){const tg=orbitAbout(drag.piv,[drag.tx,drag.ty,drag.tz],drag.th,drag.ph,th,ph);camS.tx=tg[0];camS.ty=tg[1];camS.tz=tg[2];pivShow(drag.piv);}}drawSoon();return;}}
   hoverSel(e);hover(e);});
  canvas.addEventListener('pointerleave',()=>hovSet(null));
- const up=e=>{PT.delete(e.pointerId);if(PT.size<2)pinch=null;if(!drag)return;const d=drag,moved=d.moved;drag=null;
+ const up=e=>{PT.delete(e.pointerId);if(PT.size<2)pinch=null;if(PIV&&PIV.visible){pivShow(null);drawSoon();}if(!drag)return;const d=drag,moved=d.moved;drag=null;
   if(moved&&d.mode==='band'){bandHide();if(TOOL==='as'){bandApply(d.x,d.y,e.clientX,e.clientY);return;}bandSelect(d.x,d.y,e.clientX,e.clientY,downAt&&downAt.shift);return;}
   if(!moved&&downAt&&downAt.b===2&&!downAt.touch){if(DRAFT)cancel();else ctxMenu(e);return;}
   if(!moved&&downAt&&downAt.b===0)click(e);};
  canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',e=>{PT.delete(e.pointerId);drag=null;pinch=null;bandHide();});
  canvas.addEventListener('contextmenu',e=>e.preventDefault());
- canvas.addEventListener('wheel',e=>{e.preventDefault();camS.dist=Math.max(200,Math.min(200000,camS.dist*Math.exp(e.deltaY*.0012)));draw();},{passive:false});}
+ canvas.addEventListener('wheel',e=>{e.preventDefault();const dy=Math.max(-120,Math.min(120,e.deltaMode===1?e.deltaY*33:e.deltaY)),d0=camS.dist,d1=Math.max(200,Math.min(200000,d0*Math.exp(dy*.0012))),f=d1/d0;
+  const P=pointUnder(e);if(P){const tg=V.add(P,V.mul(V.sub([camS.tx,camS.ty,camS.tz],P),f));camS.tx=tg[0];camS.ty=tg[1];camS.tz=tg[2];}camS.dist=d1;drawSoon();},{passive:false});}
+// orbit / zoom round a point: the view's own frame for angles th / ph (eye = target + dist · back)
+function vBasis(th,ph){const b=[Math.cos(ph)*Math.sin(th),Math.sin(ph),Math.cos(ph)*Math.cos(th)],r=[Math.cos(th),0,-Math.sin(th)];return {b,r,u:V.cross(b,r)};}
+function orbitAbout(Q,tg,th0,ph0,th1,ph1){const A=vBasis(th0,ph0),B=vBasis(th1,ph1),d=V.sub(tg,Q),o=[V.dot(d,A.r),V.dot(d,A.u),V.dot(d,A.b)];return V.add(Q,V.add(V.add(V.mul(B.r,o[0]),V.mul(B.u,o[1])),V.mul(B.b,o[2])));}
+// the point under the pointer: a part's surface, else the plane through the view's target facing the viewer
+function pointUnder(e){const h=pickItem(e);if(h)return [h.point.x,h.point.y,h.point.z];const tg=[camS.tx,camS.ty,camS.tz],B=vBasis(camS.th,camS.ph);return planeHit(e,{o:tg,n:B.b,u:B.r,v:B.u});}
+let RAFD=0;function drawSoon(){if(!RAFD)RAFD=requestAnimationFrame(()=>{RAFD=0;draw();});}
+let PIV=null,LASTMID=0;function pivShow(Q){const TH=T();if(!PIV){PIV=new TH.Mesh(new TH.SphereGeometry(1,16,10),new TH.MeshBasicMaterial({color:0xf59e0b,depthTest:false}));PIV.renderOrder=20;scene.add(PIV);}PIV.visible=!!Q;if(Q){PIV.position.set(...Q);PIV.scale.setScalar(pxW(5));}}
 function panBy(dx,dy,from){const TH=T(),c=curCam(),h=canvas.clientHeight||1,k=2*camS.dist*Math.tan(20*Math.PI/180)/h;const right=new TH.Vector3().setFromMatrixColumn(c.matrixWorld,0),upv=new TH.Vector3().setFromMatrixColumn(c.matrixWorld,1);
  const d=right.multiplyScalar(-dx*k).add(upv.multiplyScalar(dy*k));camS.tx=from.tx+d.x;camS.ty=from.ty+d.y;camS.tz=from.tz+d.z;}
 // band selection: left → right = window (every point inside), right → left = crossing (any point inside), as in the drawing
@@ -263,13 +301,13 @@ function bandSelect(x0,y0,x1,y1,add){const cr=x1<x0,X0=Math.min(x0,x1),X1=Math.m
  const ids=state.f3.items.filter(it=>{const p=keyPts(it).map(project);return p.length&&(cr?p.some(inR):p.every(inR));}).map(i=>i.id);setSel(add?[...MS,...ids.filter(i=>!MS.has(i))]:ids);
  msg(ids.length?`${MS.size} נבחרו`+(selItems().some(i=>i.k==='ln')?' — בחר סוג ברזל ברשימה':''):hintOf(TOOL));}
 /* snapping: member / outline ends and middles, solid corners, then the grid on the plane */
-function keyPts(it){if(it.k==='mem'||it.k==='ln'||it.k==='dim')return [it.a,it.b];if(CIRC_T(it.k))return circPts(it);if(it.k==='ext'){const r=shapeOf(it.s);return r.flatMap(([u,v])=>[fromPl(it.pl,u,v,0),fromPl(it.pl,u,v,+it.d||0)]);}if(it.k==='drill')return [it.p];return [];}
+function keyPts(it){if(it.k==='mem'||it.k==='ln'||it.k==='dim')return [it.a,it.b];if(CIRC_T(it.k))return circPts(it);if(it.k==='ext'){const r=shapeOf(it.s);return r.flatMap(([u,v])=>[fromPl(it.pl,u,v,0),fromPl(it.pl,u,v,+it.d||0)]);}if(it.k==='drill')return [it.p];if(it.k==='weld'){const p=weldPts(it);return p?[p[0]]:[];}return [];}
 function snapPts(ex){const out=[];state.f3.items.forEach(it=>{if(ex&&ex.has(it.id))return;if(CIRC_T(it.k))out.push(...circPts(it));if(it.k==='mem'||it.k==='ln'){out.push(it.a,it.b,V.mul(V.add(it.a,it.b),.5));}
  else if(it.k==='ext'){shapeOf(it.s).forEach(([u,v])=>{out.push(fromPl(it.pl,u,v,0),fromPl(it.pl,u,v,+it.d||0));});if(it.s.t==='circ'){out.push(fromPl(it.pl,it.s.x,it.s.y,0),fromPl(it.pl,it.s.x,it.s.y,+it.d||0));}}});return out;}
 function project(P){const TH=T(),v=new TH.Vector3(...P).project(curCam()),r=canvas.getBoundingClientRect();return [(v.x+1)/2*r.width+r.left,(1-v.y)/2*r.height+r.top];}
 function nearSnap(e){let best=null,bd=14;snapPts().forEach(P=>{const [x,y]=project(P),d=Math.hypot(x-e.clientX,y-e.clientY);if(d<bd){bd=d;best=P;}});return best;}
 function planeHit(e,pl){const TH=T(),r=rayAt(e),n=new TH.Vector3(...pl.n),o=new TH.Vector3(...pl.o),den=n.dot(r.direction);if(Math.abs(den)<1e-6)return null;const t=n.dot(o.clone().sub(r.origin))/den;if(t<0&&!ORTHO)return null;const p=r.origin.clone().add(r.direction.multiplyScalar(t));return [p.x,p.y,p.z];}
-function gridSnap(pl,P){if(!GRID)return P.map(r1);const [u,v]=toPl(pl,P);return fromPl(pl,Math.round(u/GRID)*GRID,Math.round(v/GRID)*GRID,0).map(r1);}
+function gridSnap(pl,P){if(!GRID)return P.map(r1);const G=pl.host?Math.min(GRID,5):GRID;const [u,v]=toPl(pl,P);return fromPl(pl,Math.round(u/G)*G,Math.round(v/G)*G,0).map(r1);}
 function workPlane(){const k=q$('[data-c=wp]').value,el=+q$('[data-c=elev]').value||0;if(k==='face'&&WP)return WP;const b=PLANES[k==='face'?'floor':k];return Object.assign({},b,{o:V.mul(b.n,el)});}
 function pickItem(e){ray.setFromCamera(ndc(e),curCam());const hits=ray.intersectObjects(root.children,false).filter(h=>h.object.userData.id&&h.object.isMesh);return hits[0]||null;}
 // anything under the pointer, outlines included (an 8 px reach)
@@ -286,15 +324,19 @@ function hover(e){if(TOOL==='sel'||TOOL==='as'||!state.f3)return;let P=null;
  else if(DRAFT&&['pp','ppx','boxh','dset'].includes(DRAFT.k)){return;}
  else{const pl=DRAFT?DRAFT.pl:(TOOL==='box'?workPlane():curPlane(e));if(!pl)return;const s=nearSnap(e);P=s||((()=>{const h=planeHit(e,pl);return h?(DRAFT&&DRAFT.k==='circ'?h:gridSnap(pl,h)):null;})());if(DRAFT)DRAFT.cur=P;}
  HOVER=P;preview();}
-function curPlane(e){if(q$('[data-c=wp]').value==='face'&&['rect','circ','poly'].includes(TOOL)){const h=pickItem(e);if(h){const fp=facePlane(h);if(fp)return fp;}}return workPlane();}
+const FACE_T=t=>['rect','circ','poly','hole'].includes(t);
+function faceUnder(e){const h=pickItem(e);if(!h)return null;const it=state.f3.items.find(i=>i.id===h.object.userData.id);if(!it||!(it.k==='mem'||it.k==='ext'))return null;const fp=facePlane(h);return fp?{h,it,fp}:null;}
+function curPlane(e){if(FACE_T(TOOL)){const f=faceUnder(e);if(f)return f.fp;}return workPlane();}
+// the face the pointer is on (drawing tools, hole, weld): the part lights up
+function faceHov(e){if(DRAFT||!(FACE_T(TOOL)||TOOL==='weld'))return;const f=faceUnder(e);hovSet(f?f.it.id:null);}
 // the far end of a line being drawn: along the axis the pointer leads along most, on the axis plane facing the viewer
 function memEnd(e){const A=DRAFT.a,s=nearSnap(e);if(s&&V.len(V.sub(s,A))>1)return s;const TH=T(),dir=curCam().getWorldDirection(new TH.Vector3());let best=null;
  [[1,0,0],[0,1,0],[0,0,1]].forEach(n=>{const pl={o:A,n,u:[0,0,0],v:[0,0,0]},h=planeHit(e,pl);if(!h)return;const fac=Math.abs(dir.dot(new TH.Vector3(...n)));if(!best||fac>best.f)best={f:fac,h};});
- if(!best)return null;const d=V.sub(best.h,A);let ax=0;[0,1,2].forEach(i=>{if(Math.abs(d[i])>Math.abs(d[ax]))ax=i;});const L=GRID?Math.round(d[ax]/GRID)*GRID:Math.round(d[ax]);const B=A.slice();B[ax]+=L;return B;}
+ if(!best)return null;if(!AXL){if(!GRID)return best.h.map(r1);const g=GRID/5;return best.h.map(v=>Math.round(v/g)*g);}const d=V.sub(best.h,A);let ax=0;[0,1,2].forEach(i=>{if(Math.abs(d[i])>Math.abs(d[ax]))ax=i;});const L=GRID?Math.round(d[ax]/GRID)*GRID:Math.round(d[ax]);const B=A.slice();B[ax]+=L;return B;}
 /* ---------- live dimensions (item 185): the part's own sizes in orange, distances to its surroundings in blue (dashed) ---------- */
 const LBLC=new Map();
 function lblMat(t,kind){const k=kind+'|'+t;let m=LBLC.get(k);if(m)return m;const TH=T(),c=document.createElement('canvas'),g=c.getContext('2d'),F='700 38px Arial';g.font=F;const w=Math.ceil(g.measureText(t).width)+22;c.width=w;c.height=54;g.font=F;
- const C=kind==='env'?['#eff6ff','#2563eb','#1e3a8a']:['#fff7ed','#f59e0b','#7c2d12'];g.fillStyle=C[0];g.fillRect(0,0,w,54);g.strokeStyle=C[1];g.lineWidth=4;g.strokeRect(2,2,w-4,50);g.fillStyle=C[2];g.textBaseline='middle';g.fillText(t,11,28);
+ const C=kind==='env'?'#1d4ed8':'#c2410c';g.textBaseline='middle';g.lineJoin='round';g.lineWidth=9;g.strokeStyle='rgba(238,241,244,.95)';g.strokeText(t,11,28);g.fillStyle=C;g.fillText(t,11,28);
  m={mat:new TH.SpriteMaterial({map:new TH.CanvasTexture(c),depthTest:false}),a:w/54};LBLC.set(k,m);if(LBLC.size>300){const f=LBLC.keys().next().value,o=LBLC.get(f);LBLC.delete(f);o.mat.map.dispose();o.mat.dispose();}return m;}
 const fmt=d=>String(Math.round(d));
 function label(P,t,kind,dd){const TH=T(),m=lblMat(t,kind),s=new TH.Sprite(m.mat),h=LBLH();s.scale.set(m.a*h,h,1);s.position.set(...P);s.renderOrder=12;s.userData.la=m.a;if(dd)s.userData.dd=dd;helpers.add(s);}
@@ -332,7 +374,10 @@ function dimLine(A,B,o,t,dd){const TH=T(),a2=V.add(A,o),b2=V.add(B,o),ax=V.norm(
  const g=new TH.BufferGeometry().setFromPoints(segs.flat().map(q=>new TH.Vector3(...q))),l=new TH.LineSegments(g,new TH.LineBasicMaterial({color:0xd97706,depthTest:false}));l.renderOrder=11;l.userData.own=1;helpers.add(l);
  label(V.mul(V.add(a2,b2),.5),t,'own',dd);}
 function selDims(){const its=selItems();if(!its.length||its.length>40)return;
- if(its.length<=3)its.forEach(it=>{if(CIRC_T(it.k)){const A=fromPl(it.pl,it.x-it.r,it.y,0),B=fromPl(it.pl,it.x+it.r,it.y,0);dimLine(A,B,V.mul(it.pl.v,-(it.r+pxW(22))),'Ø'+fmt(it.r*2));if(it.k==='ring'&&PROF[it.prof])label(fromPl(it.pl,it.x,it.y,0),PROF[it.prof].n,'env');return;}
+ if(its.length<=3)its.forEach(it=>{if(it.k==='drill'){label(V.add(it.p,V.mul(it.n,-pxW(14))),'Ø'+fmt(it.r*2),'own');const m=state.f3.items.find(i=>i.id===it.on);
+   if(m&&m.k==='mem'){const ez=V.norm(V.sub(m.b,m.a)),t=V.dot(V.sub(it.p,m.a),ez),A=V.sub(it.p,V.mul(ez,t));if(t>1)dimLine(A,it.p,V.mul(it.n,-pxW(26)),fmt(t));}return;}
+  if(it.k==='weld'){const p=weldPts(it);if(p)label(p[0],'a'+it.sz+' · '+WTY[it.ty]+' · '+weldLen(it)+' מ״מ','own');return;}
+  if(CIRC_T(it.k)){const A=fromPl(it.pl,it.x-it.r,it.y,0),B=fromPl(it.pl,it.x+it.r,it.y,0);dimLine(A,B,V.mul(it.pl.v,-(it.r+pxW(22))),'Ø'+fmt(it.r*2));if(it.k==='ring'&&PROF[it.prof])label(fromPl(it.pl,it.x,it.y,0),PROF[it.prof].n,'env');return;}
   if(LINE_T(it.k)){const L=V.len(V.sub(it.b,it.a));if(L<1)return;const o=V.mul(offDir(V.sub(it.b,it.a)),secHalf(it)+pxW(22));dimLine(it.a,it.b,o,fmt(L),{kind:'len',id:it.id,v:L});
    if(it.k==='mem'&&its.length<=4&&PROF[it.prof])label(V.add(V.mul(V.add(it.a,it.b),.5),V.mul(o,-1)),PROF[it.prof].n,'env');}
   else if(it.k==='ext'){const r=shapeOf(it.s),cu=r.reduce((t,p)=>t+p[0],0)/r.length,cv=r.reduce((t,p)=>t+p[1],0)/r.length;label(fromPl(it.pl,cu,cv,+it.d||0),'t='+fmt(Math.abs(+it.d)),'own',{kind:'thk',id:it.id,v:Math.abs(+it.d)});
@@ -358,6 +403,8 @@ function click(e){const f3=state.f3;
  if(TOOL==='box'){const pl=DRAFT?DRAFT.pl:workPlane();const s=nearSnap(e)||(()=>{const h=planeHit(e,pl);return h?gridSnap(pl,h):null;})();if(!s)return;
   if(!DRAFT){DRAFT={k:'box',pl,p0:s,cur:null};showLen(true,'','רוחב×עומק×גובה',true);msg('תיבה: לחץ את הפינה הנגדית, או הקלד רוחב×עומק×גובה (למשל 1200x600x800) ו-Enter');return;}
   if(DRAFT.k==='box'){DRAFT.cur=s;const sk=draftSketch();if(!sk)return;toBoxH(sk);}return;}
+ if(TOOL==='hole'){const f=faceUnder(e);if(!f){msg(hintOf('hole'));return;}holeAt(f);return;}
+ if(TOOL==='weld'){weldAt(e);return;}
  if(TOOL==='as'){const id=pickAny(e),it=id&&f3.items.find(i=>i.id===id);if(!it){msg(hintOf('as'));return;}
   if(applyEl(it)){save();flash([it.id]);msg((isPl(ELK)?'פח '+plT(ELK)+' מ״מ':PROF[ELK].n)+' ✓ — המשך לסמן, Esc לסיום');}else msg(isPl(ELK)?'פח צריך קו מתאר שסוגר צורה (או עיגול)':'לחץ על קו מתאר או על ברזל');return;}
  if(TOOL==='pp'&&!DRAFT){const id=pickAny(e),it=id&&f3.items.find(i=>i.id===id);
@@ -394,11 +441,47 @@ function applyEl(it){const el=ELK;if(!it)return false;
  if(isPl(el)){if(!(LINE_T(it.k)||CIRC_T(it.k)))return false;return !!plateOf(it,plT(el));}
  if(it.k==='ln')Object.assign(it,{k:'mem',prof:el,roll:0,anc:'c'});else if(it.k==='lc')Object.assign(it,{k:'ring',prof:el});else if(it.k==='mem'||it.k==='ring')it.prof=el;else return false;return true;}
 function flash(ids){setTimeout(()=>{setSel(ids);setTimeout(()=>{if(TOOL==='as')setSel([]);},350);},10);}
-function toPP(sk){if(!sk){cancel();return;}const pl=DRAFT.pl;DRAFT={k:'pp',s:sk,pl,d:10,sign:1};showLen(true,10,'עומק מ״מ');ui.querySelector('[data-a=flip]').style.display='';msg('עומק (מ״מ) ו-Enter · ⇅ להפוך כיוון — פנימה לתוך לוח = חור');preview();}
+function holeAt(f){const {it,fp,h}=f,P=[h.point.x,h.point.y,h.point.z];
+ if(it.k==='mem'){const ez=V.norm(V.sub(it.b,it.a)),L=V.len(V.sub(it.b,it.a)),t=V.dot(V.sub(P,it.a),ez),cr=V.norm(V.cross(fp.n,ez)),o=V.dot(V.sub(P,it.a),cr),thr=Math.round(Math.max(secOf(it.prof).w,secOf(it.prof).ht)*1.6);
+  const near=t<=L/2,dist=Math.round(near?t:L-t);
+  modal('קדח בפרופיל',`<div style="display:grid;grid-template-columns:auto 110px;gap:8px 12px;align-items:center">
+   <label>קוטר (מ״מ)</label><input id="hD" type="number" value="${HOLEP.d}">
+   <label>מרחק מ${near?'הקצה הקרוב (התחלה)':'הקצה הקרוב (סוף)'} (מ״מ)</label><input id="hT" type="number" value="${dist}">
+   <label>היסט מקו האמצע של הפאה (מ״מ)</label><input id="hO" type="number" value="${Math.round(o)}">
+   <label>עומק</label><select id="hZ"><option value="t"${HOLEP.z==='t'?' selected':''}>דרך כל הפרופיל</option><option value="w"${HOLEP.z==='w'?' selected':''}>דופן אחת</option></select>
+   <label>כמה קדחים בשורה</label><input id="hN" type="number" min="1" value="${HOLEP.n}">
+   <label>מרווח ביניהם (מ״מ)</label><input id="hS" type="number" value="${HOLEP.s}"></div>`,[{t:'ביטול'},{t:'הוסף קדח',cls:'pri',fn:()=>{
+   const v=k=>+document.getElementById(k).value,dd=v('hD');if(!(dd>0))return false;HOLEP.d=dd;HOLEP.z=document.getElementById('hZ').value;HOLEP.n=Math.max(1,Math.round(v('hN'))||1);HOLEP.s=v('hS')||50;
+   const wall=(PROF[it.prof]||{}).t||3,dep=HOLEP.z==='t'?thr:Math.max(wall+1,4),base=V.add(P,V.add(V.mul(ez,(near?v('hT'):L-v('hT'))-t),V.mul(cr,v('hO')-o)));
+   for(let i=0;i<HOLEP.n;i++){const q=V.add(base,V.mul(ez,(near?1:-1)*i*HOLEP.s));state.f3.items.push({id:uid(),k:'drill',on:it.id,p:q.map(r1),n:V.mul(fp.n,-1),r:dd/2,d:dep});}
+   save();msg(`נוספו ${HOLEP.n} קדחים Ø${dd}`);}}]);return;}
+ const q=toPl(it.pl,P);modal('קדח בפח',`<div style="display:grid;grid-template-columns:auto 110px;gap:8px 12px;align-items:center">
+   <label>קוטר (מ״מ)</label><input id="hD" type="number" value="${HOLEP.d}">
+   <label>מיקום X בפח (מ״מ)</label><input id="hX" type="number" value="${Math.round(q[0])}"><label>מיקום Y בפח (מ״מ)</label><input id="hY" type="number" value="${Math.round(q[1])}">
+   <label>כמה קדחים בשורה</label><input id="hN" type="number" min="1" value="${HOLEP.n}"><label>מרווח לאורך X (מ״מ)</label><input id="hS" type="number" value="${HOLEP.s}"></div>`,[{t:'ביטול'},{t:'הוסף קדח',cls:'pri',fn:()=>{
+   const v=k=>+document.getElementById(k).value,dd=v('hD');if(!(dd>0))return false;HOLEP.d=dd;HOLEP.n=Math.max(1,Math.round(v('hN'))||1);HOLEP.s=v('hS')||50;it.holes=it.holes||[];
+   for(let i=0;i<HOLEP.n;i++)it.holes.push({t:'circ',x:r1(v('hX')+i*HOLEP.s),y:r1(v('hY')),r:dd/2});save();msg(`נוספו ${HOLEP.n} קדחים Ø${dd} בפח`);}}]);}
+const HOLEP={d:10,z:'t',n:1,s:50};
+// ---- welds (item 192): on a member's end that meets another part
+function memTouch(m,end){const P=end?m.b:m.a,hs=Math.max(secOf(m.prof).w,secOf(m.prof).ht);return state.f3.items.some(o=>{if(o===m)return false;if(o.k==='mem'){const k=key(P);if(key(o.a)===k||key(o.b)===k)return true;const d=V.sub(o.b,o.a),L2=V.dot(d,d)||1,t=Math.max(0,Math.min(1,V.dot(V.sub(P,o.a),d)/L2)),Q=V.add(o.a,V.mul(d,t));return V.len(V.sub(P,Q))<=hs/2+Math.max(secOf(o.prof).w,secOf(o.prof).ht)/2+3;}
+  if(o.k==='ext'){const q=toPl(o.pl,P);return Math.abs(q[2])<=hs+Math.abs(+o.d)+3&&q[2]*Math.sign(+o.d||1)>=-hs-3;}return false;});}
+const WELDP={sz:3,ty:'all'};
+function weldAt(e){const id=pickAny(e),m=id&&state.f3.items.find(i=>i.id===id);if(!m||m.k!=='mem'){msg('לחץ על פרופיל ליד המפגש שלו עם חלק אחר');return;}
+ const h=pickItem(e),P=h?[h.point.x,h.point.y,h.point.z]:V.mul(V.add(m.a,m.b),.5),end=V.len(V.sub(P,m.b))<V.len(V.sub(P,m.a))?1:0;
+ if(!memTouch(m,end)){msg('הקצה הזה לא נוגע בחלק אחר — לחץ ליד מפגש');return;}
+ const ex=state.f3.items.find(i=>i.k==='weld'&&i.on===m.id&&i.end===end);if(ex){MS=new Set([ex.id]);SEL=ex.id;rebuild();side();msg('יש כבר ריתוך במפגש הזה — שנה אותו בחלון');return;}
+ const w={id:uid(),k:'weld',on:m.id,end,sz:WELDP.sz,ty:WELDP.ty};state.f3.items.push(w);save();flash([w.id]);msg(`ריתוך a${w.sz} ${WTY[w.ty]} ✓`);}
+const WTY={all:'מסביב','1':'צד אחד','2':'שני צדדים'};
+function weldAll(){let n=0;state.f3.items.filter(i=>i.k==='mem').forEach(m=>[0,1].forEach(end=>{if(!memTouch(m,end))return;if(state.f3.items.some(i=>i.k==='weld'&&i.on===m.id&&i.end===end))return;
+  // a mitred corner gets one bead: skip the second member of a pair meeting end to end
+  const k=key(end?m.b:m.a),o=state.f3.items.find(i=>i.k==='mem'&&i!==m&&(key(i.a)===k||key(i.b)===k));if(o&&endCut(m,end)&&state.f3.items.some(i=>i.k==='weld'&&i.on===o.id&&i.end===(key(o.b)===k?1:0)))return;
+  state.f3.items.push({id:uid(),k:'weld',on:m.id,end,sz:WELDP.sz,ty:'all'});n++;}));if(n)save();msg(n?`נוספו ${n} ריתוכים (a${WELDP.sz} מסביב)`:'אין מפגשים בלי ריתוך');}
+function toPP(sk){if(!sk){cancel();return;}const pl=DRAFT.pl;DRAFT={k:'pp',s:sk,pl,d:10,sign:1};showLen(true,10,'עומק מ״מ');ui.querySelector('[data-a=flip]').style.display='';msg('עומק (מ״מ) ו-Enter — החוצה: מספר (5); פנימה = חיתוך / חור: מינוס (‎-5) או ⇅');preview();}
 const nums=s=>String(s).split(/[x×*X,\s]+/).map(parseFloat).filter(isFinite);
 function typedOk(){const LI=ui.querySelector('[data-c=len]'),raw=LI.value,v=parseFloat(raw);if(!DRAFT)return;const f3=state.f3;
  if(DRAFT.k==='box'){const n=nums(raw).map(Math.abs);if(n.length<2)return;const pl=DRAFT.pl,[u0,v0]=toPl(pl,DRAFT.p0),c=DRAFT.cur?toPl(pl,DRAFT.cur):[u0+1,v0+1],su=c[0]<u0?-1:1,sv=c[1]<v0?-1:1;
   const r={t:'rect',x:Math.min(u0,u0+su*n[0]),y:Math.min(v0,v0+sv*n[1]),w:n[0],h:n[1]};if(n[2])makeBox(pl,r,n[2]);else toBoxH(r);LI.value=n[2]?'':'800';return;}
+ if(DRAFT.k==='pp'&&isFinite(v)&&v<0){finishPP(v);return;}
  if(!isFinite(v)||v<=0)return;
  if(DRAFT.k==='boxh'){makeBox(DRAFT.pl,DRAFT.r,v);return;}
  if(LINE_T(DRAFT.k)){const B=HOVER&&V.len(V.sub(HOVER,DRAFT.a))>1?HOVER:V.add(DRAFT.a,[1,0,0]);const d=V.norm(V.sub(B,DRAFT.a)),E=V.add(DRAFT.a,V.mul(d,v)).map(r1);const k=DRAFT.k;addLine(k,DRAFT.a,E);DRAFT={k,a:E};showLen(true);return;}
@@ -417,6 +500,7 @@ function finishPP(d){const f3=state.f3,D=DRAFT,pl=D.pl;
    const toH=([u,v])=>{const P=fromPl(pl,u,v,0),q=toPl(host.pl,P);return [r1(q[0]),r1(q[1])];};let h;
    if(D.s.t==='circ'){const c=toH([D.s.x,D.s.y]);h={t:'circ',x:c[0],y:c[1],r:D.s.r};}else{h={t:'poly',pts:shapeOf(D.s).map(toH)};}
    host.holes=host.holes||[];host.holes.push(h);DRAFT=null;showLen(false);save();msg('נוסף חור בלוח');return;}
+  if(host&&host.k==='mem'&&D.s.t!=='circ'){f3.items.push({id:uid(),k:'cutx',on:host.id,s:D.s,pl:{o:pl.o,u:pl.u,v:pl.v,n:pl.n},d:Math.abs(d)});DRAFT=null;showLen(false);save();msg('נחתך פתח בפרופיל');return;}
   if(host&&host.k==='mem'&&D.s.t==='circ'){const c=fromPl(pl,D.s.x,D.s.y,0);f3.items.push({id:uid(),k:'drill',on:host.id,p:c.map(r1),n:V.mul(pl.n,-1),r:D.s.r,d:Math.abs(d)});DRAFT=null;showLen(false);save();msg('נוסף קידוח בפרופיל');return;}}
  const it={id:uid(),k:'ext',s:D.s,pl:{o:pl.o,u:pl.u,v:pl.v,n:pl.n},d,holes:[]};f3.items.push(it);DRAFT=null;showLen(false);MS=new Set([it.id]);SEL=it.id;save();msg('');}
 function cancel(){DRAFT=null;HOVER=null;showLen(false);msg(hintOf(TOOL));preview();}
@@ -424,7 +508,7 @@ function showLen(on,v,ph,txt){const i=ui.querySelector('[data-c=len]');i.placeho
  ui.querySelectorAll('.f3bar .f3x').forEach(x=>x.style.display=on?'':(x===i&&!isPhone()?'':'none'));ui.querySelector('[data-a=flip]').style.display='none';i.value=v!=null?v:'';if(on&&matchMedia('(hover:hover)').matches)setTimeout(()=>{i.focus();i.select();},30);}
 function msg(t){const m=ui.querySelector('.f3msg');m.textContent=t||'';}
 function hintOf(t){const tch=matchMedia('(pointer:coarse)').matches;return {sel:tch?'הקש על חלקים כדי לסמן / לבטל · אצבע אחת מסובבת, שתי אצבעות מזיזות ומקרבות':'לחץ על חלק כדי לבחור (Shift = הוספה, גרירה = מלבן בחירה) · גלגלת לחוצה מסובבת, Shift + גלגלת / מקש ימני מזיזים',
- ln:'קו מתאר: לחץ נקודת התחלה (על הרשת או על קצה של קו)',box:'תיבה: לחץ פינה ראשונה על משטח העבודה',mem:'פרופיל: לחץ נקודת התחלה (על הרשת או על קצה של חלק)',rect:'מלבן (קווי מתאר): לחץ פינה ראשונה',circ:'עיגול (קו מתאר): לחץ על המרכז',poly:'קו שבור (קווי מתאר): לחץ נקודות',pp:'משוך / דחוף: לחץ על קו מתאר של צורה סגורה (מלבן, עיגול, קו שבור) — ואז עומק; או על פאה של לוח לעובי חדש',as:'סמן לברזל: בחרת את סוג האלמנט ברשימה — לחץ על כל קו מתאר שיהפוך אליו (גרירה = הרבה בבת אחת)',dim:'מידה: לחץ נקודה ראשונה'}[t]||'';}
+ ln:'קו מתאר: לחץ נקודת התחלה (על הרשת או על קצה של קו)',box:'תיבה: לחץ פינה ראשונה על משטח העבודה',mem:'פרופיל: לחץ נקודת התחלה (על הרשת או על קצה של חלק)',rect:'מלבן: לחץ פינה ראשונה (על חלק — מצייר על הפאה שלו, ואז משוך / דחוף)',circ:'עיגול: לחץ על המרכז (על חלק — על הפאה שלו)',poly:'קו שבור: לחץ נקודות (על חלק — על הפאה שלו)',pp:'משוך / דחוף: לחץ על קו מתאר של צורה סגורה (מלבן, עיגול, קו שבור) — ואז עומק; או על פאה של לוח לעובי חדש',hole:'קדח: לחץ על פאה של פרופיל או פח במקום הקדח — ואז קוטר, מיקום מדויק וכמות',weld:'ריתוך: לחץ על פרופיל ליד המפגש שלו עם חלק אחר (צד / מסביב וגודל — בחלון). "רתך הכל" מוסיף לכל המפגשים',as:'סמן לברזל: בחרת את סוג האלמנט ברשימה — לחץ על כל קו מתאר שיהפוך אליו (גרירה = הרבה בבת אחת)',dim:'מידה: לחץ נקודה ראשונה'}[t]||'';}
 function setTool(t){TOOL=t;DRAFT=null;HOVER=null;showLen(false);if(ui)side();ui.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));msg(hintOf(t));preview();if(typeof acSync==='function')try{acSync();}catch(e){}}
 /* ---------- the properties panel: the selection ---------- */
 // selected outlines / members forming one closed planar loop → a plate on that face
@@ -449,7 +533,10 @@ function side(){const S=ui.querySelector('.f3side'),its=selItems();if(!its.lengt
  else if(its.length===1&&it.k==='ext'){h=`<h4>לוח / חלק מוצק</h4><label>עובי / עומק (מ״מ)</label><input data-f="d" type="number" value="${Math.abs(+it.d)}"><div style="margin-top:6px;color:#555">${(it.holes||[]).length} חורים · ${(extKg(it)).toFixed(2)} ק״ג</div>`;}
  else if(its.length===1&&CIRC_T(it.k)){h=`<h4>${it.k==='ring'?'טבעת מגולגלת':'עיגול (קו מתאר)'}</h4><label>קוטר (מ״מ)</label><input data-f="dia" type="number" value="${r1(it.r*2)}"><label>סוג הברזל${it.k==='lc'?' — העיגול יהפוך לטבעת':''}</label><select data-f="mprof">${profOpts(it.prof||PROFK)}</select>
   <div class="row"><button data-m="toMem" class="pri">${it.k==='lc'?'הפוך לטבעת':'החל'}</button>${it.k==='ring'?'<button data-m="toLn">חזור לקו מתאר</button>':''}<button data-m="cplate">פח עגול</button><input data-f="pt" type="number" value="3" style="width:60px"></div>`;}
- else if(its.length===1&&it.k==='drill')h=`<h4>קידוח</h4><label>קוטר (מ״מ)</label><input data-f="dia" type="number" value="${r1(it.r*2)}"><label>עומק</label><input data-f="dd" type="number" value="${r1(it.d)}">`;
+ else if(its.length===1&&it.k==='drill'){const m=state.f3.items.find(i=>i.id===it.on);let pos='';if(m&&m.k==='mem'){const ez=V.norm(V.sub(m.b,m.a)),t=V.dot(V.sub(it.p,m.a),ez);pos=`<label>מרחק מתחילת הפרופיל (מ״מ)</label><input data-f="dpos" type="number" value="${Math.round(t)}">`;}
+  h=`<h4>קדח</h4><label>קוטר (מ״מ)</label><input data-f="dia" type="number" value="${r1(it.r*2)}">${pos}<label>עומק (מ״מ)</label><input data-f="dd" type="number" value="${r1(it.d)}">`;}
+ else if(its.length===1&&it.k==='weld')h=`<h4>ריתוך</h4><label>גודל התפר a (מ״מ)</label><input data-f="wsz" type="number" value="${it.sz}"><label>איפה</label><select data-f="wty">${Object.entries(WTY).map(([k,n])=>`<option value="${k}"${it.ty===k?' selected':''}>${n}</option>`).join('')}</select><div style="margin-top:6px;font-size:12px;opacity:.75">אורך תפר: ${weldLen(it)} מ״מ</div>`;
+ else if(its.length===1&&it.k==='cutx')h=`<h4>פתח בפרופיל</h4><label>עומק (מ״מ)</label><input data-f="dd" type="number" value="${r1(it.d)}">`;
  else if(its.length===1&&it.k==='dim')h=`<h4>מידה</h4><div>${Math.round(V.len(V.sub(it.b,it.a)))} מ״מ</div>`;
  else{const nL=its.filter(i=>i.k==='ln').length,nM=its.filter(i=>i.k==='mem').length,nO=its.length-nL-nM;
   h=`<h4>${its.length===1?'קו מתאר':its.length+' נבחרו'}</h4><div style="color:#555">${[nL?nL+' קווי מתאר':'',nM?nM+' פרופילים':'',nO?nO+' אחרים':''].filter(Boolean).join(' · ')}</div>`;
@@ -462,7 +549,7 @@ function side(){const S=ui.querySelector('.f3side'),its=selItems();if(!its.lengt
   <div class="row"><button data-m="move">הזז</button><button data-m="copy">שכפל</button><input data-f="cnt" type="number" value="1" min="1" style="width:60px" title="כמה עותקים"><span style="color:#555">עותקים</span></div>
   <div class="row"><button data-m="del" style="color:#b91c1c">🗑 מחק</button><button data-m="close">סגור</button></div>`;S.innerHTML=h;}
 function extKg(e){let a=Math.abs(ringArea(shapeOf(e.s)));(e.holes||[]).forEach(h=>a-=Math.abs(ringArea(shapeOf(h))));return a*Math.abs(+e.d)*1e-9*STEEL;}
-function moveItem(it,d){const mv=P=>V.add(P,d).map(r1);if(LINE_T(it.k)||it.k==='dim'){it.a=mv(it.a);it.b=mv(it.b);}else if(it.k==='ext'||CIRC_T(it.k))it.pl=Object.assign({},it.pl,{o:mv(it.pl.o)});else if(it.k==='drill')it.p=mv(it.p);}
+function moveItem(it,d){const mv=P=>V.add(P,d).map(r1);if(LINE_T(it.k)||it.k==='dim'){it.a=mv(it.a);it.b=mv(it.b);}else if(it.k==='ext'||CIRC_T(it.k))it.pl=Object.assign({},it.pl,{o:mv(it.pl.o)});else if(it.k==='drill')it.p=mv(it.p);else if(it.k==='cutx')it.pl=Object.assign({},it.pl,{o:mv(it.pl.o)});}
 // the selection moves together with the drills in its members
 function moveSel(d){state.f3.items.forEach(it=>{if(MS.has(it.id)||(it.on&&MS.has(it.on)))moveItem(it,d);});}
 function toMem(p){selItems().forEach(i=>{if(i.k==='ln')Object.assign(i,{k:'mem',prof:p,roll:0,anc:'c'});else if(i.k==='lc')Object.assign(i,{k:'ring',prof:p});else if(i.k==='mem'||i.k==='ring')i.prof=p;});ELK=p;PROFK=p;try{localStorage.setItem('ohadcad.f3prof',p);}catch(e){}const ps=q$('[data-c=prof]');if(ps)ps.value=p;save();msg('סוג הברזל: '+(PROF[p]?PROF[p].n:p));}
@@ -480,7 +567,9 @@ function onSide(e){const its=selItems();if(!its.length)return;const it=its[0],b=
  for(let i=1;i<=n;i++){const map={};src.forEach(s=>{map[s.id]=uid();});src.forEach(s=>{const c=JSON.parse(JSON.stringify(s));c.id=map[s.id];if(c.on&&map[c.on])c.on=map[c.on];moveItem(c,V.mul(d,i));state.f3.items.push(c);});}save();toast(n+' עותקים נוספו');}
 function onSideChange(e){const its=selItems();if(!its.length)return;const it=its[0],f=e.target.dataset.f,v=e.target.value;
  if(f==='prof'){it.prof=v;PROFK=v;save();}else if(f==='mprof'){toMem(v);}else if(f==='len'){const L=+v;if(L>0){const d=V.norm(V.sub(it.b,it.a));it.b=V.add(it.a,V.mul(d,L)).map(r1);save();}}
- else if(f==='d'){const D=+v;if(D>0){it.d=(+it.d<0?-1:1)*D;save();}}else if(f==='dia'){if(+v>0){it.r=+v/2;save();}}else if(f==='dd'){if(+v>0){it.d=+v;save();}}}
+ else if(f==='d'){const D=+v;if(D>0){it.d=(+it.d<0?-1:1)*D;save();}}else if(f==='dia'){if(+v>0){it.r=+v/2;save();}}else if(f==='dd'){if(+v>0){it.d=+v;save();}}
+ else if(f==='dpos'){const m=state.f3.items.find(i=>i.id===it.on);if(m){const ez=V.norm(V.sub(m.b,m.a)),t=V.dot(V.sub(it.p,m.a),ez);it.p=V.add(it.p,V.mul(ez,+v-t)).map(r1);save();}}
+ else if(f==='wsz'){if(+v>0){it.sz=+v;WELDP.sz=+v;save();}}else if(f==='wty'){it.ty=v;WELDP.ty=v;save();}}
 function xfSel(a){const src=selWithKids();if(!src.length){msg(a==='rot'?'בחר חלק לסיבוב':'בחר חלק להיפוך');return;}const P=src.flatMap(keyPts);if(!P.length)return;
  const mn=[0,1,2].map(i=>Math.min(...P.map(q=>q[i]))),mx=[0,1,2].map(i=>Math.max(...P.map(q=>q[i]))),c=mn.map((v,i)=>(v+mx[i])/2);
  const fD=a==='rot'?d=>[d[2],d[1],-d[0]]:d=>[-d[0],d[1],d[2]],fP=Q=>V.add(c,fD(V.sub(Q,c))).map(r1);
@@ -496,6 +585,7 @@ function doCmd(ds){if(ds.t){setTool(ds.t);return;}if(ds.v){view(ds.v);return;}co
  if(a==='all'){setSel(state.f3.items.map(i=>i.id));msg(MS.size+' נבחרו');return;}
  if(a==='props'){const S=ui.querySelector('.f3side');if(!MS.size){msg('בחר חלק כדי לראות את המאפיינים שלו');return;}S.classList.toggle('show');return;}
  if(a==='ok'){typedOk();return;}if(a==='esc'){cancel();return;}if(a==='flip'&&DRAFT&&DRAFT.k==='pp'){DRAFT.sign*=-1;preview();return;}
+ if(a==='axl'){axlToggle();return;}if(a==='weldall'){weldAll();return;}
  if(a==='cut'){cutDialog();return;}if(a==='pdf'){pdf();return;}if(a==='help'){help();return;}}
 function onUiChange(e){if(e.target.closest('.f3side')){onSideChange(e);return;}const c=e.target.dataset.c;
  if(c==='prof'){const v=e.target.value;ELK=v;if(isPl(v)){const its=selItems(),lp=loopOf(its);if(lp){makePlate(lp,plT(v));}else if(its.length===1&&CIRC_T(its[0].k)){plateOf(its[0],plT(v));save();}else msg('פח '+plT(v)+' מ״מ: "סמן לברזל" ולחץ על קו של צורה סגורה');return;}
@@ -503,28 +593,31 @@ function onUiChange(e){if(e.target.closest('.f3side')){onSideChange(e);return;}c
  else if(c==='grid')GRID=+e.target.value;else if(c==='wp'&&e.target.value==='face')msg('לחץ על פאה של חלק — הסקיצה תצויר עליה');}
 function onKey(e){if(!F3.shown||document.body.classList.contains('homeon'))return;if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const md=document.getElementById('modal');if(md&&!md.classList.contains('hidden'))return;
  const dr=document.getElementById('drawer');if(dr&&!dr.classList.contains('hidden'))return;
+ if(e.key==='F8'){e.preventDefault();axlToggle();return;}
  if(e.key==='Escape'){const cx=ui.querySelector('.f3ctx');if(cx&&cx.style.display==='block'){cx.style.display='none';return;}if(DRAFT)cancel();else if(MS.size)setSel([]);else if(TOOL!=='sel')setTool('sel');}else if(e.key==='Delete'||e.key==='Backspace'){delSel();}
  else if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();e.shiftKey?redo():undo();}else if((e.ctrlKey||e.metaKey)&&e.code==='KeyY'){e.preventDefault();redo();}
  else if((e.ctrlKey||e.metaKey)&&e.code==='KeyA'){e.preventDefault();setSel(state.f3.items.map(i=>i.id));}
  else if((e.ctrlKey||e.metaKey)&&e.code==='KeyC'){e.preventDefault();clipCopy();}else if((e.ctrlKey||e.metaKey)&&e.code==='KeyX'){e.preventDefault();clipCopy(1);}
  else if((e.ctrlKey||e.metaKey)&&e.code==='KeyV'){e.preventDefault();clipPaste();}else if((e.ctrlKey||e.metaKey)&&e.code==='KeyD'){e.preventDefault();dupSel();}
  else if(MS.size&&!DRAFT&&/^(Arrow(Left|Right|Up|Down)|PageUp|PageDown)$/.test(e.key)){e.preventDefault();const s=(GRID||10)*(e.shiftKey?10:1);nudge({ArrowLeft:[-s,0,0],ArrowRight:[s,0,0],ArrowUp:[0,s,0],ArrowDown:[0,-s,0],PageUp:[0,0,-s],PageDown:[0,0,s]}[e.key]);}
- else if(/^[0-9.]$/.test(e.key)&&DRAFT){const i=ui.querySelector('[data-c=len]');if(i.style.display!=='none'){i.focus();}}}
+ else if(/^[0-9.\-]$/.test(e.key)&&DRAFT){const i=ui.querySelector('[data-c=len]');if(i.style.display!=='none'){i.focus();}}}
 function view(v,k){const c=camS;if(v==='iso'){c.th=-Math.PI/4;c.ph=Math.PI/5;}else if(v==='front'){c.th=0;c.ph=0;}else if(v==='side'){c.th=Math.PI/2;c.ph=0;}else if(v==='top'){c.th=0;c.ph=1.5707;}fitAll(k);preview();}
 function bbox(){const TH=T(),b=new TH.Box3();root.children.forEach(o=>{if(o.isMesh||o.isLine){if(o.geometry){o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));}}});return b.isEmpty()?null:b;}
 function fitAll(k){const b=bbox();if(b){const c=b.getCenter(new (T().Vector3)()),s=b.getSize(new (T().Vector3)());camS.tx=c.x;camS.ty=c.y;camS.tz=c.z;const asp=canvas&&canvas.clientHeight?canvas.clientWidth/canvas.clientHeight:1.5;camS.dist=Math.max(k?300:800,Math.max(s.x,s.y,s.z)*(k||1.9)/Math.min(1,k?1:asp));}else{camS.tx=0;camS.ty=0;camS.tz=0;camS.dist=4500;}draw();}
 /* ---------- cut list ---------- */
-function cutRows(){const f3=state.f3,mem={},pl={},dr={};
+function cutRows(){const f3=state.f3,mem={},pl={},dr={},wd={};
  f3.items.forEach(it=>{if(it.k==='mem'){const L=Math.round(V.len(V.sub(it.b,it.a))),c=[endCut(it,0),endCut(it,1)].map(n=>n?'45°':'90°').join(' / '),k=it.prof+'|'+L+'|'+c;mem[k]=mem[k]||{p:it.prof,L,c,n:0};mem[k].n++;}
   else if(it.k==='ext'){const ring=shapeOf(it.s).map(([x,y])=>[x,y]),xs=ring.map(p=>p[0]),ys=ring.map(p=>p[1]),w=Math.round(Math.max(...xs)-Math.min(...xs)),h=Math.round(Math.max(...ys)-Math.min(...ys)),t=Math.round(Math.abs(+it.d)),k=t+'|'+w+'|'+h+'|'+(it.holes||[]).length;
    pl[k]=pl[k]||{t,w,h,holes:(it.holes||[]).length,kg:extKg(it),n:0};pl[k].n++;}
   else if(it.k==='ring'){const L=Math.round(2*Math.PI*it.r),c='מגולגל Ø'+Math.round(it.r*2),k=it.prof+'|'+L+'|'+c;mem[k]=mem[k]||{p:it.prof,L,c,n:0};mem[k].n++;}
-  else if(it.k==='drill'){const k=r1(it.r*2);dr[k]=(dr[k]||0)+1;}});
- return {mem:Object.values(mem).sort((a,b)=>a.p.localeCompare(b.p)||b.L-a.L),pl:Object.values(pl),dr};}
+  else if(it.k==='drill'){const k=r1(it.r*2);dr[k]=(dr[k]||0)+1;}
+  else if(it.k==='weld'){const L=weldLen(it);if(L){const k='a'+it.sz;wd[k]=wd[k]||{n:0,L:0};wd[k].n++;wd[k].L+=L;}}});
+ return {mem:Object.values(mem).sort((a,b)=>a.p.localeCompare(b.p)||b.L-a.L),pl:Object.values(pl),dr,wd};}
 function cutHTML(){const C=cutRows();let tot=0;let h=`<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="background:rgba(127,127,127,.2)"><th style="text-align:right;padding:5px">פרופיל</th><th>אורך</th><th>חיתוך</th><th>כמות</th><th>ק״ג</th></tr>`;
  C.mem.forEach(r=>{const kg=F3.kgm(r.p)*r.L/1000*r.n;tot+=kg;h+=`<tr style="border-top:1px solid #e3e6ea"><td style="padding:5px">${esc(PROF[r.p]?PROF[r.p].n:r.p)}</td><td style="text-align:center">${r.L}</td><td style="text-align:center">${r.c}</td><td style="text-align:center">${r.n}</td><td style="text-align:center">${kg.toFixed(1)}</td></tr>`;});
  C.pl.forEach(r=>{const kg=r.kg*r.n;tot+=kg;h+=`<tr style="border-top:1px solid #e3e6ea"><td style="padding:5px">פח / לוח ${r.t} מ״מ${r.holes?' · '+r.holes+' חורים':''}</td><td style="text-align:center">${r.w}×${r.h}</td><td style="text-align:center">—</td><td style="text-align:center">${r.n}</td><td style="text-align:center">${kg.toFixed(1)}</td></tr>`;});
  Object.entries(C.dr).forEach(([d,n])=>{h+=`<tr style="border-top:1px solid #e3e6ea"><td style="padding:5px">קידוח Ø${d}</td><td></td><td></td><td style="text-align:center">${n}</td><td></td></tr>`;});
+ Object.entries(C.wd).forEach(([a,w])=>{h+=`<tr style="border-top:1px solid #e3e6ea"><td style="padding:5px">ריתוך ${a}</td><td style="text-align:center">${(w.L/1000).toFixed(2)} מ׳</td><td></td><td style="text-align:center">${w.n}</td><td></td></tr>`;});
  const sumL={};C.mem.forEach(r=>{sumL[r.p]=(sumL[r.p]||0)+r.L*r.n;});
  h+=`<tr style="border-top:2px solid #111;font-weight:800"><td style="padding:5px">סה״כ משקל</td><td></td><td></td><td></td><td style="text-align:center">${tot.toFixed(1)}</td></tr></table>`;
  h+=`<div style="margin-top:10px;font-size:12.5px;color:#555">אורך כולל לפי פרופיל (לקניית מוטות של 6 מ׳): ${Object.entries(sumL).map(([p,L])=>`${esc(PROF[p]?PROF[p].n:p)} — ${(L/1000).toFixed(2)} מ׳ (${Math.ceil(L/6000)} מוטות)`).join(' · ')||'—'}</div>`;return {h,tot,C,sumL};}
@@ -544,7 +637,7 @@ function pdf(){if(!state.f3.items.length){toast('אין עדיין מה להדפ
  const row=c=>{if(y+rh>tb2.y0-6)return;s2+=`<rect x="${x0}" y="${y}" width="${R0-x0}" height="${rh}" fill="#fff" stroke="#000" stroke-width=".2"/>`+c.map((v,i)=>TX(cols[i][0],y+4.8,v,3.2)).join('');y+=rh;};
  C.mem.forEach(r=>{const kg=F3.kgm(r.p)*r.L/1000*r.n;tot+=kg;row([PROF[r.p]?PROF[r.p].n:r.p,r.L,r.c,r.n,kg.toFixed(1)]);});
  C.pl.forEach(r=>{const kg=r.kg*r.n;tot+=kg;row([`פח ${r.t} מ״מ${r.holes?' · '+r.holes+' חורים':''}`,`${r.w}×${r.h}`,'—',r.n,kg.toFixed(1)]);});
- Object.entries(C.dr).forEach(([d,n])=>row([`קידוח Ø${d}`,'','',n,'']));row(['סה״כ משקל','','','',tot.toFixed(1)]);
+ Object.entries(C.dr).forEach(([d,n])=>row([`קידוח Ø${d}`,'','',n,'']));Object.entries(C.wd).forEach(([a,w])=>row([`ריתוך ${a}`,`${(w.L/1000).toFixed(2)} מ׳`,'',w.n,'']));row(['סה״כ משקל','','','',tot.toFixed(1)]);
  const p2=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}mm" height="${H}mm">${pageFrame(W,H,true)}${s2}${tb2.s}</svg>`;
  showPreview({svgs:[p1,p2],SZ:[[W,H],[W,H]],W,H,fname:safeName((t.dwgno?t.dwgno+'_':'')+(state.name||'frame'))+'.pdf',t});}
 /* ---------- what the drawing tool already does, here too: hover highlight, right-click menu, clipboard, arrow keys ---------- */
@@ -552,7 +645,7 @@ let HOVID=null;
 function hovSet(id){if(id===HOVID)return;const TH=T(),M=mats();if(!M.hov){M.hov=new TH.MeshStandardMaterial({color:0x93c5fd,metalness:.25,roughness:.5});M.lnHov=new TH.LineBasicMaterial({color:0x2563eb,depthTest:false});}
  root.children.forEach(o=>{if(o.userData.hv){o.material=o.userData.hv;delete o.userData.hv;}});HOVID=id;if(!id||MS.has(id)){draw();return;}
  root.children.forEach(o=>{if(o.userData.id!==id||o.isLineSegments||o.isSprite)return;if(o.isMesh){o.userData.hv=o.material;o.material=M.hov;}else if(o.isLine&&o.userData.ol){o.userData.hv=o.material;o.material=M.lnHov;}});draw();}
-function hoverSel(e){if((TOOL!=='sel'&&TOOL!=='as')||drag||e.pointerType!=='mouse'){if(HOVID)hovSet(null);return;}const dd=pickDD(e),id=dd?null:pickAny(e);hovSet(id);canvas.style.cursor=dd?'pointer':id?(MS.has(id)?'move':'pointer'):'crosshair';}
+function hoverSel(e){if(e.pointerType==='mouse'&&!drag&&(FACE_T(TOOL)||TOOL==='weld')){faceHov(e);return;}if((TOOL!=='sel'&&TOOL!=='as')||drag||e.pointerType!=='mouse'){if(HOVID)hovSet(null);return;}const dd=pickDD(e),id=dd?null:pickAny(e);hovSet(id);canvas.style.cursor=dd?'pointer':id?(MS.has(id)?'move':'pointer'):'crosshair';}
 let CLIP=null;try{CLIP=JSON.parse(localStorage.getItem('ohadcad.f3clip')||'null');}catch(e){}
 function selWithKids(){return state.f3.items.filter(i=>MS.has(i.id)||(i.on&&MS.has(i.on)));}
 function clipCopy(cut){const src=selWithKids();if(!src.length)return;CLIP=JSON.parse(JSON.stringify(src));try{localStorage.setItem('ohadcad.f3clip',JSON.stringify(CLIP));}catch(e){}
@@ -579,18 +672,22 @@ function help(){modal('מסגרות 3D — איך עובדים',`<div style="lin
  <b>פלט:</b> רשימת חיתוך עם משקלים ו-PDF עם ארבעה מבטים ורשימת החיתוך (קווי מתאר בלי פרופיל לא נכנסים).</div>`,[{t:'הבנתי'}]);}
 /* ---------- show / hide ---------- */
 F3.cmd=ds=>{if(!ui)return;doCmd(ds);};F3.tool=()=>TOOL;F3.optEl=()=>ui&&ui.querySelector('.f3opt');F3.optHome=()=>{const o=$opt;if(o&&ui&&o.parentNode!==ui.querySelector('.f3rbw'))ui.querySelector('.f3rbw').appendChild(o);};
-let $opt=null;let ELK=null;
+let $opt=null;let ELK=null;let AXL=(()=>{try{return localStorage.getItem('ohadcad.f3axl')!=='0';}catch(e){return true;}})();
+function axlToggle(){AXL=!AXL;try{localStorage.setItem('ohadcad.f3axl',AXL?'1':'0');}catch(e){}if(ui)ui.querySelectorAll('[data-a=axl]').forEach(b=>b.classList.toggle('on',AXL));msg(AXL?'90°: קווים רק בכיוונים ישרים (X / Y / Z)':'90° כבוי: קו בכל כיוון');if(typeof acSync==='function')try{acSync();}catch(e){}}
 function q$(k){return ($opt&&$opt.querySelector(k))||(ui&&ui.querySelector(k));}
+F3.__face=(x,y)=>!!faceUnder({clientX:x,clientY:y});F3.__cam=()=>({tx:Math.round(camS.tx),ty:Math.round(camS.ty),tz:Math.round(camS.tz),d:Math.round(camS.dist),th:+camS.th.toFixed(2)});
 F3.ribbon=(E,proj,ui0)=>{const C=(ic,n,ds,tip,big)=>E(ic,n,()=>F3.cmd(ds),tip,ds.t?()=>TOOL===ds.t:null,big);
  return [{k:'home',t:'בית',g:[
   {t:'הוספה',it:[C('f3mem','פרופיל',{t:'mem'},'פרופיל בסוג שנבחר: נקודת התחלה ונקודת סוף, או אורך ו-Enter',1),[C('f3box','תיבה',{t:'box'},'תיבה: רוחב × עומק × גובה → 12 קווי מתאר'),C('dims','מידה',{t:'dim'},'מידה בין שתי נקודות')]]},
   {t:'שרטוט',it:[C('f3ln','קו מתאר',{t:'ln'},'קווים בלי פרופיל — אחר כך בוחרים להם סוג ברזל',1),[C('rect','מלבן',{t:'rect'},'מלבן על משטח העבודה'),C('circle','עיגול',{t:'circ'},'עיגול על משטח העבודה'),C('f3poly','קו שבור',{t:'poly'},'צורה חופשית על משטח העבודה')],[C('f3pp','משוך / דחוף',{t:'pp'},'צורה סגורה של קווי מתאר → פח / חלק מוצק; על פאה של לוח — עובי חדש'),C('select','בחירה',{t:'sel'},'בחירה (Shift = הוספה, גרירה = מלבן בחירה)')]]},
   {t:'שינוי',it:[[C('copy','שכפול',{a:'dup'},'שכפול (Ctrl+D)'),C('rot','סיבוב',{a:'rot'},'סיבוב 90° סביב הציר האנכי'),C('mir','מראה',{a:'mir'},'היפוך שמאל ↔ ימין')],[C('del','מחיקה',{a:'del'},'מחק את הנבחר (Delete)'),C('move','הזזה',{a:'move'},'הזזה: חיצים במקלדת או מרחק במאפיינים'),C('f3all','בחר הכל',{a:'all'},'בחר הכל (Ctrl+A)')]]},
+  {t:'עיבוד',it:[C('f3hole','קדח',{t:'hole'},'קדח במידות: לחץ על פאה של פרופיל או פח',1),[C('f3weld','ריתוך',{t:'weld'},'ריתוך במפגש: לחץ על פרופיל ליד המפגש'),C('f3weld','רתך הכל',{a:'weldall'},'הוסף ריתוך לכל המפגשים שאין בהם')]]},
   {t:'ברזל ומשטח',it:[C('f3as','סמן לברזל',{t:'as'},'בוחרים סוג אלמנט ברשימה, ואז כל לחיצה על קו מתאר הופכת אותו לברזל (גרירה = הרבה בבת אחת)',1),'#f3opt']},
   {t:'מאפיינים',it:[C('props','מאפיינים',{a:'props'},'מאפייני הנבחר',1)]},
   {t:'עזרה',it:[C('help','עזרה',{a:'help'},'איך עובדים',1)]}]},
  proj,
  {k:'view',t:'תצוגה',g:[
+  {t:'עזרים',it:[E('f3axl','90°',()=>F3.cmd({a:'axl'}),'90° (F8): דולק = קווים רק בכיוונים ישרים; כבוי = בכל כיוון',()=>AXL,1)]},
   {t:'ניווט',it:[C('fit','התאם',{v:'fit'},'התאם למסך',1),[C('f3iso','איזומטרי',{v:'iso'},'מבט איזומטרי'),C('f3front','חזית',{v:'front'},'מבט חזית')],[C('f3side','צד',{v:'side'},'מבט צד'),C('f3top','מבט על',{v:'top'},'מבט מלמעלה')]]},
   ...ui0]},
  {k:'out',t:'פלט',g:[

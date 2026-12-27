@@ -8079,7 +8079,7 @@ body.dev-phone .vcube{transform:scale(1.18);transform-origin:top left}`;document
  el.querySelector('.vch').addEventListener('click',e=>{e.stopPropagation();cancelAnimationFrame(an);opt.home();});
  const upd=()=>{const c=opt.cam();if(!c)return;c.updateMatrixWorld();const m=c.matrixWorld.elements,r=[m[0],m[1],m[2]],u=[m[4],m[5],m[6]],w=[m[8],m[9],m[10]];
   c3.style.transform=`matrix3d(${[r[0],-u[0],w[0],0,r[1],-u[1],w[1],0,r[2],-u[2],w[2],0,0,0,0,1].map(v=>+v.toFixed(5)).join(',')})`;};
- return {el,update:upd,go};}
+ return {el,update:upd,go,home:()=>{if(opt.home)opt.home();}};}
 window.ViewCube=ViewCube;
 function loadF3(){return loadThree().then(()=>window.F3?null:new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='frame3d.js';sc.onload=()=>res();sc.onerror=()=>rej(new Error('f3'));document.head.appendChild(sc);}));}
 let F3LOAD=null;function f3Check(){if(state.f3){if(window.F3){if(!F3.shown)F3.show();else F3.sync();}else if(!F3LOAD)F3LOAD=loadF3().then(()=>{F3LOAD=null;if(state.f3)F3.show();}).catch(()=>{F3LOAD=null;toast('לא הצלחתי לטעון את מסך המסגרות');});}else if(window.F3&&F3.shown)F3.hide();}
@@ -8097,7 +8097,7 @@ let V3=null;
 async function open3D(keepV){if(!keepV||!keepV.tg)keepV=null;if(state.tab==='sld'||state.tab==='top'){toast('התלת־ממד מוצג לחזית הלוח — עבור ללשונית "לוח"');return;}
  const objs=state.objs.filter(o=>!isSldObj(o)&&(o.type==='wire'||DEF[o.type]));if(!objs.some(o=>!V3SKIP.has(o.type)&&!DEF[o.type].sld)){toast('אין עדיין רכיבים בחזית הלוח');return;}
  toast('בונה תלת־ממד…');try{await loadThree();}catch(e){toast('לא הצלחתי לטעון את מנוע התלת־ממד — בדוק חיבור לאינטרנט ונסה שוב');return;}
- const T=THREE,ov=document.createElement('div');ov.id='v3d';ov.innerHTML=`<div class="v3bar"><button data-a="x" title="סגור (Esc)">✕</button><button data-a="door" class="on">🚪 <span>פתח דלתות</span></button><button data-a="front">⬜ חזית</button><button data-a="iso">🧊 זווית</button><button data-a="wires" class="on">〰 חוטים</button><button data-a="axes" class="on">📐 צירים</button><button data-a="shot">📷 תמונה</button></div><div class="v3hint">גרירה: סיבוב · שתי אצבעות / גלגלת: זום והזזה · הקשה על רכיב: הזזה קדימה / אחורה</div><div class="v3sel" hidden><b class="v3n"></b><div class="v3row"><label>מיקום Z</label><button data-z="-1">אחורה ⬇</button><input class="v3z" type="number" inputmode="decimal" step="10" title="מיקום בעומק (מ&quot;מ) — חיובי = קדימה"><button data-z="1">⬆ קדימה</button><select class="v3st" title="צעד"><option value="10">10</option><option value="50">50</option><option value="100" selected>100</option><option value="500">500</option></select></div><div class="v3row"><label>עובי (מ"מ)</label><input class="v3d" type="number" inputmode="decimal" step="10" placeholder="אוטומטי"><button data-z="0">איפוס</button><button data-z="x">✕</button></div></div>`;
+ const T=THREE,ov=document.createElement('div');ov.id='v3d';ov.innerHTML=`<div class="v3bar"><button data-a="x" title="סגור (Esc)">✕</button><button data-a="door" class="on">🚪 <span>פתח דלתות</span></button><button data-a="front">⬜ חזית</button><button data-a="iso">🧊 זווית</button><button data-a="wires" class="on">〰 חוטים</button><button data-a="axes" class="on">📐 צירים</button><button data-a="shot">📷 תמונה</button></div><div class="v3hint">${matchMedia('(pointer:fine)').matches?'גלגלת לחוצה: סיבוב סביב הנקודה · גלגלת: זום אל העכבר · Shift + גלגלת / מקש ימני: הזזה · לחיצה כפולה על הגלגלת: הכל במסך':'אצבע אחת: סיבוב · שתי אצבעות: זום והזזה'} · הקשה על רכיב: הזזה קדימה / אחורה</div><div class="v3sel" hidden><b class="v3n"></b><div class="v3row"><label>מיקום Z</label><button data-z="-1">אחורה ⬇</button><input class="v3z" type="number" inputmode="decimal" step="10" title="מיקום בעומק (מ&quot;מ) — חיובי = קדימה"><button data-z="1">⬆ קדימה</button><select class="v3st" title="צעד"><option value="10">10</option><option value="50">50</option><option value="100" selected>100</option><option value="500">500</option></select></div><div class="v3row"><label>עובי (מ"מ)</label><input class="v3d" type="number" inputmode="decimal" step="10" placeholder="אוטומטי"><button data-z="0">איפוס</button><button data-z="x">✕</button></div></div>`;
  document.body.appendChild(ov);document.body.classList.add('v3on');const R=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});const TOUCH=matchMedia('(pointer:coarse)').matches;R.setPixelRatio(Math.min(TOUCH?1.5:2,devicePixelRatio||1));R.outputColorSpace=T.SRGBColorSpace;ov.prepend(R.domElement);
  const scene=new T.Scene();scene.background=new T.Color(isLight()?0xeef0f3:0x1a1b1e);scene.add(new T.HemisphereLight(0xffffff,0x8a8f99,1.6));const sun=new T.DirectionalLight(0xffffff,1.5);sun.position.set(-.6,.9,1.2);scene.add(sun);
  const cam=new T.PerspectiveCamera(30,1,10,1e6),root=new T.Group();scene.add(root);
@@ -8292,14 +8292,24 @@ async function open3D(keepV){if(!keepV||!keepV.tg)keepV=null;if(state.tab==='sld
  const P=new Map();let last=null;const cv=R.domElement;cv.style.touchAction='none';
  const pan=(dx,dy)=>{const k=V.dist*.0012,r=new T.Vector3().setFromMatrixColumn(cam.matrix,0),u=new T.Vector3().setFromMatrixColumn(cam.matrix,1);V.tg.addScaledVector(r,-dx*k).addScaledVector(u,dy*k);V.dirty=true;};
  const zoom=f=>{V.dist=Math.max(V.span*.12,Math.min(V.span*8,V.dist*f));V.dirty=true;};
- cv.addEventListener('pointerdown',e=>{if(e.button===1)e.preventDefault();cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button,sh:e.shiftKey,m:e.pointerType==='mouse'});last=null;});
+ const rc=new T.Raycaster(),ndcOf=e=>{const r=cv.getBoundingClientRect();return new T.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);};
+ const under=e=>{rc.setFromCamera(ndcOf(e),cam);const h=rc.intersectObjects(scene.children,true).find(x=>x.object.visible&&x.object.isMesh);if(h)return h.point.clone();const n=cam.getWorldDirection(new T.Vector3()),pl=new T.Plane().setFromNormalAndCoplanarPoint(n,V.tg),q=new T.Vector3();return rc.ray.intersectPlane(pl,q)?q:null;};
+ let midT=0;
+ cv.addEventListener('pointerdown',e=>{if(e.button===1)e.preventDefault();cv.setPointerCapture(e.pointerId);const m=e.pointerType==='mouse';
+  if(m&&e.button===1&&!e.shiftKey){const t=Date.now();if(t-midT<350){midT=0;V.vc&&V.vc.home&&V.vc.home();return;}midT=t;}
+  P.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button,sh:e.shiftKey,m,piv:m&&e.button===1&&!e.shiftKey?under(e):null});last=null;});
  cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault();});
  cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
-  if(P.size===1){if(p.m?(p.b===2||(p.b===1&&p.sh)):(p.b===2||p.sh))pan(dx,dy);else if(p.m&&p.b!==1){}else{V.th-=dx*.006;V.ph=Math.max(-1.45,Math.min(1.45,V.ph+dy*.006));V.dirty=true;}}
+  if(P.size===1){if(p.m?(p.b===2||(p.b===1&&p.sh)):(p.b===2||p.sh))pan(dx,dy);else if(p.m&&p.b!==1){}else{
+   const th0=V.th,ph0=V.ph;V.th-=dx*.006;V.ph=Math.max(-1.45,Math.min(1.45,V.ph+dy*.006));
+   if(p.piv){const bs=(th,ph)=>{const b=new T.Vector3(Math.cos(ph)*Math.sin(th),Math.sin(ph),Math.cos(ph)*Math.cos(th)),r=new T.Vector3(Math.cos(th),0,-Math.sin(th));return [r,new T.Vector3().crossVectors(b,r),b];};
+    const A=bs(th0,ph0),B=bs(V.th,V.ph),d=V.tg.clone().sub(p.piv),o=A.map(a=>d.dot(a));V.tg.copy(p.piv).addScaledVector(B[0],o[0]).addScaledVector(B[1],o[1]).addScaledVector(B[2],o[2]);}
+   V.dirty=true;}}
   else if(P.size===2){const [a,b]=[...P.values()],d0=Math.hypot(a.x-b.x,a.y-b.y);p.x=e.clientX;p.y=e.clientY;const d1=Math.hypot(a.x-b.x,a.y-b.y);if(d0>10&&d1>10)zoom(d0/d1);pan(dx/2,dy/2);return;}
   p.x=e.clientX;p.y=e.clientY;});
  const up=e=>{P.delete(e.pointerId);};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
- cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.0012));},{passive:false});
+ cv.addEventListener('wheel',e=>{e.preventDefault();const dy=Math.max(-120,Math.min(120,e.deltaMode===1?e.deltaY*33:e.deltaY)),d0=V.dist;zoom(Math.exp(dy*.0012));const f=V.dist/d0;
+  const q=under(e);if(q){const d=V.tg.clone().sub(q);V.tg.copy(q).addScaledVector(d,f);}V.dirty=true;},{passive:false});
  const dB=ov.querySelector('[data-a="door"]');const setDoor=g=>{V.goal=g;dB.querySelector('span').textContent=g?'סגור דלתות':'פתח דלתות';V.dirty=true;};
  if(!V.doors.length&&!V.covers.length)dB.style.display='none';if(!V.wires)ov.querySelector('[data-a="wires"]').style.display='none';
  ov.querySelector('.v3bar').onclick=e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.a;

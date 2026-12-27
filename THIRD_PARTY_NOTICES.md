@@ -15,3 +15,7 @@ Manufacturer and product names shown in the parts library (for example Schneider
 ComPacT, TeSys, Altivar, Modicon, KROHNE, AUMA, Pulsar, Allen-Bradley, ControlLogix) are
 trademarks of their respective owners. They are used only to identify equipment; the drawings
 are illustrations, not manufacturer data, and imply no endorsement.
+
+
+## three-mesh-bvh 0.7.8 and three-bvh-csg 0.0.16 (vendor/csg/)
+MIT License — Copyright (c) 2018 / 2022 Garrett Johnson. Full texts in vendor/csg/LICENSE-three-mesh-bvh and vendor/csg/LICENSE-three-bvh-csg.
