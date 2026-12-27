@@ -573,6 +573,7 @@ body.iconsonly .ddbtn .lbl{display:none}
 #v3d{position:fixed;inset:0;z-index:300;background:#111;touch-action:none}#v3d canvas{display:block}
 #v3d .v3bar{position:absolute;top:calc(8px + env(safe-area-inset-top));inset-inline:8px;display:flex;gap:6px;flex-wrap:wrap;direction:rtl}
 #v3d .v3bar button{font:600 14px Heebo,Arial,sans-serif;color:var(--txt);background:var(--ctl);border:1px solid var(--ctl-bd);border-radius:10px;padding:8px 12px;cursor:pointer}
+#v3d .v3vc{top:calc(64px + env(safe-area-inset-top));right:14px}body.dev-phone #v3d .v3vc{right:auto;left:10px;top:calc(104px + env(safe-area-inset-top))}
 #v3d .v3bar button.on{border-color:var(--acc)}#v3d .v3bar button[data-a="x"]{background:var(--acc);color:#000;min-width:40px}
 #v3d .v3sel{position:absolute;bottom:calc(8px + env(safe-area-inset-bottom));inset-inline:8px;margin:0 auto;max-width:560px;background:var(--card);border:1px solid var(--acc);border-radius:12px;padding:8px 10px;direction:rtl;font:14px Heebo,Arial,sans-serif;color:var(--txt);display:flex;flex-direction:column;gap:6px}
 #v3d .v3sel[hidden]{display:none}#v3d .v3sel b{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#v3d .v3row{display:flex;gap:6px;align-items:center}
@@ -8048,6 +8049,38 @@ function wireTables(tab){tab=tab||'wires';const T={wires:['רשימת חוטים
    parts mounted on a door ride on it. Three.js (vendor/three) loads on first use. */
 /* 3D frames & fabrication drawings (state.f3): the editor lives in frame3d.js, loaded with three.js on first use;
    a drawing with state.f3 opens in it (renderNow → f3Check), and undo / redo / cloud loads re-sync it */
+/* item 188: a view cube for the 3D views (frames, panel). Pure CSS 3D: the cube turns with the camera; each face is a 3 × 3 grid —
+   the middle = that face, the edge cells = the edge between two faces, the corners = the corner's iso view. A click turns the
+   view there (animated), a drag on the cube orbits, the small house = iso + fit. opt: {cam() → THREE camera, get() → {th,ph},
+   set(th,ph), orbit(dx,dy), home(), phMax}. The camera's eye direction is (cos ph sin th, sin ph, cos ph cos th). */
+function ViewCube(host,opt){if(!document.getElementById('vccss')){const st=document.createElement('style');st.id='vccss';st.textContent=`
+.vcube{position:absolute;width:96px;height:96px;z-index:6;user-select:none;-webkit-user-select:none;touch-action:none;cursor:pointer}
+.vcube .vc3{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
+.vcube .vf{position:absolute;width:56px;height:56px;left:-28px;top:-28px;display:grid;grid-template:22% 56% 22%/22% 56% 22%;direction:ltr;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:#e9ecf0;border:1px solid #6b7280;box-sizing:border-box}
+.vcube .vf>i{display:flex;align-items:center;justify-content:center;font:700 10.5px Heebo,Arial,sans-serif;font-style:normal;color:#1f2937;white-space:nowrap;overflow:visible}
+.vcube .vf>i.hv{background:rgba(245,158,11,.8);color:#111}.vcube .vf>i:nth-child(5){border:1px solid rgba(107,114,128,.35)}
+.vcube .vch{position:absolute;top:0;left:0;width:22px!important;height:22px!important;min-width:0!important;border-radius:6px!important;border:1px solid #9ca3af!important;background:rgba(255,255,255,.92)!important;display:flex;align-items:center;justify-content:center;padding:0!important;cursor:pointer;box-shadow:none!important}
+.vcube .vch svg{width:14px;height:14px;stroke:#374151;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.vcube .vch:hover{background:#fde68a!important}
+body.dev-phone .vcube{transform:scale(1.18);transform-origin:top left}`;document.head.appendChild(st);}
+ const F=[['ימין',[1,0,0],[0,0,-1],[0,1,0]],['שמאל',[-1,0,0],[0,0,1],[0,1,0]],['למעלה',[0,1,0],[1,0,0],[0,0,-1]],['למטה',[0,-1,0],[1,0,0],[0,0,1]],['חזית',[0,0,1],[1,0,0],[0,1,0]],['אחור',[0,0,-1],[-1,0,0],[0,1,0]]];
+ const el=document.createElement('div');el.className='vcube';let h='<div class="vc3">';
+ F.forEach(([t,n,a,b])=>{const m=[a[0],a[1],a[2],0,-b[0],-b[1],-b[2],0,n[0],n[1],n[2],0,n[0]*28,n[1]*28,n[2]*28,1];h+=`<div class="vf" style="transform:matrix3d(${m.join(',')})">`;
+  for(let r=-1;r<=1;r++)for(let c=-1;c<=1;c++){const d=[0,1,2].map(i=>n[i]+a[i]*c-b[i]*r);h+=`<i data-d="${d.join(',')}">${r||c?'':t}</i>`;}h+='</div>';});
+ el.innerHTML=h+'</div><button class="vch" title="איזומטרי + התאם למסך"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 9v12h14V9"/></svg></button>';host.appendChild(el);const c3=el.firstChild;
+ let an=0;const go=(th,ph)=>{const g=opt.get(),pm=opt.phMax||1.5707;ph=Math.max(-pm,Math.min(pm,ph));let dt=th-g.th;dt=Math.atan2(Math.sin(dt),Math.cos(dt));const t0=performance.now(),th0=g.th,ph0=g.ph;cancelAnimationFrame(an);
+  const st=t=>{const k=Math.min(1,(t-t0)/280),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;opt.set(th0+dt*e,ph0+(ph-ph0)*e);if(k<1)an=requestAnimationFrame(st);};an=requestAnimationFrame(st);};
+ const pick=d=>{const L=Math.hypot(...d),x=d[0]/L,y=d[1]/L,z=d[2]/L;let th=opt.get().th;if(Math.hypot(x,z)>1e-6)th=Math.atan2(x,z);else th=Math.round(th/(Math.PI/2))*(Math.PI/2);go(th,Math.asin(y));};
+ let dn=null;el.addEventListener('pointerdown',e=>{if(e.target.closest('.vch'))return;e.preventDefault();e.stopPropagation();el.setPointerCapture(e.pointerId);dn={x:e.clientX,y:e.clientY,m:0,t:e.target};});
+ el.addEventListener('pointermove',e=>{if(dn){const dx=e.clientX-dn.x,dy=e.clientY-dn.y;if(dn.m||Math.hypot(dx,dy)>4){dn.m=1;opt.orbit(dx,dy);dn.x=e.clientX;dn.y=e.clientY;}return;}
+  const c=e.target.closest('[data-d]');el.querySelectorAll('.hv').forEach(i=>i.classList.remove('hv'));if(c)el.querySelectorAll(`[data-d="${c.dataset.d}"]`).forEach(i=>i.classList.add('hv'));});
+ el.addEventListener('pointerleave',()=>{if(!dn)el.querySelectorAll('.hv').forEach(i=>i.classList.remove('hv'));});
+ el.addEventListener('pointerup',e=>{const d0=dn;dn=null;if(!d0||d0.m)return;const c=document.elementFromPoint(e.clientX,e.clientY),cl=c&&c.closest&&c.closest('.vcube [data-d]');if(cl)pick(cl.dataset.d.split(',').map(Number));});
+ el.addEventListener('pointercancel',()=>{dn=null;});['click','dblclick','wheel','contextmenu'].forEach(k=>el.addEventListener(k,e=>e.stopPropagation()));
+ el.querySelector('.vch').addEventListener('click',e=>{e.stopPropagation();cancelAnimationFrame(an);opt.home();});
+ const upd=()=>{const c=opt.cam();if(!c)return;c.updateMatrixWorld();const m=c.matrixWorld.elements,r=[m[0],m[1],m[2]],u=[m[4],m[5],m[6]],w=[m[8],m[9],m[10]];
+  c3.style.transform=`matrix3d(${[r[0],-u[0],w[0],0,r[1],-u[1],w[1],0,r[2],-u[2],w[2],0,0,0,0,1].map(v=>+v.toFixed(5)).join(',')})`;};
+ return {el,update:upd,go};}
+window.ViewCube=ViewCube;
 function loadF3(){return loadThree().then(()=>window.F3?null:new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='frame3d.js';sc.onload=()=>res();sc.onerror=()=>rej(new Error('f3'));document.head.appendChild(sc);}));}
 let F3LOAD=null;function f3Check(){if(state.f3){if(window.F3){if(!F3.shown)F3.show();else F3.sync();}else if(!F3LOAD)F3LOAD=loadF3().then(()=>{F3LOAD=null;if(state.f3)F3.show();}).catch(()=>{F3LOAD=null;toast('לא הצלחתי לטעון את מסך המסגרות');});}else if(window.F3&&F3.shown)F3.hide();}
 async function newFrame(n){await flushSave();setCloud(null);lastSaved=null;cloudStamp=null;state={name:n||'מסגרת חדשה',objs:[],f3:{v:1,items:[],nodes:{}}};sel=null;hist=[];hi=-1;commit();if(HOME_OPEN)homeClose();renderNow();flushSave();}
@@ -8233,7 +8266,7 @@ async function open3D(keepV){if(!keepV||!keepV.tg)keepV=null;if(state.tab==='sld
    if(x1>x0){x0-=5;y0-=5;x1+=5;y1+=5;V.wires=plane(x0,y0,x1,y1,9,tex(W.map(w=>drawWire0(w,false)).join(''),x0,y0,x1-x0,y1-y0,2048));}}
  }finally{LODMIN=LOD0;keep.reverse().forEach(([o,k,v])=>{if(v===undefined)delete o.p[k];else o.p[k]=v;});}
  // frame the scene
- const bb=new T.Box3().setFromObject(root),sz=bb.getSize(new T.Vector3());bb.getCenter(V.tg);V.span=Math.max(sz.x,sz.y,300);V.sz=sz;cam.near=V.span/200;cam.far=V.span*40;
+ const bb=new T.Box3().setFromObject(root),sz=bb.getSize(new T.Vector3());bb.getCenter(V.tg);V.c0=V.tg.clone();V.span=Math.max(sz.x,sz.y,300);V.sz=sz;cam.near=V.span/200;cam.far=V.span*40;
  function size(){const r=ov.getBoundingClientRect();R.setSize(r.width,r.height,false);R.domElement.style.width=r.width+'px';R.domElement.style.height=r.height+'px';cam.aspect=r.width/Math.max(1,r.height);cam.updateProjectionMatrix();if(!V.fit){V.fit=1;V.dist=Math.max(V.sz.y,V.sz.x/cam.aspect)*1.2/(2*Math.tan(cam.fov*Math.PI/360))+V.sz.z;}V.dirty=true;}
  function frame(){V.raf=requestAnimationFrame(frame);if(V.open!==V.goal){const s=Math.sign(V.goal-V.open);V.open=Math.abs(V.goal-V.open)<.04?V.goal:V.open+s*.04;V.dirty=true;}if(!V.dirty)return;V.dirty=false;
   const a=V.open*1.92;V.doors.forEach(G=>G.grp.rotation.y=G.hg==='R'?a:-a);scene.traverse(q=>{if(q.isBoxHelper)q.update();});V.covers.forEach(G=>{G.grp.position.z=G.z-3+V.open*300;G.grp.visible=V.open<.98;G.grp.children.forEach(m=>{[].concat(m.material).forEach(q=>{q.opacity=1-V.open;q.transparent=true;});});});
@@ -8251,8 +8284,9 @@ async function open3D(keepV){if(!keepV||!keepV.tg)keepV=null;if(state.tab==='sld
  {const bb2=new T.Box3().setFromObject(root),L=Math.max(150,V.span*.22);V.axes=axes(L,L*.012);V.axes.position.set(bb2.min.x,bb2.min.y,bb2.max.z);scene.add(V.axes);}
  const gs=new T.Scene(),gc=new T.OrthographicCamera(-1.55,1.55,1.55,-1.55,.1,20);gs.add(axes(1,.035,true));
  function draw(){const z=R.getSize(new T.Vector2());R.setViewport(0,0,z.x,z.y);R.render(scene,cam);
-  const s=Math.round(Math.max(84,Math.min(130,Math.min(z.x,z.y)*.22)));R.autoClear=false;R.clearDepth();R.setScissorTest(true);R.setScissor(8,40,s,s);R.setViewport(8,40,s,s);
-  gc.position.copy(cam.position).sub(V.tg).setLength(6);gc.up.copy(cam.up);gc.lookAt(0,0,0);R.render(gs,gc);R.setScissorTest(false);R.autoClear=true;R.setViewport(0,0,z.x,z.y);}
+  if(V.vc)V.vc.update();}
+ V.vc=ViewCube(ov,{cam:()=>cam,get:()=>({th:V.th,ph:V.ph}),set:(th,ph)=>{V.th=th;V.ph=ph;V.dirty=true;},orbit:(dx,dy)=>{V.th-=dx*.012;V.ph=Math.max(-1.45,Math.min(1.45,V.ph+dy*.012));V.dirty=true;},phMax:1.45,
+  home:()=>{V.th=-.62;V.ph=.38;if(V.c0)V.tg.copy(V.c0);V.fit=0;size();V.dirty=true;}});V.vc.el.classList.add('v3vc');
  size();frame();Promise.all(pend).then(()=>{V.dirty=true;});V.onR=size;addEventListener('resize',size);
  // orbit: one finger / left mouse turns, two fingers pinch + pan, wheel zooms, right mouse / shift pans
  const P=new Map();let last=null;const cv=R.domElement;cv.style.touchAction='none';

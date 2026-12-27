@@ -144,6 +144,7 @@ body.dev-phone #f3 .f3views{display:flex}body.dev-phone #f3 .nm{max-width:38vw}
 body.dev-phone #f3 .f3side{top:auto;left:0;width:auto;max-height:58%;border-radius:14px 14px 0 0;border:1px solid #d0d5db;box-shadow:0 -8px 24px rgba(0,0,0,.2)}
 #f3 .f3ctx{position:absolute;z-index:5;display:none;min-width:200px;background:#1f242a;border:1px solid #3a414b;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:4px}
 #f3 .f3ctx button{display:flex;width:100%;justify-content:space-between;gap:16px;border:0;background:transparent;padding:7px 10px;text-align:right}#f3 .f3ctx button:hover:not([disabled]){background:#2f3640}#f3 .f3ctx button[disabled]{opacity:.4}#f3 .f3ctx button.dng{color:#f87171}#f3 .f3ctx kbd{font:11px Arial;color:#9aa1aa;direction:ltr}#f3 .f3ctx hr{border:0;border-top:1px solid #333a43;margin:3px 0}
+#f3 .f3vc{top:12px;right:14px}#f3 .f3side.show~.f3vc{right:304px}body.dev-phone #f3 .f3vc{right:auto;left:10px}body.dev-phone #f3.hasvc .f3views{display:none}
 body:not(.dev-phone) #f3 .f3bar:not(.act) .f3x:not([data-c=len]){display:none}
 `;document.head.appendChild(st);}
 function build(){css();const el=document.createElement('div');el.id='f3';el.dataset.tab=RTAB;
@@ -170,6 +171,7 @@ function build(){css();const el=document.createElement('div');el.id='f3';el.data
  LI.addEventListener('input',()=>{const v=parseFloat(LI.value);if(DRAFT&&DRAFT.k==='pp'&&isFinite(v)&&v>0){DRAFT.d=v;preview();}if(DRAFT&&DRAFT.k==='boxh'&&isFinite(v)&&v>0){DRAFT.h=v;preview();}});
  // the drawing's save state, as the drawing tool shows it
  const ss=document.getElementById('saveSt');if(ss){const cp=()=>{const t=el.querySelector('.f3sv');t.innerHTML=ss.innerHTML;t.title=ss.title||'';};cp();new MutationObserver(cp).observe(ss,{childList:true,subtree:true,characterData:true,attributes:true});}
+ if(window.ViewCube){VC=ViewCube(cv,{cam:()=>curCam(),get:()=>({th:camS.th,ph:camS.ph}),set:(th,ph)=>{camS.th=th;camS.ph=ph;draw();},orbit:(dx,dy)=>{camS.th-=dx*.012;camS.ph=Math.max(-1.55,Math.min(1.55,camS.ph+dy*.012));draw();},phMax:1.5707,home:()=>view('iso')});VC.el.classList.add('f3vc');el.classList.add('hasvc');}
  bindPointer();addEventListener('resize',resize);addEventListener('keydown',onKey);setTool('sel');tabSet(RTAB);}
 function tabSet(k){RTAB=k;ui.dataset.tab=k;ui.querySelectorAll('[data-rt]').forEach(b=>b.classList.toggle('on',b.dataset.rt===k));try{localStorage.setItem('ohadcad.f3tab',k);}catch(e){}}
 /* phone: the rail's buttons by how often they are used (taps counted on this device) */
@@ -184,7 +186,8 @@ function placeCam(){const TH=T(),c=camS,ph=Math.max(-1.55,Math.min(1.55,c.ph));c
  const tgt=new TH.Vector3(c.tx,c.ty,c.tz),eye=tgt.clone().add(dir.multiplyScalar(c.dist));[cam,ocam].forEach(k=>{k.position.copy(eye);k.up.set(0,1,0);if(Math.abs(ph)>1.54)k.up.set(-Math.sin(c.th),0,-Math.cos(c.th));k.lookAt(tgt);});
  const w=canvas?canvas.clientWidth:1,h=canvas?canvas.clientHeight:1,hh=c.dist*Math.tan(20*Math.PI/180);ocam.left=-hh*w/Math.max(1,h);ocam.right=hh*w/Math.max(1,h);ocam.top=hh;ocam.bottom=-hh;ocam.near=-c.dist*20;ocam.far=c.dist*20;ocam.updateProjectionMatrix();cam.near=c.dist/200;cam.far=c.dist*50;cam.updateProjectionMatrix();}
 const LBLH=()=>camS.dist/34;   // a dimension label's height in the world, about 18 px on screen
-function draw(){if(!R)return;placeCam();const s=LBLH();helpers.children.forEach(o=>{if(o.userData.la)o.scale.set(o.userData.la*s,s,1);});R.render(scene,curCam());}
+let VC=null;
+function draw(){if(!R)return;placeCam();const s=LBLH();helpers.children.forEach(o=>{if(o.userData.la)o.scale.set(o.userData.la*s,s,1);});R.render(scene,curCam());if(VC)VC.update();}
 F3.draw=draw;
 /* ---------- scene from state ---------- */
 const MAT={};function mats(){const TH=T();if(MAT.mem)return MAT;MAT.mem=new TH.MeshStandardMaterial({color:0x9aa3ad,metalness:.35,roughness:.55});MAT.ext=new TH.MeshStandardMaterial({color:0x7f96ad,metalness:.3,roughness:.6});
