@@ -1,13 +1,13 @@
 // OhadCad service worker: keeps the app on the device so it opens offline.
 // Pages are network-first (an update you push shows up on the next open);
 // everything else is served from the cache and refreshed in the background.
-const CACHE = 'ohadcad-v441';
+const CACHE = 'ohadcad-v442';
 const CORE = [
   './', './index.html', './cad.html', './manifest.webmanifest',
   './vendor/firebase/firebase-app-compat.js',
   './vendor/firebase/firebase-auth-compat.js',
   './vendor/firebase/firebase-firestore-compat.js',
-  './vendor/three/three.min.js',
+  './vendor/three/three.min.js', './frame3d.js',
   './vendor/qrcode/qrcode.js',
   './i18n/en.js',
   './icons/icon.svg', './icons/ohadcad-192.png', './icons/ohadcad-512.png',

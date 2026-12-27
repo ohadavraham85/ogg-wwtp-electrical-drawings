@@ -4590,7 +4590,7 @@ function patchWorld(items){const seen=new Map();for(const n of [...world.childre
  while(cur){const nx=cur.nextSibling;cur.remove();cur=nx;}}
 /* item 107: the simulation ends by itself when another drawing / document comes on screen or home opens */
 function simGuard(){try{if(!SIM)return;if(SIM.doc!==state||SIM.cid!==cloudId||(state.tab!=='sld'&&state.tab!=='both')||HOME_OPEN){clearInterval(SIM.iv);SIM=null;try{simBtn();}catch(e){}}}catch(e){}}
-function renderNow(){HOLDC=null;document.body.classList.toggle('layro',roPage());simGuard();if(HOME_OPEN&&HOME_ST&&state!==HOME_ST)homeClose();docNamePush();ADIC=null;world.style.color=isLight()?'#1f2937':'#e5e7eb';XRI=state.xrShow?xrIndex():null;try{busAlign();}catch(e){}try{lanFollow();wManFollow();}catch(e){}try{auxSync();}catch(e){}XZI=xzIndex();ABI=state.ab&&state.ab.on?abIndex():null;if(state.tab!=='sld')glandAuto();drawnS=view.s;try{wireLayout();}catch(e){WL=new Map();WG=new Map();}
+function renderNow(){try{f3Check();}catch(e){}HOLDC=null;document.body.classList.toggle('layro',roPage());simGuard();if(HOME_OPEN&&HOME_ST&&state!==HOME_ST)homeClose();docNamePush();ADIC=null;world.style.color=isLight()?'#1f2937':'#e5e7eb';XRI=state.xrShow?xrIndex():null;try{busAlign();}catch(e){}try{lanFollow();wManFollow();}catch(e){}try{auxSync();}catch(e){}XZI=xzIndex();ABI=state.ab&&state.ab.on?abIndex():null;if(state.tab!=='sld')glandAuto();drawnS=view.s;try{wireLayout();}catch(e){WL=new Map();WG=new Map();}
  const fast=state.tab!=='both'&&!(state.tab==='sld'&&sldDark);LODMIN=2.2/view.s;let s,P=null;
  try{if(fast){PIECES=[];content({sel:true});P=PIECES;}else s=layoutSVG()+axesSVG()+content({sel:true});}finally{PIECES=null;}
  const pre=fast?layoutSVG()+axesSVG():'';
@@ -5371,6 +5371,7 @@ function recentDocs(){try{return JSON.parse(localStorage.getItem(RECENT_KEY)||'[
 function recentAdd(id){if(!id)return;try{const L=[{id,t:Date.now()},...recentDocs().filter(x=>x.id!==id)].slice(0,24);localStorage.setItem(RECENT_KEY,JSON.stringify(L));}catch(e){}}
 const HTHC=new Map();
 function docThumb(data,key){if(key&&HTHC.has(key))return HTHC.get(key);let out='<span class="no">▦</span>';
+ try{const st0=typeof data==='string'?JSON.parse(data):data;if(st0&&st0.f3){const o=window.F3?F3.thumb(st0.f3):'<span class="no">🧱</span>';if(key&&window.F3)HTHC.set(key,o);return o;}}catch(e){}
  try{const st=typeof data==='string'?JSON.parse(data):data,objs=(st.objs||[]).filter(o=>o.type!=='wire'&&o.type!=='underlay'&&DEF[o.type]).slice(0,350);
   if(objs.length){const keep=state;state=Object.assign({},st,{objs:st.objs});let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,b='';
    try{objs.forEach(o=>{try{boundsX(o).forEach(([x,y])=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);});b+=objSVG(o,false);}catch(e){}});}finally{state=keep;}
@@ -5422,7 +5423,7 @@ async function homeOpen(keepSide){HOME_OPEN=true;HOME_ST=state;simGuard();docume
    <div class="hacts"><button class="ha pri" data-h="new">${acIc('newp')}<span>שרטוט חדש</span></button><button class="ha" data-h="tpl">${acIc('tpl')}<span>מתבנית</span></button><button class="ha" data-h="open">${acIc('open')}<span>${SH?'פתח…':'פרויקטים'}</span></button><button class="ha" data-h="lib">${acIc('search')}<span>ספריית רכיבים</span></button><button class="ha" data-h="savetpl">${acIc('tplsave')}<span>שמור כתבנית</span></button></div>
    ${SH?`<div class="hsec">תיקיות</div><div class="hfolds">${fr('★',acIc('star'),'מועדפים',favs.length)}${FN.map(f=>fr(f,acIc('folder'),f,ds.filter(d=>d.folder===f).length)).join('')}${SH.setFolder?`<button class="hfold add" data-h="fnew">${acIc('foldnew')}<span>תיקייה חדשה</span></button>`:''}</div>`:''}
    <div class="hfoot"><button class="ha" data-h="set">${acIc('gear')}<span>הגדרות</span></button>${me&&me.label?`<div class="hme">${esc(me.label)}</div>`:''}</div></aside>
-   <main class="hmain">${HOME_FOLD?'':`<div class="hqs">${[['panel','חזית לוח'],['sld','חד קווי'],['top','היטל על']].map(([k,t])=>`<button class="hqk" data-hnk="${k}"><svg viewBox="0 0 24 24">${NK_ICON[k]}</svg><span><b>${t}</b><small>שרטוט חדש</small></span></button>`).join('')}</div>`}<div class="hpt"><img src="icons/${uiLight()?'wordmark-light':'wordmark-dark'}.svg" alt="OhadCad"><span class="sp"></span><button class="hpb" data-h="set" title="הגדרות" aria-label="הגדרות">${acIc('gear2')}</button></div>
+   <main class="hmain">${HOME_FOLD?'':`<div class="hqs">${[['panel','חזית לוח'],['sld','חד קווי'],['top','היטל על'],['f3','מסגרות 3D']].map(([k,t])=>`<button class="hqk" data-hnk="${k}"><svg viewBox="0 0 24 24">${NK_ICON[k]||'<path d="M4 17l8 4 8-4V8l-8-4-8 4z"/><path d="M4 8l8 4 8-4M12 12v9"/>'}</svg><span><b>${t}</b><small>שרטוט חדש</small></span></button>`).join('')}</div>`}<div class="hpt"><img src="icons/${uiLight()?'wordmark-light':'wordmark-dark'}.svg" alt="OhadCad"><span class="sp"></span><button class="hpb" data-h="set" title="הגדרות" aria-label="הגדרות">${acIc('gear2')}</button></div>
     <div class="hbar">${HOME_FOLD?`<div class="htabs"><button class="htab" data-h="fback">→ חזרה</button><b class="hfname">${HOME_FOLD==='★'?'מועדפים':esc(HOME_FOLD)}</b>${HOME_FOLD!=='★'?'<button class="htab" data-h="fren">שנה שם</button><button class="htab" data-h="fdel">מחק תיקייה</button>':''}</div>`:`<div class="htabs">${(SH?tabs:[]).map(([k,t,n])=>`<button class="htab${tab===k?' on':''}" data-ht="${k}">${t}${n!=null?` <i>${n}</i>`:''}</button>`).join('')}</div>`}
      <input class="hq" id="homeQ" placeholder="חיפוש לפי שם, מספר שרטוט, תיקייה או מי שערך…" autocomplete="off">
      <div class="hview"><button class="${view!=='grid'?'on':''}" data-hv="list" title="רשימה">${acIc('listv')}</button><button class="${view==='grid'?'on':''}" data-hv="grid" title="כרטיסים">${acIc('grid')}</button></div></div>
@@ -7280,7 +7281,7 @@ $('bDoor').onclick=()=>{toggleDoors();updateBar();};$('b3d').onclick=()=>open3D(
 /* Keyboard: Delete removes what's selected, Esc lets go, Ctrl+Z / Ctrl+Y undo and redo, Ctrl+A takes all. */
 let NUDGE_T=0;
 svg.addEventListener('pointerdown',()=>{const a=document.activeElement;if(a&&a.id!=='inEdit'&&a.id!=='acIn'&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.closest('#panel,#acQP,#propsBody'))a.blur();},true);
-document.addEventListener('keydown',e=>{const t=e.target;/* item 175: Esc in a side-panel field lets go of the field and goes on to cancel */if(e.key==='Escape'&&t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&t.id!=='inEdit'&&t.id!=='acIn'&&!t.closest('#modal,#cAsk')&&t.closest('#panel,#acQP,#propsBody')){t.blur();}else if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;if(!$('modal').classList.contains('hidden'))return;
+document.addEventListener('keydown',e=>{if(window.F3&&F3.shown&&!HOME_OPEN)return;const t=e.target;/* item 175: Esc in a side-panel field lets go of the field and goes on to cancel */if(e.key==='Escape'&&t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&t.id!=='inEdit'&&t.id!=='acIn'&&!t.closest('#modal,#cAsk')&&t.closest('#panel,#acQP,#propsBody')){t.blur();}else if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;if(!$('modal').classList.contains('hidden'))return;
  const k=e.key,mod=e.ctrlKey||e.metaKey;
  if(roPage()&&(k==='Delete'||k==='Backspace'||k.startsWith('Arrow')||(mod&&/^Key[VXDA]$/.test(e.code)))){e.preventDefault();roNote();return;}
  if((k==='Delete'||k==='Backspace')&&!globalLock&&selIds().length&&!(wireMode&&draft)){e.preventDefault();deleteSelected();}
@@ -8040,6 +8041,11 @@ function wireTables(tab){tab=tab||'wires';const T={wires:['רשימת חוטים
    front face is its own 2D picture, standing off the mounting plate by a depth
    that suits its kind; boards get walls and doors that swing on their hinges;
    parts mounted on a door ride on it. Three.js (vendor/three) loads on first use. */
+/* 3D frames & fabrication drawings (state.f3): the editor lives in frame3d.js, loaded with three.js on first use;
+   a drawing with state.f3 opens in it (renderNow → f3Check), and undo / redo / cloud loads re-sync it */
+function loadF3(){return loadThree().then(()=>window.F3?null:new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='frame3d.js';sc.onload=()=>res();sc.onerror=()=>rej(new Error('f3'));document.head.appendChild(sc);}));}
+let F3LOAD=null;function f3Check(){if(state.f3){if(window.F3){if(!F3.shown)F3.show();else F3.sync();}else if(!F3LOAD)F3LOAD=loadF3().then(()=>{F3LOAD=null;if(state.f3)F3.show();}).catch(()=>{F3LOAD=null;toast('לא הצלחתי לטעון את מסך המסגרות');});}else if(window.F3&&F3.shown)F3.hide();}
+async function newFrame(n){await flushSave();setCloud(null);lastSaved=null;cloudStamp=null;state={name:n||'מסגרת חדשה',objs:[],f3:{v:1,items:[],nodes:{}}};sel=null;hist=[];hi=-1;commit();if(HOME_OPEN)homeClose();renderNow();flushSave();}
 function loadThree(){return window.THREE?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='vendor/three/three.min.js';sc.onload=()=>res();sc.onerror=()=>rej(new Error('three'));document.head.appendChild(sc);});}
 const V3SKIP=new Set(['wire','mdim','underlay','sframe']);
 const V3CIV=new Set(['floor','wall','subpit']);
@@ -8492,7 +8498,7 @@ async function templatesDialog(){let U=[];try{if(SH&&SH.templates)U=await SH.tem
 /* a new empty drawing of one kind (panel / sld / top) with an A3 page; item 108: it starts empty */
 const NK_ICON={panel:'<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M7 8h10M7 13h10M7 18h10"/>',sld:'<path d="M12 2v5M12 17v5M7 7h10M9 7v4l3 3 3-3V7"/><circle cx="12" cy="17" r="2.2"/>',top:'<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 12h8v8M11 4v5M15 12h6"/>'};
 const NK_NAME={panel:'לוח חדש',sld:'חד קווי חדש',top:'תוכנית חדשה'};
-async function newOfKind(k,n){await flushSave();setCloud(null);lastSaved=null;cloudStamp=null;
+async function newOfKind(k,n){if(k==='f3')return newFrame(n&&n!=='לוח חדש'?n:'מסגרת חדשה');await flushSave();setCloud(null);lastSaved=null;cloudStamp=null;
  state={name:n||NK_NAME[k]||'לוח חדש',objs:[]};sel=null;hist=[];hi=-1;
  try{switchDoc(k);}catch(e){}
  commit();renderNow();try{if(!state.lays||!state.lays.some(l=>l.d===curDoc()))layAddBlank(curDoc());}catch(e){}
@@ -8500,7 +8506,7 @@ async function newOfKind(k,n){await flushSave();setCloud(null);lastSaved=null;cl
  if(HOME_OPEN)homeClose();fitBtn();flushSave();}
 function newProject(){let k0='panel';try{k0=localStorage.getItem('ohadcad.newkind')||'panel';}catch(e){}
  const B=(k,ic,t,d)=>`<button type="button" class="npc${k===k0?' on':''}" data-np="${k}"><svg viewBox="0 0 24 24">${ic}</svg><b>${t}</b><small>${d}</small></button>`;
- modal('פרויקט חדש',`<div class="fld"><label>שם הלוח / הפרויקט</label><input id="f_pn" value="לוח חדש"></div><div class="nplab">איזה שרטוט?</div><div class="npcs">${B('panel','<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M7 8h10M7 13h10M7 18h10"/>','חזית לוח','דף חזית ריק')}${B('sld','<path d="M12 2v5M12 17v5M7 7h10M9 7v4l3 3 3-3V7"/><circle cx="12" cy="17" r="2.2"/>','חד קווי','דף חד קווי ריק')}${B('top','<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 12h8v8M11 4v5M15 12h6"/>','היטל על','תוכנית קומה ריקה')}</div><a href="#" class="nptpl" data-np="tpl">או התחל מתבנית…</a><div class="hint">${SH?'השרטוט החדש יישמר אוטומטית בתיקייה המשותפת, וגם השרטוט הנוכחי נשמר.':'מומלץ לשמור את השרטוט הנוכחי לפני כן.'}</div>`,[{t:'צור',cls:'pri',fn:()=>{const k=($('mBody').querySelector('.npc.on')||{}).dataset?.np||'panel';const n=$('f_pn').value||'לוח חדש';
+ modal('פרויקט חדש',`<div class="fld"><label>שם הלוח / הפרויקט</label><input id="f_pn" value="לוח חדש"></div><div class="nplab">איזה שרטוט?</div><div class="npcs">${B('panel','<rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M7 8h10M7 13h10M7 18h10"/>','חזית לוח','דף חזית ריק')}${B('sld','<path d="M12 2v5M12 17v5M7 7h10M9 7v4l3 3 3-3V7"/><circle cx="12" cy="17" r="2.2"/>','חד קווי','דף חד קווי ריק')}${B('top','<rect x="3" y="4" width="18" height="16" rx="1"/><path d="M3 12h8v8M11 4v5M15 12h6"/>','היטל על','תוכנית קומה ריקה')}${B('f3','<path d="M4 18l8 4 8-4V8l-8-4-8 4z"/><path d="M4 8l8 4 8-4M12 12v10"/>','מסגרות 3D','פרופילים, לוחות, קידוחים')}</div><a href="#" class="nptpl" data-np="tpl">או התחל מתבנית…</a><div class="hint">${SH?'השרטוט החדש יישמר אוטומטית בתיקייה המשותפת, וגם השרטוט הנוכחי נשמר.':'מומלץ לשמור את השרטוט הנוכחי לפני כן.'}</div>`,[{t:'צור',cls:'pri',fn:()=>{const k=($('mBody').querySelector('.npc.on')||{}).dataset?.np||'panel';const n=$('f_pn').value||'לוח חדש';
    try{localStorage.setItem('ohadcad.newkind',k);}catch(e){}
    newOfKind(k,n);}},{t:'ביטול'}]);
  $('mBody').onclick=e=>{const c=e.target.closest('[data-np]');if(!c)return;e.preventDefault();if(c.dataset.np==='tpl'){closeModal();setTimeout(templatesDialog,0);return;}$('mBody').querySelectorAll('.npc').forEach(x=>x.classList.toggle('on',x===c));};
@@ -9144,7 +9150,7 @@ function acWire(){
   if(e.key==='Escape'){e.preventDefault();I.value='';S.classList.add('hidden');I.blur();document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));}});
  $('acSug').addEventListener('mousedown',e=>{const d=e.target.closest('[data-sg]');if(!d)return;e.preventDefault();const c=$('acSug')._L[+d.dataset.sg];$('acIn').value='';$('acSug').classList.add('hidden');$('acIn').blur();if(c)acRun(c[0].split(' ')[0]);});
  // typing on the drawing goes to the command line (letters by their key, so a Hebrew keyboard types the same command)
- document.addEventListener('keydown',e=>{if(!ACAD||HOME_OPEN||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
+ document.addEventListener('keydown',e=>{if(window.F3&&F3.shown)return;if(!ACAD||HOME_OPEN||e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;
   if(!$('modal').classList.contains('hidden')||!$('drawer').classList.contains('hidden')||document.body.classList.contains('v3on'))return;
   let ch='';if(/^Key[A-Z]$/.test(e.code))ch=e.code.slice(3).toLowerCase();else if(/^Digit\d$/.test(e.code)&&!e.shiftKey)ch=e.code.slice(5);else if(e.key==='?')ch='?';
   if(e.key==='Enter'&&ACAD_LAST){e.preventDefault();acRun(ACAD_LAST);return;}
@@ -9477,7 +9483,7 @@ body.dev-phone #home .hmain{padding-bottom:calc(96px + env(safe-area-inset-botto
 #home .hsww.fav .sd,#home .hsww.del .sf{display:none}#home .hsww.del .hsw{justify-content:flex-start}#home .hsww.fav .hsw{justify-content:flex-start}
 #home .hsww.arm .hsw span{transform:scale(1.25)}
 /* item 121: quick start by drawing kind */
-#home .hqs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+#home .hqs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
 #home .hqk{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--txt);cursor:pointer;text-align:right;font-family:Heebo,Arial,sans-serif}
 #home .hqk:hover{border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}
 #home .hqk svg{width:30px;height:30px;flex:none;fill:none;stroke:var(--acc);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
