@@ -8990,6 +8990,10 @@ function acAdd(t,p){return ()=>{const it=acLib(t,p);if(it){if(wireMode)setWire(f
 /* ribbon: tab → groups; an entry is a toolbar button id ('#id', moved here; ':s' = small) or [icon, name, fn, tip, on(), big] */
 function acRibbon(){const E=(ic,n,fn,tip,on,big)=>({ic,n,fn,tip:tip||n,on,big});const fav=()=>typeof isFavDoc==='function'&&isFavDoc(cloudId);
  const openF=SH?openShared:openProjects,saveF=SH?saveShared:saveAs,saveCopyF=SH?()=>saveSharedAs(true):saveAs;
+ const R=acRibbon0(E,fav,openF,saveF,saveCopyF);
+ if(window.F3&&F3.shown&&F3.ribbon){const v=R.find(t=>t.k==='view');return F3.ribbon(E,R.find(t=>t.k==='proj'),v.g.filter(g=>g.t==='ממשק'));}
+ return R;}
+function acRibbon0(E,fav,openF,saveF,saveCopyF){
  return [
  {k:'home',t:'בית',g:[
   {t:'הוספה',it:['#rAdd','#rWire',['#rMWire:s','#bText:s','#bMeas:s']]},
@@ -9039,7 +9043,7 @@ function acBuild(){ACFN=[];const R=acRibbon();if(!R.some(t=>t.k===ACAD_TAB))ACAD
  acSync();}
 /* toolbar buttons not shown on the open ribbon tab wait in #tbHidden-like stash (#acStash) so getElementById still finds them */
 function acStash(){let S=$('acStash');if(!S){S=document.createElement('div');S.id='acStash';S.hidden=true;document.body.appendChild(S);}
- const RB=$('ribbon');RB.querySelectorAll('.rb,#bUndo,#bRedo').forEach(b=>S.appendChild(b));
+ const RB=$('ribbon');RB.querySelectorAll('.rb,#bUndo,#bRedo').forEach(b=>S.appendChild(b));const fo=RB.querySelector('#f3opt');if(fo&&window.F3)F3.optHome();
  ['rail','docTabs','tbHidden'].forEach(id=>{const B=$(id);if(B)[...B.children].forEach(el=>{if(el.tagName==='BUTTON'&&el.id&&el.classList.contains('rb'))S.appendChild(el);});});}
 function acSync(){if(!ACAD)return;document.querySelectorAll('#ribbon [data-acf]').forEach(b=>{const e=ACFN[+b.dataset.acf];if(e&&e.on){let v=false;try{v=!!e.on();}catch(_){}b.classList.toggle('on',v);}});
  const sv=document.querySelector('#ribbon [data-q=save]');if(sv)sv.disabled=false;acPrompt();}
@@ -9169,7 +9173,7 @@ function acadOff(){ACAD=false;document.body.classList.remove('acad','rbmin');acC
 function acWire(){
  $('ribbon').addEventListener('click',e=>{const t=e.target.closest('[data-rt]');if(t){if(t.dataset.rt===ACAD_TAB&&document.body.classList.contains('rbmin')){acRbMin();return;}ACAD_TAB=t.dataset.rt;try{localStorage.setItem('ohadcad.rtab',ACAD_TAB);}catch(_){}if(document.body.classList.contains('rbmin'))acRbMin();acBuild();return;}
   const f=e.target.closest('[data-acf]');if(f){const x=ACFN[+f.dataset.acf];if(x&&x.fn){if(HOME_OPEN)homeClose();try{x.fn();}catch(err){toast('שגיאה: '+(err&&err.message||err));}setTimeout(acSync,50);}return;}
-  const q=e.target.closest('[data-q]');if(q){if(q.dataset.q==='save')(SH?saveShared:saveAs)();else printPreview();return;}
+  const q=e.target.closest('[data-q]');if(q){if(q.dataset.q==='save')(SH?saveShared:saveAs)();else if(window.F3&&F3.shown)F3.cmd({a:'pdf'});else printPreview();return;}
   if(e.target.closest('#rbApp')){if(HOME_OPEN)homeClose();openDrawer();}});
  $('ribbon').addEventListener('dblclick',e=>{if(e.target.closest('[data-rt]'))acRbMin();});
  const dk=e=>{const b=e.target.closest('[data-dk]');if(b)acDock(b.dataset.dk);};$('dkStrip').addEventListener('click',dk);

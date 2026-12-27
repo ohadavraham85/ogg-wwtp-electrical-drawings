@@ -99,10 +99,13 @@ const BTN=[['t','ln','קו מתאר','draw','קו מתאר: קווים בלי פ
  ['t','sel','בחירה','edit','בחירה (Shift = הוספה, גרירה = מלבן בחירה)'],['a','all','בחר הכל','edit','בחר הכל (Ctrl+A)'],['a','del','מחק','edit','מחק את הנבחר (Delete)'],['a','props','מאפיינים','edit','מאפייני הנבחר'],
  ['v','iso','איזומטרי','view','מבט איזומטרי'],['v','front','חזית','view','מבט חזית'],['v','side','צד','view','מבט צד'],['v','top','מבט על','view','מבט מלמעלה'],['v','fit','התאם','view','התאם למסך'],
  ['a','cut','רשימת חיתוך','out','רשימת חיתוך ומשקל'],['a','pdf','PDF','out','PDF: ארבעה מבטים ורשימת חיתוך'],['a','help','עזרה','out','איך עובדים']];
+if(typeof ACI!=='undefined')Object.assign(ACI,{f3mem:SVGI.mem,f3box:SVGI.box,f3ln:SVGI.ln,f3poly:SVGI.poly,f3pp:SVGI.pp,f3all:SVGI.all,f3iso:SVGI.iso,f3front:SVGI.front,f3side:SVGI.side,f3top:SVGI.top,f3cut:SVGI.cut,f3pdf:SVGI.pdf});
 const RTABS=[['draw','שרטוט'],['edit','עריכה'],['view','תצוגה'],['out','פלט']];
 function css(){if(document.getElementById('f3css'))return;const st=document.createElement('style');st.id='f3css';st.textContent=`
 #f3{position:fixed;inset:0;z-index:18;background:#eef1f4;display:flex;flex-direction:column;direction:rtl;font-family:Heebo,Arial,sans-serif}
-body.homeon #f3{display:none}body.f3on #drawer{z-index:30}
+body.homeon #f3{display:none}
+body.acad.f3on #ribbon{z-index:19}body.acad #f3{top:var(--rbH)}body.acad #f3 .f3top,body.acad #f3 .f3rbw{display:none}
+#ribbon #f3opt{display:grid!important;grid-template-columns:200px 120px!important;gap:6px 6px;align-items:center;padding:4px;max-width:none;border:0;flex-wrap:nowrap}#ribbon #f3opt>*{width:100%!important;max-width:none!important}#ribbon #f3opt label input{flex:1}#ribbon #f3opt select,#ribbon #f3opt input{font:12px Heebo,Arial,sans-serif;height:24px;padding:0 4px;border:1px solid var(--line);border-radius:5px;background:var(--card);color:var(--txt);max-width:190px}#ribbon #f3opt label{font-size:12px;color:var(--txt2);display:flex;gap:4px;align-items:center}body.f3on #drawer{z-index:30}
 #f3 button{flex:none;font:600 13px Heebo,Arial,sans-serif;padding:6px 10px;border-radius:7px;border:1px solid #3a414b;background:#262c33;color:#e8eaed;cursor:pointer;white-space:nowrap}
 #f3 button.on{background:#f59e0b;color:#111;border-color:#f59e0b}#f3 button.pri{background:#f59e0b;color:#111;border-color:#f59e0b}
 #f3 select,#f3 input{font:600 13px Heebo,Arial,sans-serif;padding:5px 8px;border-radius:7px;border:1px solid #3a414b;background:#11151a;color:#fff;flex:none}
@@ -165,7 +168,7 @@ function build(){css();const el=document.createElement('div');el.id='f3';el.data
  scene.add(new TH.HemisphereLight(0xffffff,0x8899aa,1.1));const dl=new TH.DirectionalLight(0xffffff,1.3);dl.position.set(3,5,4);scene.add(dl);const dl2=new TH.DirectionalLight(0xffffff,.5);dl2.position.set(-4,2,-3);scene.add(dl2);
  root=new TH.Group();scene.add(root);helpers=new TH.Group();scene.add(helpers);ray=new TH.Raycaster();
  el.querySelector('[data-c=prof]').value=PROFK;
- el.addEventListener('click',onUi);el.addEventListener('change',onUiChange);
+ el.addEventListener('click',onUi);el.addEventListener('change',onUiChange);el.querySelector('.f3opt').addEventListener('change',e=>{if(!ui.contains(e.currentTarget))onUiChange(e);});
  const LI=el.querySelector('[data-c=len]');
  LI.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'){e.preventDefault();typedOk();}if(e.key==='Escape'){cancel();LI.blur();}});
  LI.addEventListener('input',()=>{const v=parseFloat(LI.value);if(DRAFT&&DRAFT.k==='pp'&&isFinite(v)&&v>0){DRAFT.d=v;preview();}if(DRAFT&&DRAFT.k==='boxh'&&isFinite(v)&&v>0){DRAFT.h=v;preview();}});
@@ -252,7 +255,7 @@ function project(P){const TH=T(),v=new TH.Vector3(...P).project(curCam()),r=canv
 function nearSnap(e){let best=null,bd=14;snapPts().forEach(P=>{const [x,y]=project(P),d=Math.hypot(x-e.clientX,y-e.clientY);if(d<bd){bd=d;best=P;}});return best;}
 function planeHit(e,pl){const TH=T(),r=rayAt(e),n=new TH.Vector3(...pl.n),o=new TH.Vector3(...pl.o),den=n.dot(r.direction);if(Math.abs(den)<1e-6)return null;const t=n.dot(o.clone().sub(r.origin))/den;if(t<0&&!ORTHO)return null;const p=r.origin.clone().add(r.direction.multiplyScalar(t));return [p.x,p.y,p.z];}
 function gridSnap(pl,P){if(!GRID)return P.map(r1);const [u,v]=toPl(pl,P);return fromPl(pl,Math.round(u/GRID)*GRID,Math.round(v/GRID)*GRID,0).map(r1);}
-function workPlane(){const k=ui.querySelector('[data-c=wp]').value,el=+ui.querySelector('[data-c=elev]').value||0;if(k==='face'&&WP)return WP;const b=PLANES[k==='face'?'floor':k];return Object.assign({},b,{o:V.mul(b.n,el)});}
+function workPlane(){const k=q$('[data-c=wp]').value,el=+q$('[data-c=elev]').value||0;if(k==='face'&&WP)return WP;const b=PLANES[k==='face'?'floor':k];return Object.assign({},b,{o:V.mul(b.n,el)});}
 function pickItem(e){ray.setFromCamera(ndc(e),curCam());const hits=ray.intersectObjects(root.children,false).filter(h=>h.object.userData.id&&h.object.isMesh);return hits[0]||null;}
 // anything under the pointer, outlines included (an 8 px reach)
 function pickAny(e){ray.setFromCamera(ndc(e),curCam());ray.params.Line.threshold=pxW(8);const hs=ray.intersectObjects(root.children,false).filter(h=>h.object.userData.id);
@@ -268,7 +271,7 @@ function hover(e){if(TOOL==='sel'||!state.f3)return;let P=null;
  else if(DRAFT&&['pp','ppx','boxh','dset'].includes(DRAFT.k)){return;}
  else{const pl=DRAFT?DRAFT.pl:(TOOL==='box'?workPlane():curPlane(e));if(!pl)return;const s=nearSnap(e);P=s||((()=>{const h=planeHit(e,pl);return h?(DRAFT&&DRAFT.k==='circ'?h:gridSnap(pl,h)):null;})());if(DRAFT)DRAFT.cur=P;}
  HOVER=P;preview();}
-function curPlane(e){if(ui.querySelector('[data-c=wp]').value==='face'&&['rect','circ','poly'].includes(TOOL)){const h=pickItem(e);if(h){const fp=facePlane(h);if(fp)return fp;}}return workPlane();}
+function curPlane(e){if(q$('[data-c=wp]').value==='face'&&['rect','circ','poly'].includes(TOOL)){const h=pickItem(e);if(h){const fp=facePlane(h);if(fp)return fp;}}return workPlane();}
 // the far end of a line being drawn: along the axis the pointer leads along most, on the axis plane facing the viewer
 function memEnd(e){const A=DRAFT.a,s=nearSnap(e);if(s&&V.len(V.sub(s,A))>1)return s;const TH=T(),dir=curCam().getWorldDirection(new TH.Vector3());let best=null;
  [[1,0,0],[0,1,0],[0,0,1]].forEach(n=>{const pl={o:A,n,u:[0,0,0],v:[0,0,0]},h=planeHit(e,pl);if(!h)return;const fac=Math.abs(dir.dot(new TH.Vector3(...n)));if(!best||fac>best.f)best={f:fac,h};});
@@ -305,11 +308,22 @@ function preview(){if(!helpers)return;const TH=T(),M=mats();while(helpers.childr
  if(!D&&MS.size)selDims();
  draw();}
 // a selection's own sizes (tap to type a new one) and its nearest distance / height (tap to type a distance: the selection moves)
+// a drawing-style dimension: extension lines out from a / b, the dimension line between them with end ticks, the number in the middle
+function secHalf(it){if(it.k!=='mem')return 0;const p=PROF[it.prof],d=p&&p.d||{};return Math.max(d.D||0,d.B||0,d.H||0,d.a||0,d.h||0,d.b||0)/2;}
+function offDir(ax){const c=curCam();c.updateMatrixWorld();const m=c.matrixWorld.elements,up=[m[4],m[5],m[6]],rt=[m[0],m[1],m[2]],a=V.norm(ax);
+ let o=V.sub(up,V.mul(a,V.dot(up,a)));if(V.len(o)<.3)o=V.sub(rt,V.mul(a,V.dot(rt,a)));return V.norm(o);}
+function dimLine(A,B,o,t,dd){const TH=T(),a2=V.add(A,o),b2=V.add(B,o),ax=V.norm(V.sub(B,A)),tk=pxW(5),k1=V.mul(V.norm(V.add(V.norm(o),ax)),tk),k2=V.mul(V.norm(V.sub(V.norm(o),ax)),tk);
+ const segs=[[V.add(A,V.mul(V.norm(o),pxW(3))),V.add(a2,V.mul(V.norm(o),pxW(4)))],[V.add(B,V.mul(V.norm(o),pxW(3))),V.add(b2,V.mul(V.norm(o),pxW(4)))],[a2,b2],[V.sub(a2,k1),V.add(a2,k1)],[V.sub(b2,k1),V.add(b2,k1)]];
+ const g=new TH.BufferGeometry().setFromPoints(segs.flat().map(q=>new TH.Vector3(...q))),l=new TH.LineSegments(g,new TH.LineBasicMaterial({color:0xd97706,depthTest:false}));l.renderOrder=11;l.userData.own=1;helpers.add(l);
+ label(V.mul(V.add(a2,b2),.5),t,'own',dd);}
 function selDims(){const its=selItems();if(!its.length||its.length>40)return;
- if(its.length<=12)its.forEach(it=>{if(LINE_T(it.k)){const L=V.len(V.sub(it.b,it.a));label(V.mul(V.add(it.a,it.b),.5),fmt(L),'own',{kind:'len',id:it.id,v:L});}
+ if(its.length<=3)its.forEach(it=>{if(LINE_T(it.k)){const L=V.len(V.sub(it.b,it.a));if(L<1)return;const o=V.mul(offDir(V.sub(it.b,it.a)),secHalf(it)+pxW(22));dimLine(it.a,it.b,o,fmt(L),{kind:'len',id:it.id,v:L});
+   if(it.k==='mem'&&its.length<=4&&PROF[it.prof])label(V.add(V.mul(V.add(it.a,it.b),.5),V.mul(o,-1)),PROF[it.prof].n,'env');}
   else if(it.k==='ext'){const r=shapeOf(it.s),cu=r.reduce((t,p)=>t+p[0],0)/r.length,cv=r.reduce((t,p)=>t+p[1],0)/r.length;label(fromPl(it.pl,cu,cv,+it.d||0),'t='+fmt(Math.abs(+it.d)),'own',{kind:'thk',id:it.id,v:Math.abs(+it.d)});
    if(it.s.t!=='poly')skLabels(it.pl,it.s,+it.d||0);}});
  const ex=new Set(MS);state.f3.items.forEach(i=>{if(i.on&&MS.has(i.on))ex.add(i.id);});const own=its.flatMap(keyPts);if(!own.length)return;
+ if(its.length>1){const mn=[0,1,2].map(i=>Math.min(...own.map(q=>q[i]))),mx=[0,1,2].map(i=>Math.max(...own.map(q=>q[i]))),g=pxW(46);
+  [0,2,1].forEach(i=>{const L=mx[i]-mn[i];if(L<1)return;const A=mn.slice(),B=mn.slice();B[i]=mx[i];dimLine(A,B,V.mul(offDir(V.sub(B,A)),-g),fmt(L));});}
  let best=null;own.forEach(P=>{const nb=nearOther(P,ex);if(nb&&(!best||nb.d<best.d))best={P,N:nb.N,d:nb.d};});
  if(best){dline(best.P,best.N);label(V.mul(V.add(best.P,best.N),.5),fmt(best.d),'env',{kind:'near',P:best.P,N:best.N,v:best.d});}
  const lo=own.reduce((a,p)=>p[1]<a[1]?p:a,own[0]);if(lo[1]>1){const F=[lo[0],0,lo[2]];dline(lo,F);label(V.mul(V.add(lo,F),.5),fmt(lo[1]),'env',{kind:'floor',P:lo,v:lo[1]});}}
@@ -374,7 +388,7 @@ function showLen(on,v,ph,txt){const i=ui.querySelector('[data-c=len]');i.placeho
 function msg(t){const m=ui.querySelector('.f3msg');m.textContent=t||'';}
 function hintOf(t){const tch=matchMedia('(pointer:coarse)').matches;return {sel:tch?'הקש על חלקים כדי לסמן / לבטל · אצבע אחת מסובבת, שתי אצבעות מזיזות ומקרבות':'לחץ על חלק כדי לבחור (Shift = הוספה, גרירה = מלבן בחירה) · גלגלת לחוצה מסובבת, Shift + גלגלת / מקש ימני מזיזים',
  ln:'קו מתאר: לחץ נקודת התחלה (על הרשת או על קצה של קו)',box:'תיבה: לחץ פינה ראשונה על משטח העבודה',mem:'פרופיל: לחץ נקודת התחלה (על הרשת או על קצה של חלק)',rect:'מלבן: לחץ פינה ראשונה',circ:'עיגול: לחץ על המרכז',poly:'קו שבור: לחץ נקודות',pp:'משוך / דחוף: לחץ על פאה של לוח כדי לשנות את העובי',dim:'מידה: לחץ נקודה ראשונה'}[t]||'';}
-function setTool(t){TOOL=t;DRAFT=null;HOVER=null;showLen(false);if(ui)side();ui.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));msg(hintOf(t));preview();}
+function setTool(t){TOOL=t;DRAFT=null;HOVER=null;showLen(false);if(ui)side();ui.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));msg(hintOf(t));preview();if(typeof acSync==='function')try{acSync();}catch(e){}}
 /* ---------- the properties panel: the selection ---------- */
 // selected outlines / members forming one closed planar loop → a plate on that face
 function loopOf(its){const segs=its.filter(i=>LINE_T(i.k));if(segs.length<3||segs.length!==its.length)return null;const adj={},P={};
@@ -411,7 +425,7 @@ function extKg(e){let a=Math.abs(ringArea(shapeOf(e.s)));(e.holes||[]).forEach(h
 function moveItem(it,d){const mv=P=>V.add(P,d).map(r1);if(LINE_T(it.k)||it.k==='dim'){it.a=mv(it.a);it.b=mv(it.b);}else if(it.k==='ext')it.pl=Object.assign({},it.pl,{o:mv(it.pl.o)});else if(it.k==='drill')it.p=mv(it.p);}
 // the selection moves together with the drills in its members
 function moveSel(d){state.f3.items.forEach(it=>{if(MS.has(it.id)||(it.on&&MS.has(it.on)))moveItem(it,d);});}
-function toMem(p){selItems().forEach(i=>{if(i.k==='ln')Object.assign(i,{k:'mem',prof:p,roll:0,anc:'c'});else if(i.k==='mem')i.prof=p;});PROFK=p;try{localStorage.setItem('ohadcad.f3prof',p);}catch(e){}const ps=ui.querySelector('[data-c=prof]');if(ps)ps.value=p;save();msg('סוג הברזל: '+(PROF[p]?PROF[p].n:p));}
+function toMem(p){selItems().forEach(i=>{if(i.k==='ln')Object.assign(i,{k:'mem',prof:p,roll:0,anc:'c'});else if(i.k==='mem')i.prof=p;});PROFK=p;try{localStorage.setItem('ohadcad.f3prof',p);}catch(e){}const ps=q$('[data-c=prof]');if(ps)ps.value=p;save();msg('סוג הברזל: '+(PROF[p]?PROF[p].n:p));}
 function onSide(e){const its=selItems();if(!its.length)return;const it=its[0],b=e.target.closest('button');if(!b)return;const q=s=>ui.querySelector('.f3side [data-f='+s+']');
  if(b.dataset.roll!=null){it.roll=+b.dataset.roll;save();return;}if(b.dataset.anc){it.anc=b.dataset.anc;save();return;}
  if(b.dataset.j){state.f3.nodes=state.f3.nodes||{};its.filter(i=>i.k==='mem').forEach(m=>[m.a,m.b].forEach(P=>{state.f3.nodes[key(P)]={j:b.dataset.j};}));save();return;}
@@ -426,10 +440,17 @@ function onSide(e){const its=selItems();if(!its.length)return;const it=its[0],b=
 function onSideChange(e){const its=selItems();if(!its.length)return;const it=its[0],f=e.target.dataset.f,v=e.target.value;
  if(f==='prof'){it.prof=v;PROFK=v;save();}else if(f==='mprof'){toMem(v);}else if(f==='len'){const L=+v;if(L>0){const d=V.norm(V.sub(it.b,it.a));it.b=V.add(it.a,V.mul(d,L)).map(r1);save();}}
  else if(f==='d'){const D=+v;if(D>0){it.d=(+it.d<0?-1:1)*D;save();}}else if(f==='dia'){if(+v>0){it.r=+v/2;save();}}else if(f==='dd'){if(+v>0){it.d=+v;save();}}}
+function xfSel(a){const src=selWithKids();if(!src.length){msg(a==='rot'?'בחר חלק לסיבוב':'בחר חלק להיפוך');return;}const P=src.flatMap(keyPts);if(!P.length)return;
+ const mn=[0,1,2].map(i=>Math.min(...P.map(q=>q[i]))),mx=[0,1,2].map(i=>Math.max(...P.map(q=>q[i]))),c=mn.map((v,i)=>(v+mx[i])/2);
+ const fD=a==='rot'?d=>[d[2],d[1],-d[0]]:d=>[-d[0],d[1],d[2]],fP=Q=>V.add(c,fD(V.sub(Q,c))).map(r1);
+ src.forEach(it=>{if(LINE_T(it.k)||it.k==='dim'){it.a=fP(it.a);it.b=fP(it.b);}else if(it.k==='ext')it.pl={o:fP(it.pl.o),u:fD(it.pl.u),v:fD(it.pl.v),n:fD(it.pl.n)};else if(it.k==='drill'){it.p=fP(it.p);if(it.n)it.n=fD(it.n);}});
+ save();msg(a==='rot'?'סובב 90° סביב הציר האנכי':'הופך שמאל ↔ ימין');}
 function delSel(){if(!MS.size)return;const f3=state.f3;f3.items=f3.items.filter(i=>!MS.has(i.id)&&!MS.has(i.on));MS=new Set();SEL=null;save();}
 /* ---------- buttons ---------- */
 function onUi(e){const b=e.target.closest('button');if(!b)return;if(b.closest('.f3side')){onSide(e);return;}if(b.closest('.f3rb'))useTap(b);
- if(b.dataset.rt){tabSet(b.dataset.rt);return;}if(b.dataset.t){setTool(b.dataset.t);return;}if(b.dataset.v){view(b.dataset.v);return;}const a=b.dataset.a;
+ if(b.dataset.rt){tabSet(b.dataset.rt);return;}doCmd(b.dataset);}
+function doCmd(ds){if(ds.t){setTool(ds.t);return;}if(ds.v){view(ds.v);return;}const a=ds.a;
+ if(a==='dup'){if(!MS.size){msg('בחר חלק לשכפול');return;}dupSel();return;}if(a==='rot'||a==='mir'){xfSel(a);return;}if(a==='move'){if(!MS.size){msg('בחר חלק להזזה — אחר כך חיצים במקלדת (Shift ×10) או מרחק במאפיינים');return;}setTool('sel');const S=ui.querySelector('.f3side');S.classList.add('show');msg('הזזה: חיצים במקלדת לפי הרשת (Shift ×10), PageUp / PageDown לעומק, או מרחק בחלון המאפיינים');return;}
  if(a==='home'){homeOpen();return;}if(a==='menu'){if(typeof openDrawer==='function')openDrawer();return;}if(a==='undo'){undo();return;}if(a==='redo'){redo();return;}if(a==='del'){delSel();return;}
  if(a==='all'){setSel(state.f3.items.map(i=>i.id));msg(MS.size+' נבחרו');return;}
  if(a==='props'){const S=ui.querySelector('.f3side');if(!MS.size){msg('בחר חלק כדי לראות את המאפיינים שלו');return;}S.classList.toggle('show');return;}
@@ -514,8 +535,25 @@ function help(){modal('מסגרות 3D — איך עובדים',`<div style="lin
  <b>תצוגה:</b> במחשב — גרירה עם הגלגלת לחוצה מסובבת, Shift + גלגלת לחוצה או גרירה במקש הימני מזיזים, גלגול מקרב. בטלפון — אצבע אחת מסובבת, שתי אצבעות מזיזות ומקרבות.<br>
  <b>פלט:</b> רשימת חיתוך עם משקלים ו-PDF עם ארבעה מבטים ורשימת החיתוך (קווי מתאר בלי פרופיל לא נכנסים).</div>`,[{t:'הבנתי'}]);}
 /* ---------- show / hide ---------- */
-F3.show=function(){if(!state.f3)return;if(!ui)build();ui.style.display='';F3.shown=true;document.body.classList.add('f3on');useOrder();resize();F3.built='';rebuild();side();preview();const nm=ui.querySelector('.nm');if(nm)nm.textContent=state.name||'';if(!state.f3.items.length){camS.tx=500;camS.ty=300;camS.tz=-500;camS.dist=4500;draw();}else fitAll();};
-F3.hide=function(){if(ui)ui.style.display='none';F3.shown=false;document.body.classList.remove('f3on');};
+F3.cmd=ds=>{if(!ui)return;doCmd(ds);};F3.tool=()=>TOOL;F3.optEl=()=>ui&&ui.querySelector('.f3opt');F3.optHome=()=>{const o=$opt;if(o&&ui&&o.parentNode!==ui.querySelector('.f3rbw'))ui.querySelector('.f3rbw').appendChild(o);};
+let $opt=null;
+function q$(k){return ($opt&&$opt.querySelector(k))||(ui&&ui.querySelector(k));}
+F3.ribbon=(E,proj,ui0)=>{const C=(ic,n,ds,tip,big)=>E(ic,n,()=>F3.cmd(ds),tip,ds.t?()=>TOOL===ds.t:null,big);
+ return [{k:'home',t:'בית',g:[
+  {t:'הוספה',it:[C('f3mem','פרופיל',{t:'mem'},'פרופיל בסוג שנבחר: נקודת התחלה ונקודת סוף, או אורך ו-Enter',1),[C('f3box','תיבה',{t:'box'},'תיבה: רוחב × עומק × גובה → 12 קווי מתאר'),C('dims','מידה',{t:'dim'},'מידה בין שתי נקודות')]]},
+  {t:'שרטוט',it:[C('f3ln','קו מתאר',{t:'ln'},'קווים בלי פרופיל — אחר כך בוחרים להם סוג ברזל',1),[C('rect','מלבן',{t:'rect'},'מלבן על משטח העבודה'),C('circle','עיגול',{t:'circ'},'עיגול על משטח העבודה'),C('f3poly','קו שבור',{t:'poly'},'צורה חופשית על משטח העבודה')],[C('f3pp','משוך / דחוף',{t:'pp'},'עומק לסקיצה / עובי ללוח / קידוח'),C('select','בחירה',{t:'sel'},'בחירה (Shift = הוספה, גרירה = מלבן בחירה)')]]},
+  {t:'שינוי',it:[[C('copy','שכפול',{a:'dup'},'שכפול (Ctrl+D)'),C('rot','סיבוב',{a:'rot'},'סיבוב 90° סביב הציר האנכי'),C('mir','מראה',{a:'mir'},'היפוך שמאל ↔ ימין')],[C('del','מחיקה',{a:'del'},'מחק את הנבחר (Delete)'),C('move','הזזה',{a:'move'},'הזזה: חיצים במקלדת או מרחק במאפיינים'),C('f3all','בחר הכל',{a:'all'},'בחר הכל (Ctrl+A)')]]},
+  {t:'ברזל ומשטח',it:['#f3opt']},
+  {t:'מאפיינים',it:[C('props','מאפיינים',{a:'props'},'מאפייני הנבחר',1)]},
+  {t:'עזרה',it:[C('help','עזרה',{a:'help'},'איך עובדים',1)]}]},
+ proj,
+ {k:'view',t:'תצוגה',g:[
+  {t:'ניווט',it:[C('fit','התאם',{v:'fit'},'התאם למסך',1),[C('f3iso','איזומטרי',{v:'iso'},'מבט איזומטרי'),C('f3front','חזית',{v:'front'},'מבט חזית')],[C('f3side','צד',{v:'side'},'מבט צד'),C('f3top','מבט על',{v:'top'},'מבט מלמעלה')]]},
+  ...ui0]},
+ {k:'out',t:'פלט',g:[
+  {t:'ייצור',it:[C('f3cut','רשימת חיתוך',{a:'cut'},'רשימת חיתוך ומשקל',1),[C('f3pdf','PDF',{a:'pdf'},'PDF: ארבעה מבטים ורשימת חיתוך'),E('exp','הורד קובץ',()=>saveFile(safeName(state.name)+'.json',JSON.stringify(state)),'הורד קובץ פרויקט (JSON)')]]}]}];};
+F3.show=function(){if(!state.f3)return;if(!ui)build();$opt=ui.querySelector('.f3opt');$opt.id='f3opt';ui.style.display='';F3.shown=true;document.body.classList.add('f3on');if(typeof ACAD!=='undefined'&&ACAD&&typeof acBuild==='function')acBuild();useOrder();resize();F3.built='';rebuild();side();preview();const nm=ui.querySelector('.nm');if(nm)nm.textContent=state.name||'';if(!state.f3.items.length){camS.tx=500;camS.ty=300;camS.tz=-500;camS.dist=4500;draw();}else fitAll();};
+F3.hide=function(){if(ui)ui.style.display='none';F3.shown=false;document.body.classList.remove('f3on');F3.optHome();if(typeof ACAD!=='undefined'&&ACAD&&typeof acBuild==='function')acBuild();};
 F3.pdf=()=>pdf();F3.cut=()=>cutDialog();F3.select=ids=>setSel(ids);
 // a small iso picture for the home screen's cards
 F3.thumb=function(f3){const L=[];const pr=P=>[(P[0]-P[2])*.866,-(P[1])+(P[0]+P[2])*.5];(f3.items||[]).forEach(it=>{if(it.k==='mem'||it.k==='ln')L.push([pr(it.a),pr(it.b)]);else if(it.k==='ext'){const r=shapeOf(it.s).map(([u,v])=>pr(fromPl(it.pl,u,v,0)));for(let i=0;i<r.length;i++)L.push([r[i],r[(i+1)%r.length]]);}});
