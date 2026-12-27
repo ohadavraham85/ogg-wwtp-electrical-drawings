@@ -150,14 +150,18 @@ function save(){commit();F3.built='';rebuild();side();preview();}
 const PT=new Map();let drag=null,pinch=null,downAt=null;
 function ndc(e){const r=canvas.getBoundingClientRect();return new (T().Vector2)((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);}
 function rayAt(e){ray.setFromCamera(ndc(e),curCam());return ray.ray;}
-function bindPointer(){canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);PT.set(e.pointerId,{x:e.clientX,y:e.clientY});downAt={x:e.clientX,y:e.clientY,t:Date.now(),b:e.button,shift:e.shiftKey};
+function bindPointer(){canvas.addEventListener('pointerdown',e=>{if(e.button===1)e.preventDefault();canvas.setPointerCapture(e.pointerId);PT.set(e.pointerId,{x:e.clientX,y:e.clientY});downAt={x:e.clientX,y:e.clientY,t:Date.now(),b:e.button,shift:e.shiftKey};
   if(PT.size===2){const [a,b]=[...PT.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),mx:(a.x+b.x)/2,my:(a.y+b.y)/2,dist:camS.dist,tx:camS.tx,ty:camS.ty,tz:camS.tz};drag=null;return;}
-  drag={x:e.clientX,y:e.clientY,th:camS.th,ph:camS.ph,tx:camS.tx,ty:camS.ty,tz:camS.tz,pan:e.button===1||e.button===2||e.shiftKey,moved:false};});
+  // mouse: the wheel pressed turns the view, Shift + wheel or the right button pans, the left button draws / picks only;
+  // touch: one finger turns (when not drawing), two fingers pan and zoom
+  const mouse=e.pointerType==='mouse',mode=mouse?(e.button===2||(e.button===1&&e.shiftKey)?'pan':e.button===1?'rot':null):(e.shiftKey?'pan':'rot');
+  drag={x:e.clientX,y:e.clientY,th:camS.th,ph:camS.ph,tx:camS.tx,ty:camS.ty,tz:camS.tz,mode,moved:false};});
+ canvas.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault();});
  canvas.addEventListener('pointermove',e=>{if(PT.has(e.pointerId))PT.set(e.pointerId,{x:e.clientX,y:e.clientY});
   if(pinch&&PT.size===2){const [a,b]=[...PT.values()],d=Math.hypot(a.x-b.x,a.y-b.y);camS.dist=Math.max(200,Math.min(200000,pinch.dist*pinch.d/Math.max(10,d)));
    panBy((a.x+b.x)/2-pinch.mx,(a.y+b.y)/2-pinch.my,pinch);draw();return;}
   if(drag&&PT.size===1){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>5)drag.moved=true;
-   if(drag.moved&&(TOOL==='sel'||drag.pan||!DRAFT)){if(drag.pan)panBy(dx,dy,drag);else{camS.th=drag.th-dx*.008;camS.ph=drag.ph+dy*.008;}draw();return;}}
+   if(drag.moved&&(drag.mode==='pan'||(drag.mode==='rot'&&(downAt.b===1||TOOL==='sel'||!DRAFT)))){if(drag.mode==='pan')panBy(dx,dy,drag);else{camS.th=drag.th-dx*.008;camS.ph=drag.ph+dy*.008;}draw();return;}}
   hover(e);});
  const up=e=>{PT.delete(e.pointerId);if(PT.size<2)pinch=null;if(!drag)return;const moved=drag.moved;drag=null;if(!moved&&downAt&&downAt.b===0)click(e);};
  canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',e=>{PT.delete(e.pointerId);drag=null;pinch=null;});
@@ -232,7 +236,7 @@ function finishPP(d){const f3=state.f3,D=DRAFT,pl=D.pl;
 function cancel(){DRAFT=null;HOVER=null;showLen(false);msg(hintOf(TOOL));preview();}
 function showLen(on,v){const i=ui.querySelector('[data-c=len]');i.placeholder='אורך / עומק מ״מ';i.style.display=on?'':'none';ui.querySelector('[data-a=ok]').style.display=on?'':'none';ui.querySelector('[data-a=esc]').style.display=on?'':'none';ui.querySelector('[data-a=flip]').style.display='none';i.value=v!=null?v:'';if(on&&matchMedia('(hover:hover)').matches)setTimeout(()=>i.focus(),30);}
 function msg(t){const m=ui.querySelector('.f3msg');m.textContent=t||'';m.style.display=t?'':'none';}
-function hintOf(t){return {sel:'לחץ על חלק כדי לבחור · גרירה מסובבת, Shift / שתי אצבעות מזיזים, גלגלת / צביטה מקרבת',mem:'פרופיל: לחץ נקודת התחלה (על הרשת או על קצה של חלק)',rect:'מלבן: לחץ פינה ראשונה',circ:'עיגול: לחץ על המרכז',poly:'קו שבור: לחץ נקודות',pp:'משוך / דחוף: לחץ על פאה של לוח כדי לשנות את העובי',dim:'מידה: לחץ נקודה ראשונה'}[t]||'';}
+function hintOf(t){return {sel:matchMedia('(pointer:coarse)').matches?'הקש על חלק כדי לבחור · אצבע אחת מסובבת, שתי אצבעות מזיזות ומקרבות':'לחץ על חלק כדי לבחור · גלגלת לחוצה מסובבת, Shift + גלגלת / מקש ימני מזיזים, גלגול מקרב',mem:'פרופיל: לחץ נקודת התחלה (על הרשת או על קצה של חלק)',rect:'מלבן: לחץ פינה ראשונה',circ:'עיגול: לחץ על המרכז',poly:'קו שבור: לחץ נקודות',pp:'משוך / דחוף: לחץ על פאה של לוח כדי לשנות את העובי',dim:'מידה: לחץ נקודה ראשונה'}[t]||'';}
 function setTool(t){TOOL=t;DRAFT=null;HOVER=null;showLen(false);ui.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));msg(hintOf(t));preview();}
 /* ---------- the side panel: the selected item ---------- */
 function side(){const S=ui.querySelector('.f3side'),it=SEL&&state.f3.items.find(i=>i.id===SEL);if(!it){S.classList.remove('show');return;}S.classList.add('show');let h='';
@@ -313,7 +317,7 @@ function help(){modal('מסגרות 3D — איך עובדים',`<div style="lin
  <b>▭ ◯ ⬠ סקיצה + ⇕ משוך / דחוף:</b> מציירים צורה על משטח העבודה (רצפה / חזית / צד / פאה של חלק), מקלידים עומק ו-Enter — נוצר חלק מוצק. ⇅ הופך את הכיוון; צורה שנדחפת לתוך לוח הופכת לחור, עיגול שנדחף לתוך פרופיל — לקידוח. עם "משוך / דחוף" לוחצים על פאה של לוח כדי לשנות את העובי.<br>
  <b>👆 בחירה:</b> לחיצה על חלק פותחת את חלון הצד: סוג, אורך, סיבוב חתך, עיגון, הזזה ושכפול במרווח (למעקות, עמודים, מרישים).<br>
  <b>↔ מידה:</b> שתי לחיצות על נקודות.<br>
- <b>תצוגה:</b> גרירה מסובבת; Shift-גרירה / גלגלת לחוצה / שתי אצבעות מזיזים; גלגלת / צביטה מקרבים; כפתורי איזו / חזית / צד / למעלה / הכל.<br>
+ <b>תצוגה:</b> במחשב — גרירה עם הגלגלת לחוצה מסובבת, Shift + גלגלת לחוצה או המקש הימני מזיזים, גלגול מקרב. בטלפון — אצבע אחת מסובבת, שתי אצבעות מזיזות ומקרבות; כפתורי איזו / חזית / צד / למעלה / הכל.<br>
  <b>📋 / 🖨:</b> רשימת חיתוך עם משקלים ו-PDF עם ארבעה מבטים ורשימת החיתוך.</div>`,[{t:'הבנתי'}]);}
 /* ---------- show / hide ---------- */
 F3.show=function(){if(!state.f3)return;if(!ui)build();ui.style.display='';F3.shown=true;document.body.classList.add('f3on');resize();F3.built='';rebuild();side();const nm=ui.querySelector('.nm');if(nm)nm.textContent=state.name||'';if(!state.f3.items.length){camS.tx=500;camS.ty=300;camS.tz=-500;camS.dist=4500;draw();}else fitAll();};

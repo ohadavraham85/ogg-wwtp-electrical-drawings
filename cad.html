@@ -8253,9 +8253,10 @@ async function open3D(keepV){if(!keepV||!keepV.tg)keepV=null;if(state.tab==='sld
  const P=new Map();let last=null;const cv=R.domElement;cv.style.touchAction='none';
  const pan=(dx,dy)=>{const k=V.dist*.0012,r=new T.Vector3().setFromMatrixColumn(cam.matrix,0),u=new T.Vector3().setFromMatrixColumn(cam.matrix,1);V.tg.addScaledVector(r,-dx*k).addScaledVector(u,dy*k);V.dirty=true;};
  const zoom=f=>{V.dist=Math.max(V.span*.12,Math.min(V.span*8,V.dist*f));V.dirty=true;};
- cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button,sh:e.shiftKey});last=null;});
+ cv.addEventListener('pointerdown',e=>{if(e.button===1)e.preventDefault();cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,b:e.button,sh:e.shiftKey,m:e.pointerType==='mouse'});last=null;});
+ cv.addEventListener('mousedown',e=>{if(e.button===1)e.preventDefault();});
  cv.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;
-  if(P.size===1){if(p.b===2||p.b===1||p.sh)pan(dx,dy);else{V.th-=dx*.006;V.ph=Math.max(-1.45,Math.min(1.45,V.ph+dy*.006));V.dirty=true;}}
+  if(P.size===1){if(p.m?(p.b===2||(p.b===1&&p.sh)):(p.b===2||p.sh))pan(dx,dy);else if(p.m&&p.b!==1){}else{V.th-=dx*.006;V.ph=Math.max(-1.45,Math.min(1.45,V.ph+dy*.006));V.dirty=true;}}
   else if(P.size===2){const [a,b]=[...P.values()],d0=Math.hypot(a.x-b.x,a.y-b.y);p.x=e.clientX;p.y=e.clientY;const d1=Math.hypot(a.x-b.x,a.y-b.y);if(d0>10&&d1>10)zoom(d0/d1);pan(dx/2,dy/2);return;}
   p.x=e.clientX;p.y=e.clientY;});
  const up=e=>{P.delete(e.pointerId);};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);cv.addEventListener('contextmenu',e=>e.preventDefault());
