@@ -2,7 +2,7 @@
    names, dialogs). Keys are the Hebrew text without a leading icon; cad.html's
    i18n layer (I18N) swaps text nodes, titles and placeholders outside the drawing.
    Part names and the drawing's own text stay as drawn. */
-window.OHAD_EN={
+window.OHAD_EN={'הזז / העתק':'Move / copy','סרט מדידה':'Tape measure','מחק':'Erase','קצה':'Endpoint','אמצע':'Midpoint','על קו':'On edge','על פאה':'On face','פינת פרופיל':'Profile corner','קו עזר':'Guide','נקודת עזר':'Guide point','ציר אדום':'Red axis','ציר כחול (גובה)':'Blue axis (up)','ציר ירוק (עומק)':'Green axis (depth)',
   'גלגלת לחוצה: סיבוב סביב הנקודה · גלגלת: זום אל העכבר · Shift + גלגלת / מקש ימני: הזזה · לחיצה כפולה על הגלגלת: הכל במסך':'Wheel pressed: orbit round the point · wheel: zoom to the mouse · Shift + wheel / right button: pan · double wheel click: fit all',
   'אצבע אחת: סיבוב · שתי אצבעות: זום והזזה':'One finger: orbit · two fingers: zoom and pan',
   'קדח':'Hole','ריתוך':'Weld','רתך הכל':'Weld all','עיבוד':'Machining','עזרים':'Aids','קדח בפרופיל':'Hole in profile','קדח בפח':'Hole in plate','הוסף קדח':'Add hole',

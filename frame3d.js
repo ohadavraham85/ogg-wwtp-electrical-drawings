@@ -80,7 +80,7 @@ const isPhone=()=>document.body.classList.contains('dev-phone');
 const selItems=()=>state.f3.items.filter(i=>MS.has(i.id));
 function setSel(ids){MS=new Set(ids);SEL=ids.length?ids[ids.length-1]:null;F3.built='';rebuild();side();preview();}
 /* line icons (24 × 24, stroke) for the ribbon / the phone's tool rail */
-const SVGI={axl:'<path d="M5 4v15h15"/><path d="M5 15h4v4"/>',hole:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',weld:'<path d="M3 19h18"/><path d="M6 19l6-8 6 8"/><path d="M8 16q2-2 4 0t4 0"/>',as:'<path d="M4 20l6-6"/><path d="M14 4l6 6-8 8-6-6z"/><path d="M13 9l2 2"/>',ln:'<path d="M5 19L19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>',box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',
+const SVGI={mv:'<path d="M12 3v18M3 12h18"/><path d="M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"/>',tape:'<rect x="3" y="8" width="18" height="8" rx="1"/><path d="M7 8v3M11 8v4M15 8v3M19 8v4"/>',er:'<path d="M4 16l8-8 7 7-5 5H8z"/><path d="M10 20h10"/>',axl:'<path d="M5 4v15h15"/><path d="M5 15h4v4"/>',hole:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',weld:'<path d="M3 19h18"/><path d="M6 19l6-8 6 8"/><path d="M8 16q2-2 4 0t4 0"/>',as:'<path d="M4 20l6-6"/><path d="M14 4l6 6-8 8-6-6z"/><path d="M13 9l2 2"/>',ln:'<path d="M5 19L19 5"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/>',box:'<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>',
  mem:'<path d="M3 15l12-8h6v4L9 19H3z"/><path d="M15 7v4h6M9 15v4M3 15h6l12-8"/>',rect:'<rect x="4" y="6" width="16" height="12" rx="1"/>',circ:'<circle cx="12" cy="12" r="8"/>',
  poly:'<path d="M4 18l3-11 7 3 6-5v13z"/>',pp:'<path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/>',dim:'<path d="M3 12h18M6 9l-3 3 3 3M18 9l3 3-3 3M3 6v12M21 6v12"/>',
  sel:'<path d="M6 3l12 7-5.5 1.5L10 17z"/><path d="M12.5 11.5L17 19"/>',all:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 12l3 3 5-6"/>',
@@ -95,11 +95,11 @@ const svgI=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 // [attr, key, label, ribbon tab, tip]; the phone shows them all in its bottom rail, ordered by use
 const BTN=[['t','ln','קו מתאר','draw','קו מתאר: קווים בלי פרופיל — אחר כך בוחרים להם סוג ברזל'],['t','box','תיבה','draw','תיבה: רוחב × עומק × גובה → 12 קווי מתאר'],
  ['t','mem','פרופיל','draw','פרופיל ישירות (בסוג שבחרת)'],['t','rect','מלבן','draw','מלבן על משטח העבודה'],['t','circ','עיגול','draw','עיגול על משטח העבודה'],['t','poly','קו שבור','draw','צורה חופשית על משטח העבודה'],
- ['t','hole','קדח','draw','קדח במידות: לחץ על פאה של פרופיל או פח, ואז קוטר, מיקום וכמות'],['t','weld','ריתוך','draw','ריתוך: לחץ על פרופיל ליד המפגש שלו עם חלק אחר'],['t','as','סמן לברזל','draw','סמן ליצירת ברזל: בוחרים סוג אלמנט ברשימה, ואז כל לחיצה על קו מתאר הופכת אותו לברזל (גרירה = הרבה בבת אחת)'],['t','pp','משוך / דחוף','draw','צורה סגורה של קווי מתאר → פח / חלק מוצק בעומק שמקלידים; על פאה של לוח — עובי חדש'],['t','dim','מידה','draw','מידה בין שתי נקודות'],
+ ['t','hole','קדח','draw','קדח במידות: לחץ על פאה של פרופיל או פח, ואז קוטר, מיקום וכמות'],['t','weld','ריתוך','draw','ריתוך: לחץ על פרופיל ליד המפגש שלו עם חלק אחר'],['t','as','סמן לברזל','draw','סמן ליצירת ברזל: בוחרים סוג אלמנט ברשימה, ואז כל לחיצה על קו מתאר הופכת אותו לברזל (גרירה = הרבה בבת אחת)'],['t','pp','משוך / דחוף','draw','צורה סגורה של קווי מתאר → פח / חלק מוצק בעומק שמקלידים; על פאה של לוח — עובי חדש'],['t','dim','מידה','draw','מידה בין שתי נקודות'],['t','mv','הזז / העתק','edit','הזזה (M): נקודת בסיס ואז יעד; Ctrl = העתקה, ואחריה x5 / ‎/5'],['t','tape','סרט מדידה','draw','סרט מדידה (T): מקו — קו עזר מקביל במרחק; מנקודה — נקודת עזר'],['t','er','מחק','edit','מחק (E): לחיצה על קו / פאה / חלק'],
  ['t','sel','בחירה','edit','בחירה (Shift = הוספה, גרירה = מלבן בחירה)'],['a','all','בחר הכל','edit','בחר הכל (Ctrl+A)'],['a','del','מחק','edit','מחק את הנבחר (Delete)'],['a','props','מאפיינים','edit','מאפייני הנבחר'],
  ['a','axl','90°','view','90° (F8): דולק = קווים רק בכיוונים ישרים; כבוי = בכל כיוון'],['v','iso','איזומטרי','view','מבט איזומטרי'],['v','front','חזית','view','מבט חזית'],['v','side','צד','view','מבט צד'],['v','top','מבט על','view','מבט מלמעלה'],['v','fit','התאם','view','התאם למסך'],
  ['a','cut','רשימת חיתוך','out','רשימת חיתוך ומשקל'],['a','pdf','PDF','out','PDF: ארבעה מבטים ורשימת חיתוך'],['a','help','עזרה','out','איך עובדים']];
-if(typeof ACI!=='undefined')Object.assign(ACI,{f3axl:SVGI.axl,f3hole:SVGI.hole,f3weld:SVGI.weld,f3as:SVGI.as,f3mem:SVGI.mem,f3box:SVGI.box,f3ln:SVGI.ln,f3poly:SVGI.poly,f3pp:SVGI.pp,f3all:SVGI.all,f3iso:SVGI.iso,f3front:SVGI.front,f3side:SVGI.side,f3top:SVGI.top,f3cut:SVGI.cut,f3pdf:SVGI.pdf});
+if(typeof ACI!=='undefined')Object.assign(ACI,{f3tape:SVGI.tape,f3er:SVGI.er,f3axl:SVGI.axl,f3hole:SVGI.hole,f3weld:SVGI.weld,f3as:SVGI.as,f3mem:SVGI.mem,f3box:SVGI.box,f3ln:SVGI.ln,f3poly:SVGI.poly,f3pp:SVGI.pp,f3all:SVGI.all,f3iso:SVGI.iso,f3front:SVGI.front,f3side:SVGI.side,f3top:SVGI.top,f3cut:SVGI.cut,f3pdf:SVGI.pdf});
 const RTABS=[['draw','שרטוט'],['edit','עריכה'],['view','תצוגה'],['out','פלט']];
 function css(){if(document.getElementById('f3css'))return;const st=document.createElement('style');st.id='f3css';st.textContent=`
 #f3{position:fixed;inset:0;z-index:18;background:#eef1f4;display:flex;flex-direction:column;direction:rtl;font-family:Heebo,Arial,sans-serif}
@@ -195,7 +195,7 @@ F3.draw=draw;
 /* ---------- scene from state ---------- */
 const MAT={};function mats(){const TH=T();if(MAT.mem)return MAT;MAT.mem=new TH.MeshStandardMaterial({color:0x9aa3ad,metalness:.35,roughness:.55});MAT.ext=new TH.MeshStandardMaterial({color:0x7f96ad,metalness:.3,roughness:.6});
  MAT.sel=new TH.MeshStandardMaterial({color:0xf59e0b,metalness:.2,roughness:.5});MAT.drill=new TH.MeshBasicMaterial({color:0x1f2937});MAT.edge=new TH.LineBasicMaterial({color:0x1f2937});MAT.dim=new TH.LineBasicMaterial({color:0x2563eb});
- MAT.pick=new TH.MeshBasicMaterial({visible:false});MAT.weld=new TH.MeshStandardMaterial({color:0x8a5a2b,metalness:.2,roughness:.8});MAT.face=new TH.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.28,side:TH.DoubleSide,depthTest:false});MAT.ln=new TH.LineBasicMaterial({color:0x0d9488});MAT.lnSel=new TH.LineBasicMaterial({color:0xf59e0b,depthTest:false});MAT.node=new TH.MeshBasicMaterial({color:0x0d9488});
+ MAT.pick=new TH.MeshBasicMaterial({visible:false});MAT.weld=new TH.MeshStandardMaterial({color:0x8a5a2b,metalness:.2,roughness:.8});MAT.face=new TH.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.28,side:TH.DoubleSide,depthTest:false});MAT.ln=new TH.LineBasicMaterial({color:0x1e293b});MAT.lnSel=new TH.LineBasicMaterial({color:0xf59e0b,depthTest:false});MAT.node=new TH.MeshBasicMaterial({color:0x0d9488});
  MAT.draft=new TH.MeshBasicMaterial({color:0xf59e0b,transparent:true,opacity:.35,side:TH.DoubleSide,depthTest:false});MAT.dline=new TH.LineBasicMaterial({color:0xf59e0b,depthTest:false});return MAT;}
 function textSprite(t,px){const TH=T(),c=document.createElement('canvas'),g=c.getContext('2d');g.font='700 44px Arial';const w=Math.ceil(g.measureText(t).width)+24;c.width=w;c.height=60;g.font='700 44px Arial';g.fillStyle='#fff';g.fillRect(0,0,w,60);g.strokeStyle='#2563eb';g.lineWidth=3;g.strokeRect(1.5,1.5,w-3,57);g.fillStyle='#1e3a8a';g.textBaseline='middle';g.fillText(t,12,31);
  const sp=new TH.Sprite(new TH.SpriteMaterial({map:new TH.CanvasTexture(c),depthTest:false,sizeAttenuation:true}));sp.scale.set(w/60*px,px,1);sp.renderOrder=5;return sp;}
@@ -234,6 +234,12 @@ function rebuild(){if(!root)return;const TH=T(),M=mats();while(root.children.len
  const f3=state.f3;let size=0;f3.items.forEach(it=>{let g=null,on=MS.has(it.id),mat=on?M.sel:(it.k==='ext'?M.ext:M.mem);
   let g0=null;if(it.k==='mem'){g0=memGeom(it);g=cutMem(it,g0);if(g===g0)g0=null;}else if(it.k==='ext')g=extGeom(it);
   else if(it.k==='weld'){const p=weldPts(it);if(!p||p.length<2)return;const crv=new TH.CatmullRomCurve3(p.map(q=>new TH.Vector3(...q)),it.ty==='all','catmullrom',.1);g=new TH.TubeGeometry(crv,Math.max(24,p.length*3),Math.max(1.2,(+it.sz||3)*.55),8,it.ty==='all');mat=on?M.sel:M.weld;}
+  else if(it.k==='fc'){const fg=fcGeom(it);if(!fg)return;if(!M.fc){M.fc=new TH.MeshStandardMaterial({color:0xe9edf2,metalness:0,roughness:.9,side:TH.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});M.fcS=new TH.MeshStandardMaterial({color:0xfcd34d,side:TH.DoubleSide,transparent:true,opacity:.75,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});M.fcM=new TH.MeshBasicMaterial({color:0xcbd5e1,side:TH.DoubleSide,transparent:true,opacity:.18,depthWrite:false});}
+   const ms=memSegs(),P=fcPts(it),allM=!it.lc&&P.every((Q,i)=>ms.has(segK(Q,P[(i+1)%P.length])));const fm=new TH.Mesh(fg,on?M.fcS:allM?M.fcM:M.fc);fm.userData.id=it.id;fm.userData.ol=1;root.add(fm);fg.computeBoundingSphere();size=Math.max(size,fg.boundingSphere.radius+fg.boundingSphere.center.length());return;}
+  else if(it.k==='sf'){const sg=sfGeom(it);if(!sg)return;if(!M.fc)return;const sm=new TH.Mesh(sg,M.fc);sm.userData.ol=1;root.add(sm);return;}
+  else if(it.k==='gl'||it.k==='gp'){if(!M.gd){M.gd=new TH.LineDashedMaterial({color:0x64748b,dashSize:30,gapSize:20});M.gdS=new TH.LineDashedMaterial({color:0xf59e0b,dashSize:30,gapSize:20,depthTest:false});}
+   const pts=it.k==='gl'?[V.add(it.p,V.mul(it.d,-20000)),V.add(it.p,V.mul(it.d,20000))]:[V.add(it.p,[-25,0,0]),V.add(it.p,[25,0,0]),it.p,V.add(it.p,[0,-25,0]),V.add(it.p,[0,25,0]),it.p,V.add(it.p,[0,0,-25]),V.add(it.p,[0,0,25])];
+   const gl=new TH.Line(new TH.BufferGeometry().setFromPoints(pts.map(q=>new TH.Vector3(...q))),on?M.gdS:M.gd);gl.computeLineDistances();gl.userData.id=it.id;gl.userData.ol=1;root.add(gl);return;}
   else if(it.k==='ln'){const ln=new TH.Line(new TH.BufferGeometry().setFromPoints([new TH.Vector3(...it.a),new TH.Vector3(...it.b)]),on?M.lnSel:M.ln);ln.userData.id=it.id;ln.userData.ol=1;if(on)ln.renderOrder=6;root.add(ln);
    size=Math.max(size,V.len(it.a),V.len(it.b));return;}
   else if(it.k==='lc'){const pts=Array.from({length:73},(_,i)=>{const a=i/72*Math.PI*2;return new TH.Vector3(...fromPl(it.pl,it.x+it.r*Math.cos(a),it.y+it.r*Math.sin(a),0));});
@@ -271,7 +277,7 @@ function bindPointer(){canvas.addEventListener('pointerdown',e=>{if(e.button===1
    if(drag.moved&&(drag.mode==='pan'||(drag.mode==='rot'&&(downAt.b===1||TOOL==='sel'||!DRAFT)))){if(drag.mode==='pan')panBy(dx,dy,drag);
     else{const th=drag.th-dx*.008,ph=Math.max(-1.55,Math.min(1.55,drag.ph+dy*.008));camS.th=th;camS.ph=ph;
      if(drag.piv){const tg=orbitAbout(drag.piv,[drag.tx,drag.ty,drag.tz],drag.th,drag.ph,th,ph);camS.tx=tg[0];camS.ty=tg[1];camS.tz=tg[2];pivShow(drag.piv);}}drawSoon();return;}}
-  hoverSel(e);hover(e);});
+  hoverSel(e);if(!skHover(e))hover(e);});
  canvas.addEventListener('pointerleave',()=>hovSet(null));
  const up=e=>{PT.delete(e.pointerId);if(PT.size<2)pinch=null;if(PIV&&PIV.visible){pivShow(null);drawSoon();}if(!drag)return;const d=drag,moved=d.moved;drag=null;
   if(moved&&d.mode==='band'){bandHide();if(TOOL==='as'){bandApply(d.x,d.y,e.clientX,e.clientY);return;}bandSelect(d.x,d.y,e.clientX,e.clientY,downAt&&downAt.shift);return;}
@@ -301,7 +307,7 @@ function bandSelect(x0,y0,x1,y1,add){const cr=x1<x0,X0=Math.min(x0,x1),X1=Math.m
  const ids=state.f3.items.filter(it=>{const p=keyPts(it).map(project);return p.length&&(cr?p.some(inR):p.every(inR));}).map(i=>i.id);setSel(add?[...MS,...ids.filter(i=>!MS.has(i))]:ids);
  msg(ids.length?`${MS.size} נבחרו`+(selItems().some(i=>i.k==='ln')?' — בחר סוג ברזל ברשימה':''):hintOf(TOOL));}
 /* snapping: member / outline ends and middles, solid corners, then the grid on the plane */
-function keyPts(it){if(it.k==='mem'||it.k==='ln'||it.k==='dim')return [it.a,it.b];if(CIRC_T(it.k))return circPts(it);if(it.k==='ext'){const r=shapeOf(it.s);return r.flatMap(([u,v])=>[fromPl(it.pl,u,v,0),fromPl(it.pl,u,v,+it.d||0)]);}if(it.k==='drill')return [it.p];if(it.k==='weld'){const p=weldPts(it);return p?[p[0]]:[];}return [];}
+function keyPts(it){if(it.k==='fc')return fcPts(it);if(it.k==='gp'||it.k==='gl')return [it.p];if(it.k==='mem'||it.k==='ln'||it.k==='dim')return [it.a,it.b];if(CIRC_T(it.k))return circPts(it);if(it.k==='ext'){const r=shapeOf(it.s);return r.flatMap(([u,v])=>[fromPl(it.pl,u,v,0),fromPl(it.pl,u,v,+it.d||0)]);}if(it.k==='drill')return [it.p];if(it.k==='weld'){const p=weldPts(it);return p?[p[0]]:[];}return [];}
 function snapPts(ex){const out=[];state.f3.items.forEach(it=>{if(ex&&ex.has(it.id))return;if(CIRC_T(it.k))out.push(...circPts(it));if(it.k==='mem'||it.k==='ln'){out.push(it.a,it.b,V.mul(V.add(it.a,it.b),.5));}
  else if(it.k==='ext'){shapeOf(it.s).forEach(([u,v])=>{out.push(fromPl(it.pl,u,v,0),fromPl(it.pl,u,v,+it.d||0));});if(it.s.t==='circ'){out.push(fromPl(it.pl,it.s.x,it.s.y,0),fromPl(it.pl,it.s.x,it.s.y,+it.d||0));}}});return out;}
 function project(P){const TH=T(),v=new TH.Vector3(...P).project(curCam()),r=canvas.getBoundingClientRect();return [(v.x+1)/2*r.width+r.left,(1-v.y)/2*r.height+r.top];}
@@ -333,6 +339,116 @@ function faceHov(e){if(DRAFT||!(FACE_T(TOOL)||TOOL==='weld'))return;const f=face
 function memEnd(e){const A=DRAFT.a,s=nearSnap(e);if(s&&V.len(V.sub(s,A))>1)return s;const TH=T(),dir=curCam().getWorldDirection(new TH.Vector3());let best=null;
  [[1,0,0],[0,1,0],[0,0,1]].forEach(n=>{const pl={o:A,n,u:[0,0,0],v:[0,0,0]},h=planeHit(e,pl);if(!h)return;const fac=Math.abs(dir.dot(new TH.Vector3(...n)));if(!best||fac>best.f)best={f:fac,h};});
  if(!best)return null;if(!AXL){if(!GRID)return best.h.map(r1);const g=GRID/5;return best.h.map(v=>Math.round(v/g)*g);}const d=V.sub(best.h,A);let ax=0;[0,1,2].forEach(i=>{if(Math.abs(d[i])>Math.abs(d[ax]))ax=i;});const L=GRID?Math.round(d[ax]/GRID)*GRID:Math.round(d[ax]);const B=A.slice();B[ax]+=L;return B;}
+/* ---------- SketchUp-style core (item 197 stage A): faces that close by themselves, inference, push / pull of any face, move / copy with x5 and /5, tape measure guides, eraser ---------- */
+const AXD=[[1,0,0],[0,1,0],[0,0,1]],AXCOL=[0xdc2626,0x2563eb,0x16a34a],AXNM=['ציר אדום','ציר כחול (גובה)','ציר ירוק (עומק)'];
+const SKEY={KeyL:'ln',KeyR:'rect',KeyC:'circ',KeyP:'pp',KeyM:'mv',KeyT:'tape',KeyE:'er',KeyB:'as',KeyD:'dim',Space:'sel'};
+let INF=null,TRK=null,LOCK=-1,LASTMV=null,INFC=null,INFK='';
+// the point on the line (o, dir) nearest to the pointer's ray
+function rayLine(e,o,dir){const r=rayAt(e),ro=[r.origin.x,r.origin.y,r.origin.z],rd=[r.direction.x,r.direction.y,r.direction.z],w=V.sub(o,ro),a=V.dot(dir,dir),b=V.dot(dir,rd),c=V.dot(rd,rd),d=V.dot(dir,w),f=V.dot(rd,w),den=a*c-b*b;if(Math.abs(den)<1e-9)return null;return V.add(o,V.mul(dir,(b*f-c*d)/den));}
+function segRay(e,a,b){const d=V.sub(b,a),Q=rayLine(e,a,d);if(!Q)return null;const t=V.dot(V.sub(Q,a),d)/(V.dot(d,d)||1);return t<0||t>1?null:Q;}
+function segX(a,b){const d1=V.sub(a[1],a[0]),d2=V.sub(b[1],b[0]),r=V.sub(a[0],b[0]),A=V.dot(d1,d1),B=V.dot(d1,d2),C=V.dot(d2,d2),D=V.dot(d1,r),E=V.dot(d2,r),den=A*C-B*B;if(Math.abs(den)<1e-9)return null;
+ const s=(B*E-C*D)/den,t=(A*E-B*D)/den;if(s<0||s>1||t<0||t>1)return null;const P=V.add(a[0],V.mul(d1,s)),Q=V.add(b[0],V.mul(d2,t));return V.len(V.sub(P,Q))<.5?P:null;}
+function nrmOf(pts){let n=[0,0,0];for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];n[0]+=(a[1]-b[1])*(a[2]+b[2]);n[1]+=(a[2]-b[2])*(a[0]+b[0]);n[2]+=(a[0]-b[0])*(a[1]+b[1]);}return V.len(n)<1e-9?[0,1,0]:V.norm(n);}
+function fcPts(f){if(f.lc){const c=state.f3.items.find(i=>i.id===f.lc);if(!c)return [];return Array.from({length:48},(_,i)=>{const a=i/48*Math.PI*2;return fromPl(c.pl,c.x+c.r*Math.cos(a),c.y+c.r*Math.sin(a),0);});}return f.pts||[];}
+function fcPlane(f){f={pts:fcPts(f)};const n=nrmOf(f.pts);let u=null;for(let i=1;i<f.pts.length&&!u;i++){const d=V.sub(f.pts[i],f.pts[0]);if(V.len(d)>.5)u=V.norm(V.sub(d,V.mul(n,V.dot(d,n))));}u=u||[1,0,0];return {o:f.pts[0],u,v:V.cross(n,u),n};}
+function fcCenter(f){return V.mul(f.pts.reduce((a,p)=>V.add(a,p),[0,0,0]),1/f.pts.length);}
+const segK=(a,b)=>[key(a),key(b)].sort().join('|');
+// a member's section corners at both ends (on the mitre plane where it is mitred): real corners to snap to
+function memCorners(m){const s=secOf(m.prof),off=ancOff(m),F=memFrame(m),L=V.len(V.sub(m.b,m.a));if(L<1)return [];let r=s.o;if(r.length>12)r=[0,1,2,3].map(i=>r[Math.round(i*r.length/4)%r.length]);const out=[];
+ [0,1].forEach(end=>{const c=endCut(m,end),cl=c?[V.dot(c,F.ex),V.dot(c,F.ey),V.dot(c,F.ez)]:null;r.forEach(([x0,y0])=>{const x=x0+off[0],y=y0+off[1];let z=0;if(cl&&Math.abs(cl[2])>.2)z=-(cl[0]*x+cl[1]*y)/cl[2];
+  out.push(V.add(m.a,V.add(V.add(V.mul(F.ex,x),V.mul(F.ey,y)),V.mul(F.ez,end?L+z:z))));});});return out;}
+function infData(){if(INFK===F3.built&&INFC)return INFC;const E=[],M=[],S=[];
+ state.f3.items.forEach(it=>{if(LINE_T(it.k)){E.push([it.a,'קצה'],[it.b,'קצה']);M.push([V.mul(V.add(it.a,it.b),.5),'אמצע']);S.push([it.a,it.b,'על קו']);if(it.k==='mem')memCorners(it).forEach(P=>E.push([P,'פינת פרופיל']));}
+  else if(CIRC_T(it.k)){E.push([fromPl(it.pl,it.x,it.y,0),'מרכז']);circPts(it).slice(1).forEach(P=>E.push([P,'רבע עיגול']));}
+  else if(it.k==='ext'){shapeOf(it.s).forEach(([u,v])=>{E.push([fromPl(it.pl,u,v,0),'פינה'],[fromPl(it.pl,u,v,+it.d||0),'פינה']);});}
+  else if(it.k==='gp')E.push([it.p,'נקודת עזר']);else if(it.k==='gl')S.push([V.add(it.p,V.mul(it.d,-50000)),V.add(it.p,V.mul(it.d,50000)),'קו עזר']);else if(it.k==='drill')E.push([it.p,'מרכז קדח']);});
+ S.filter(s=>s[2]==='קו עזר').forEach(g=>S.forEach(s=>{if(s===g)return;const X=segX(g,s);if(X)E.push([X,'הצטלבות']);}));
+ INFC={E,M,S};INFK=F3.built;return INFC;}
+// inference: what the pointer would snap to, with its name (SketchUp-style)
+function infer(e,from){const R=matchMedia('(pointer:coarse)').matches?24:12,mx=e.clientX,my=e.clientY,sd=P=>{const [x,y]=project(P);return Math.hypot(x-mx,y-my);},D=infData();
+ if(LOCK>=0&&from){const Q=rayLine(e,from,AXD[LOCK]);if(!Q)return null;let X=null,bd=R;D.E.forEach(([P])=>{const d=sd(P);if(d<bd){bd=d;X=V.add(from,V.mul(AXD[LOCK],V.dot(V.sub(P,from),AXD[LOCK])));}});
+  return {P:(X||Q).map(r1),kind:'ax',ax:LOCK,lab:AXNM[LOCK]+' (נעול)',from};}
+ let b=null,bd=R;D.E.forEach(([P,l])=>{const d=sd(P);if(d<bd){bd=d;b={P,kind:'end',lab:l};}});if(b){TRK=b.P;return b;}
+ bd=R;D.M.forEach(([P,l])=>{const d=sd(P);if(d<bd){bd=d;b={P,kind:'mid',lab:l};}});if(b){TRK=b.P;return b;}
+ if(from){let best=null;AXD.forEach((dir,i)=>{const Q=rayLine(e,from,dir);if(!Q||V.len(V.sub(Q,from))<.5)return;const d=sd(Q);if(d<R*1.5&&(!best||d<best.d))best={d,Q,i};});
+  if(best){let P=best.Q,lab=AXNM[best.i],trk=null;if(TRK&&V.len(V.sub(TRK,from))>.5){const X=from.slice();X[best.i]=TRK[best.i];if(sd(X)<R*1.5){P=X;trk=TRK;lab+=' · מיושר לנקודה';}}
+   if(!trk&&GRID){const g=Math.max(1,GRID/5),t=V.dot(V.sub(P,from),AXD[best.i]);P=V.add(from,V.mul(AXD[best.i],Math.round(t/g)*g));}return {P:P.map(r1),kind:'ax',ax:best.i,lab,from,trk};}}
+ bd=R;D.S.forEach(s=>{const Q=segRay(e,s[0],s[1]);if(!Q)return;const d=sd(Q);if(d<bd){bd=d;b={P:Q.map(r1),kind:'edge',lab:s[2],seg:s};}});if(b)return b;
+ const h=pickItem(e);if(h)return {P:[h.point.x,h.point.y,h.point.z].map(r1),kind:'face',lab:'על פאה',id:h.object.userData.id};return null;}
+function inferP(e,from){const r=infer(e,from);if(r)return r;if(from){const keep=DRAFT;DRAFT=Object.assign({},DRAFT||{},{a:from});let P=null;try{P=memEnd(e);}finally{DRAFT=keep;}return P?{P,kind:'free',lab:''}:null;}
+ const pl=workPlane(),h=planeHit(e,pl);return h?{P:gridSnap(pl,h),kind:'grid',lab:''}:null;}
+function infDraw(){if(!INF||!helpers)return;const TH=T(),c={end:0x16a34a,mid:0x06b6d4,edge:0xdc2626,face:0x2563eb}[INF.kind]||(INF.kind==='ax'?AXCOL[INF.ax]:0xf59e0b);
+ const s=new TH.Mesh(new TH.SphereGeometry(pxW(INF.kind==='end'?6:4.5),12,8),new TH.MeshBasicMaterial({color:c,depthTest:false}));s.userData.own=1;s.position.set(...INF.P);s.renderOrder=11;helpers.add(s);
+ const ln=(a,b,col,dash)=>{const g=new TH.BufferGeometry().setFromPoints([new TH.Vector3(...a),new TH.Vector3(...b)]),m=dash?new TH.LineDashedMaterial({color:col,dashSize:pxW(6),gapSize:pxW(5),depthTest:false}):new TH.LineBasicMaterial({color:col,depthTest:false}),l=new TH.Line(g,m);if(dash)l.computeLineDistances();l.userData.own=1;l.renderOrder=10;helpers.add(l);};
+ if(INF.kind==='ax'&&INF.from)ln(INF.from,INF.P,AXCOL[INF.ax]);if(INF.trk)ln(INF.trk,INF.P,0x6b7280,1);
+ if(INF.lab){const B=vBasis(camS.th,camS.ph);label(V.add(INF.P,V.add(V.mul(B.u,pxW(18)),V.mul(B.r,pxW(14)))),INF.lab,'env');}}
+// a line's far end (SketchUp: inference; with 90° on, a free point is pulled onto the axis it leads along)
+function lineTarget(e,from){const r=infer(e,from);if(r)return r;return inferP(e,from);}
+// faces: a closed planar loop of lines makes one by itself
+function autoFaces(it){const lp=findLoop(it);if(!lp||lp.pts.length<3)return 0;const k=lp.pts.map(key).sort().join('|');if(state.f3.items.some(f=>f.k==='fc'&&f.pts.map(key).sort().join('|')===k))return 0;state.f3.items.push({id:uid(),k:'fc',pts:lp.pts.map(P=>P.map(r1))});return 1;}
+function skLine(k,a,b){const it={id:uid(),k,a:a.map(r1),b:b.map(r1)};if(k==='mem')Object.assign(it,{prof:PROFK,roll:0,anc:'c'});state.f3.items.push(it);const nf=k==='ln'?autoFaces(it):0,s0=DRAFT&&DRAFT.s;
+ if(k==='mem'){MS=new Set([it.id]);SEL=it.id;}const closed=!!(s0&&key(b)===key(s0));DRAFT=closed?null:{k,a:it.b,s:s0||a};LOCK=-1;if(closed){INF=null;showLen(false);}save();
+ msg(nf?'נוצרה פאה — משוך אותה (P), או המשך לצייר':closed?'':(k==='ln'?'המשך: נקודה הבאה, או הקלד אורך · Esc מסיים':''));return it;}
+function addEdge(a,b){const k=segK(a,b);if(state.f3.items.some(i=>LINE_T(i.k)&&segK(i.a,i.b)===k))return;state.f3.items.push({id:uid(),k:'ln',a:a.map(r1),b:b.map(r1)});}
+function moveVerts(keys,d){const mv=P=>keys.has(key(P))?V.add(P,d).map(r1):P;state.f3.items.forEach(it=>{if(LINE_T(it.k)||it.k==='dim'){it.a=mv(it.a);it.b=mv(it.b);}else if(it.k==='fc'&&it.pts)it.pts=it.pts.map(mv);});}
+// push / pull a face: a face that caps a body moves (the body grows), a loose face is pulled into a body
+function pfApply(f,t,n){DRAFT=null;showLen(false);INF=null;if(Math.abs(t)<.5){preview();return;}const f3=state.f3,d=V.mul(n,t);
+ if(f.lc){const lc=f3.items.find(i=>i.id===f.lc);if(!lc){preview();return;}if(f3.items.some(i=>i.k==='sf'&&(i.c0===f.lc||i.c1===f.lc))){lc.pl=Object.assign({},lc.pl,{o:V.add(lc.pl.o,d).map(r1)});save();msg('הגליל הוארך');return;}
+  const lc2=JSON.parse(JSON.stringify(lc));lc2.id=uid();lc2.pl.o=V.add(lc.pl.o,d).map(r1);f3.items.push(lc2,{id:uid(),k:'fc',lc:lc2.id},{id:uid(),k:'sf',c0:lc.id,c1:lc2.id});save();msg('נוצר גליל — אפשר למשוך את המכסה שלו');return;}
+ const cnt={};f3.items.forEach(o=>{if(o.k!=='fc'||o===f)return;o.pts.forEach((P,i)=>{const k=segK(P,o.pts[(i+1)%o.pts.length]);cnt[k]=(cnt[k]||0)+1;});});const L=f.pts.length;
+ if(f.pts.every((P,i)=>cnt[segK(P,f.pts[(i+1)%L])])){moveVerts(new Set(f.pts.map(key)),d);save();msg('הפאה זזה — הגוף השתנה. אפשר למשוך כל פאה');return;}
+ const top=f.pts.map(P=>V.add(P,d).map(r1));for(let i=0;i<L;i++){const a=f.pts[i],b=f.pts[(i+1)%L],a2=top[i],b2=top[(i+1)%L];addEdge(a2,b2);addEdge(a,a2);f3.items.push({id:uid(),k:'fc',pts:[a,b,b2,a2].map(P=>P.map(r1))});}
+ f3.items.push({id:uid(),k:'fc',pts:top});save();msg('נמשך לגוף — אפשר למשוך כל פאה שלו, להזיז (M) או לסמן לברזל (B)');}
+function cloneTo(src,d){const map={},ids=[];src.forEach(s=>{map[s.id]=uid();});src.forEach(s=>{const c=JSON.parse(JSON.stringify(s));c.id=map[s.id];if(c.on&&map[c.on])c.on=map[c.on];if(c.lc&&map[c.lc])c.lc=map[c.lc];if(c.c0&&map[c.c0])c.c0=map[c.c0];if(c.c1&&map[c.c1])c.c1=map[c.c1];moveItem(c,d);state.f3.items.push(c);ids.push(c.id);});return ids;}
+function mvApply(d){const D=DRAFT;DRAFT=null;showLen(false);INF=null;LOCK=-1;if(V.len(d)<.5){preview();return;}const src=selWithKids();if(!src.length){preview();return;}
+ if(D&&D.copy){const ids=cloneTo(src,d);LASTMV={src:src.map(s=>s.id),d,made:ids};MS=new Set(ids.filter(id=>{const i=state.f3.items.find(x=>x.id===id);return i&&!i.on;}));save();
+  DRAFT={k:'mvarr'};showLen(true,'','x5 / ‎/5',true);msg('הועתק — הקלד x5 לעוד עותקים באותו מרחק, או ‎/5 לחלוקה שווה, ו-Enter (או המשך לעבוד)');return;}
+ const keys=new Set();src.forEach(it=>{if(LINE_T(it.k)||it.k==='dim'){keys.add(key(it.a));keys.add(key(it.b));}else if(it.k==='fc'&&it.pts)it.pts.forEach(P=>keys.add(key(P)));});moveVerts(keys,d);
+ src.forEach(it=>{if(!(LINE_T(it.k)||it.k==='dim'||(it.k==='fc'&&it.pts)))moveItem(it,d);});LASTMV=null;save();msg('הוזז');}
+function mvArray(raw){const L=LASTMV;DRAFT=null;showLen(false);if(!L){preview();return;}const s=String(raw).trim().replace(/\s/g,''),mm=s.match(/^(?:[x*×](\d+)|(\d+)[x*×])$/i),dv=s.match(/^\/(\d+)$/);if(!mm&&!dv){msg('הקלד למשל x5 או ‎/5');return;}
+ const src=state.f3.items.filter(i=>L.src.includes(i.id));if(!src.length)return;const gone=new Set(L.made);state.f3.items=state.f3.items.filter(i=>!gone.has(i.id));let made=[];
+ if(mm){const n=Math.max(1,Math.min(200,+(mm[1]||mm[2])));for(let k=1;k<=n;k++)made=made.concat(cloneTo(src,V.mul(L.d,k)));msg(`${n} עותקים`);}
+ else{const n=Math.max(1,Math.min(200,+dv[1]));for(let k=1;k<=n;k++)made=made.concat(cloneTo(src,V.mul(L.d,k/n)));msg(`חולק ל-${n}`);}
+ L.made=made;MS=new Set();save();}
+function mvGhost(d,line){selWithKids().forEach(it=>{if(LINE_T(it.k)||it.k==='dim')line([V.add(it.a,d),V.add(it.b,d)]);else if(it.k==='fc'){const p=fcPts(it);if(p.length)line([...p,p[0]].map(P=>V.add(P,d)));}else{const P=keyPts(it);if(P.length>1)line(P.map(Q=>V.add(Q,d)));}});}
+// tape measure: from a line — a guide line parallel to it at a distance; from a point — a guide point at a distance
+function tapeGuide(D){const [a,b]=D.seg,dir=V.norm(V.sub(b,a)),Q=D.cur,F=V.add(a,V.mul(dir,V.dot(V.sub(Q,a),dir)));return {p:Q,f:F,d:dir,off:V.len(V.sub(Q,F))};}
+function tapeApply(D,v){const f3=state.f3;if(D.seg){const g=tapeGuide(D);if(g.off<.5&&v==null){msg('הזז את העכבר הצידה מהקו');return;}const off=g.off>.5?V.norm(V.sub(g.p,g.f)):null;if(v!=null&&!off){msg('הזז את העכבר לצד שבו רוצים את הקו, ואז הקלד');return;}
+  const p=v!=null?V.add(g.f,V.mul(off,v)):g.p;f3.items.push({id:uid(),k:'gl',p:p.map(r1),d:g.d});}
+ else{const dv=V.sub(D.cur||D.p0,D.p0);if(V.len(dv)<.5){msg('בחר כיוון');return;}const p=v!=null?V.add(D.p0,V.mul(V.norm(dv),v)):D.cur;f3.items.push({id:uid(),k:'gp',p:p.map(r1)});}
+ DRAFT=null;showLen(false);INF=null;save();msg('נוסף קו / נקודת עזר — מחיקה: "מחק קווי עזר"');}
+function eraseIds(ids){const f3=state.f3,del=new Set(ids);f3.items.forEach(it=>{if(!del.has(it.id))return;if(LINE_T(it.k)){const k=segK(it.a,it.b);f3.items.forEach(f=>{if(f.k==='fc'&&f.pts&&f.pts.some((P,i)=>segK(P,f.pts[(i+1)%f.pts.length])===k))del.add(f.id);});}
+  if(it.k==='lc')f3.items.forEach(o=>{if((o.k==='fc'&&o.lc===it.id)||(o.k==='sf'&&(o.c0===it.id||o.c1===it.id)))del.add(o.id);});});
+ f3.items=f3.items.filter(i=>!del.has(i.id)&&!del.has(i.on));MS=new Set([...MS].filter(x=>!del.has(x)));SEL=MS.size?[...MS].pop():null;save();msg(del.size>1?`נמחקו ${del.size}`:'נמחק');}
+function fcGeom(f){const TH=T(),pts=fcPts(f);if(pts.length<3)return null;const pl=fcPlane(f),c=pts.map(P=>{const q=toPl(pl,P);return new TH.Vector2(q[0],q[1]);}),tri=TH.ShapeUtils.triangulateShape(c,[]),pos=[];pts.forEach(P=>pos.push(...P));
+ const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(pos,3));g.setIndex(tri.flat());g.computeVertexNormals();return g;}
+function sfGeom(it){const f3=state.f3,a=f3.items.find(i=>i.id===it.c0),b=f3.items.find(i=>i.id===it.c1);if(!a||!b)return null;const TH=T(),N=48,pos=[],idx=[];
+ [a,b].forEach(c=>{for(let i=0;i<=N;i++){const t=i/N*Math.PI*2;pos.push(...fromPl(c.pl,c.x+c.r*Math.cos(t),c.y+c.r*Math.sin(t),0));}});for(let i=0;i<N;i++){const p=i,q=i+1,r=i+N+1,s=i+N+2;idx.push(p,q,s,p,s,r);}
+ const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();return g;}
+// the face on screen: front light, back blue-grey (SketchUp), hidden once all its edges are steel
+function memSegs(){const s=new Set();state.f3.items.forEach(i=>{if(i.k==='mem')s.add(segK(i.a,i.b));});return s;}
+function skHover(e){if(!state.f3)return false;
+ if(LINE_T(TOOL)){const from=DRAFT&&DRAFT.k===TOOL?DRAFT.a:null;INF=lineTarget(e,from);HOVER=INF?INF.P:null;preview();return true;}
+ if(TOOL==='pp'&&DRAFT&&DRAFT.k==='pf'){const D=DRAFT,s=infer(e,null);let t;if(s&&(s.kind==='end'||s.kind==='mid')){t=V.dot(V.sub(s.P,D.o),D.n);INF=s;}else{INF=null;const Q=rayLine(e,D.o,D.n);if(!Q)return true;t=V.dot(V.sub(Q,D.o),D.n);const g=GRID?Math.max(1,GRID/5):1;t=Math.round(t/g)*g;}
+  D.t=Math.round(t*10)/10;HOVER=null;const LI=ui.querySelector('[data-c=len]');if(document.activeElement!==LI)LI.value=Math.abs(D.t)?Math.round(D.t):'';preview();return true;}
+ if(TOOL==='mv'||TOOL==='cp'){if(DRAFT&&DRAFT.k==='mvarr')return true;const from=DRAFT&&DRAFT.k==='mv'?DRAFT.base:null;INF=inferP(e,from);HOVER=INF?INF.P:null;if(DRAFT&&DRAFT.k==='mv')DRAFT.cur=HOVER;preview();return true;}
+ if(TOOL==='tape'){const from=DRAFT&&DRAFT.k==='tp'&&!DRAFT.seg?DRAFT.p0:null;INF=inferP(e,from);HOVER=INF?INF.P:null;if(DRAFT&&DRAFT.k==='tp')DRAFT.cur=HOVER;preview();return true;}
+ if(TOOL==='er'){INF=null;if(e.pointerType==='mouse')hovSet(pickAny(e)||null);return true;}
+ if(TOOL==='pp'&&!DRAFT){INF=null;if(e.pointerType==='mouse'){const h=pickItem(e),it=h&&state.f3.items.find(i=>i.id===h.object.userData.id);hovSet(it&&(it.k==='fc'||it.k==='ext')?it.id:null);}return false;}
+ INF=null;return false;}
+function skClick(e){const f3=state.f3;
+ if(TOOL==='pp'){if(DRAFT&&DRAFT.k==='pf'){pfApply(DRAFT.f,DRAFT.t||0,DRAFT.n);return true;}if(DRAFT)return false;const h=pickItem(e),it=h&&f3.items.find(i=>i.id===h.object.userData.id);if(!it||it.k!=='fc')return false;
+  let n=it.lc?(()=>{const c=f3.items.find(i=>i.id===it.lc);return c?c.pl.n:[0,1,0];})():nrmOf(it.pts);const dir=curCam().getWorldDirection(new (T().Vector3)());if(V.dot(n,[dir.x,dir.y,dir.z])>0)n=V.mul(n,-1);
+  DRAFT={k:'pf',f:it,o:[h.point.x,h.point.y,h.point.z],n,t:0};hovSet(null);showLen(true,'','מרחק מ״מ (מינוס = פנימה)');msg('משיכה: הזז את העכבר ולחץ, או הקלד מרחק ו-Enter');return true;}
+ if(TOOL==='mv'||TOOL==='cp'){if(DRAFT&&DRAFT.k==='mvarr'){DRAFT=null;showLen(false);}if(DRAFT&&DRAFT.k==='mv'){if(DRAFT.cur)mvApply(V.sub(DRAFT.cur,DRAFT.base));return true;}
+  if(!MS.size){const id=pickAny(e);if(!id){msg('בחר קודם מה להזיז (לחיצה על חלק, או מלבן בחירה בכלי הבחירה) ואז נקודת בסיס');return true;}setSel([id]);msg('נבחר — עכשיו לחץ נקודת בסיס');return true;}
+  const s=inferP(e,null);if(!s)return true;DRAFT={k:'mv',base:s.P,cur:null,copy:TOOL==='cp'||!!(e.ctrlKey||e.metaKey)};showLen(true,'','מרחק מ״מ');msg('בחר נקודת יעד — או הקלד מרחק ו-Enter');return true;}
+ if(TOOL==='tape'){if(DRAFT&&DRAFT.k==='tp'){if(DRAFT.cur)tapeApply(DRAFT,null);return true;}const s=inferP(e,null);if(!s)return true;DRAFT={k:'tp',p0:s.P,seg:s.kind==='edge'?s.seg:null,cur:null};showLen(true,'','מרחק מ״מ');
+  msg(DRAFT.seg?'קו עזר מקביל: הזז לצד והקלק, או הקלד מרחק':'נקודת עזר: בחר כיוון והקלק, או הקלד מרחק');return true;}
+ if(TOOL==='er'){const id=pickAny(e);if(!id){msg(hintOf('er'));return true;}eraseIds([id]);return true;}
+ if(LINE_T(TOOL)){const from=DRAFT&&DRAFT.k===TOOL?DRAFT.a:null,s=lineTarget(e,from);if(!s)return true;if(!from){DRAFT={k:TOOL,a:s.P,s:s.P};showLen(true);msg(TOOL==='ln'?'קו: נקודה הבאה — לחיצה, או הקלד אורך ו-Enter (חיצים נועלים ציר)':'בחר את סוף הפרופיל — לחיצה, או הקלד אורך');return true;}
+  if(V.len(V.sub(s.P,from))<1)return true;skLine(TOOL,from,s.P);return true;}
+ return false;}
 /* ---------- live dimensions (item 185): the part's own sizes in orange, distances to its surroundings in blue (dashed) ---------- */
 const LBLC=new Map();
 function lblMat(t,kind){const k=kind+'|'+t;let m=LBLC.get(k);if(m)return m;const TH=T(),c=document.createElement('canvas'),g=c.getContext('2d'),F='700 38px Arial';g.font=F;const w=Math.ceil(g.measureText(t).width)+22;c.width=w;c.height=54;g.font=F;
@@ -352,13 +468,17 @@ function boxSegs(pl,r,H){const {B,Tp}=boxPts(pl,r,H),S=[];for(let i=0;i<4;i++){S
 function preview(){if(!helpers)return;const TH=T(),M=mats();while(helpers.children.length){const o=helpers.children.pop();if(o.geometry)o.geometry.dispose();if(o.userData.own&&o.material)o.material.dispose();}
  const dot=P=>{const s=new TH.Mesh(new TH.SphereGeometry(camS.dist/260,12,8),new TH.MeshBasicMaterial({color:0xf59e0b,depthTest:false}));s.userData.own=1;s.position.set(...P);s.renderOrder=9;helpers.add(s);};
  const line=(pts)=>{const l=new TH.Line(new TH.BufferGeometry().setFromPoints(pts.map(p=>new TH.Vector3(...p))),M.dline);l.renderOrder=9;helpers.add(l);};
- const D=DRAFT;if(HOVER&&!(D&&['pp','ppx','boxh','dset'].includes(D.k)))dot(HOVER);
- if(D&&LINE_T(D.k)&&HOVER){line([D.a,HOVER]);const L=V.len(V.sub(HOVER,D.a));if(L>.5)label(V.mul(V.add(D.a,HOVER),.5),fmt(L),'own');envAt(HOVER,null,[D.a]);msg(`${D.k==='ln'?'קו מתאר':'פרופיל'}: ${Math.round(L)} מ״מ — לחיצה מניחה, או הקלד אורך ו-Enter · Esc מסיים`);}
+ const D=DRAFT;if(INF)infDraw();else if(HOVER&&!(D&&['pp','ppx','boxh','dset'].includes(D.k)))dot(HOVER);
+ if(D&&D.k==='pf'){const P=fcPts(D.f),d=V.mul(D.n,D.t||0);if(P.length){line([...P,P[0]].map(Q=>V.add(Q,d)));P.forEach((Q,i)=>{if(P.length<10||i%6===0)line([Q,V.add(Q,d)]);});label(V.add(fcCenter({pts:P}),d),fmt(Math.abs(D.t||0)),'own');}msg('משיכה: '+Math.round(D.t||0)+' מ״מ — לחיצה מאשרת, או הקלד מרחק ו-Enter (מינוס = פנימה)');}
+ if(D&&D.k==='mv'&&D.cur){const d=V.sub(D.cur,D.base);mvGhost(d,line);line([D.base,D.cur]);if(V.len(d)>.5)label(V.mul(V.add(D.base,D.cur),.5),fmt(V.len(d)),'own');}
+ if(D&&D.k==='tp'&&D.cur){if(D.seg){const g=tapeGuide(D);line([V.add(g.p,V.mul(g.d,-3000)),V.add(g.p,V.mul(g.d,3000))]);line([g.f,g.p]);if(g.off>.5)label(V.mul(V.add(g.f,g.p),.5),fmt(g.off),'own');}else{line([D.p0,D.cur]);label(V.mul(V.add(D.p0,D.cur),.5),fmt(V.len(V.sub(D.cur,D.p0))),'own');}}
+ if(D&&LINE_T(D.k)&&HOVER&&!INF){line([D.a,HOVER]);const L=V.len(V.sub(HOVER,D.a));if(L>.5)label(V.mul(V.add(D.a,HOVER),.5),fmt(L),'own');envAt(HOVER,null,[D.a]);msg(`${D.k==='ln'?'קו מתאר':'פרופיל'}: ${Math.round(L)} מ״מ — לחיצה מניחה, או הקלד אורך ו-Enter · Esc מסיים`);}
+ else if(D&&LINE_T(D.k)&&HOVER){const L=V.len(V.sub(HOVER,D.a));if(L>.5)label(V.mul(V.add(D.a,HOVER),.5),fmt(L),'own');msg(`${D.k==='ln'?'קו':'פרופיל'}: ${Math.round(L)} מ״מ — לחיצה מניחה, או הקלד אורך ו-Enter · חיצים נועלים ציר · Esc מסיים`);}
  else if(D&&D.k==='dim'&&HOVER){line([D.a,HOVER]);label(V.mul(V.add(D.a,HOVER),.5),fmt(V.len(V.sub(HOVER,D.a))),'own');}
  else if(D&&['rect','circ','poly','box'].includes(D.k)){const sk=draftSketch();if(sk){const ring=shapeOf(sk).map(([u,v])=>fromPl(D.pl,u,v,.5));line([...ring,ring[0]]);skLabels(D.pl,sk,.5);
    if(sk.t==='poly'&&D.cur&&D.pts.length){const a=D.pts[D.pts.length-1];label(V.mul(V.add(a,D.cur),.5),fmt(V.len(V.sub(D.cur,a))),'own');}}
   if(D.cur)envAt(D.cur,null,null);else if(HOVER)envAt(HOVER,null,null);}
- else if(!D&&HOVER&&TOOL!=='sel')envAt(HOVER,null,null);
+ else if(!D&&HOVER&&TOOL!=='sel'&&!INF)envAt(HOVER,null,null);
  if(D&&D.k==='boxh'){const H=+D.h||0;boxSegs(D.pl,D.r,H).forEach(s=>line(s));skLabels(D.pl,D.r,0);const {B,Tp}=boxPts(D.pl,D.r,H);label(V.mul(V.add(B[1],Tp[1]),.5),fmt(H),'own');}
  if(D&&D.k==='pp'){const e={s:D.s,pl:D.pl,d:D.d*D.sign,holes:[]};const g=extGeom(e);const m=new TH.Mesh(g,M.draft);m.renderOrder=8;helpers.add(m);
   const r=shapeOf(D.s),cu=r.reduce((t,p)=>t+p[0],0)/r.length,cv=r.reduce((t,p)=>t+p[1],0)/r.length;label(fromPl(D.pl,cu,cv,D.d*D.sign),fmt(D.d),'own');}
@@ -395,6 +515,7 @@ function draftSketch(){const D=DRAFT,pl=D.pl;if(!D.cur&&D.k!=='poly')return null
  const pts=D.pts.map(P=>uv(P).slice(0,2));if(D.cur)pts.push(uv(D.cur).slice(0,2));return pts.length>=2?{t:'poly',pts}:null;}
 function click(e){const f3=state.f3;
  if(!DRAFT){const dd=pickDD(e);if(dd){startDimSet(dd);return;}}
+ if(skClick(e))return;
  if(TOOL==='sel'){const id=pickAny(e),tog=(downAt&&(downAt.shift||downAt.touch));if(!id){if(!tog||(downAt&&downAt.touch))setSel([]);msg(hintOf('sel'));return;}
   if(tog){const s=[...MS];setSel(MS.has(id)?s.filter(x=>x!==id):[...s,id]);}else setSel([id]);
   const its=selItems();msg(its.length>1?`${its.length} נבחרו`:'');return;}
@@ -427,9 +548,9 @@ function makeBox(pl,r,H){const ids=[],seen=new Set();boxSegs(pl,r,H).forEach(([a
  DRAFT=null;showLen(false);MS=new Set(ids);SEL=ids[ids.length-1];save();msg(`נוצרה תיבה — ${ids.length} קווי מתאר נבחרו: בחר סוג ברזל ברשימה`);}
 // a finished sketch → push / pull: type the depth, ⇅ flips the side; into a plate it becomes a hole, into a member a bore
 function skDone(sk){if(!sk){cancel();return;}if(DRAFT.pl&&DRAFT.pl.host){toPP(sk);return;}const pl=DRAFT.pl,f3=state.f3,ids=[];
- if(sk.t==='circ'){const it={id:uid(),k:'lc',pl:{o:pl.o.map(r1),u:pl.u,v:pl.v,n:pl.n},x:sk.x,y:sk.y,r:sk.r};f3.items.push(it);ids.push(it.id);}
- else{const r=shapeOf(sk).map(([u,v])=>fromPl(pl,u,v,0).map(r1));r.forEach((a,i)=>{const b=r[(i+1)%r.length];if(V.len(V.sub(a,b))<1)return;const it={id:uid(),k:'ln',a,b};f3.items.push(it);ids.push(it.id);});}
- DRAFT=null;showLen(false);MS=new Set(ids);SEL=ids[ids.length-1];save();msg(`נוצרו ${ids.length} קווי מתאר — "סמן לברזל" או בחר סוג אלמנט ברשימה`);}
+ if(sk.t==='circ'){const it={id:uid(),k:'lc',pl:{o:pl.o.map(r1),u:pl.u,v:pl.v,n:pl.n},x:sk.x,y:sk.y,r:sk.r};f3.items.push(it,{id:uid(),k:'fc',lc:it.id});ids.push(it.id);}
+ else{const r=shapeOf(sk).map(([u,v])=>fromPl(pl,u,v,0).map(r1));r.forEach((a,i)=>{const b=r[(i+1)%r.length];if(V.len(V.sub(a,b))<1)return;const it={id:uid(),k:'ln',a,b};f3.items.push(it);ids.push(it.id);});const last=f3.items.find(i=>i.id===ids[ids.length-1]);if(last)autoFaces(last);}
+ DRAFT=null;showLen(false);MS=new Set();SEL=null;save();msg('נוצרה פאה — משוך אותה (P) לגוף, או "סמן לברזל" (B) על הקווים');}
 // the outlines that close a loop with this one (shortest way round, through outline / member ends)
 function findLoop(it){const segs=state.f3.items.filter(i=>LINE_T(i.k)),adj={};segs.forEach(s=>[key(s.a),key(s.b)].forEach((k,j,a)=>{(adj[k]=adj[k]||[]).push([s,a[1-j]]);}));
  const start=key(it.b),goal=key(it.a),prev={[start]:null},q=[start];while(q.length){const k=q.shift();if(k===goal)break;(adj[k]||[]).forEach(([s,k2])=>{if(s===it||k2 in prev)return;prev[k2]=[k,s];q.push(k2);});}
@@ -438,6 +559,8 @@ function plateOf(it,t){if(it.k==='lc'||it.k==='ring'){const e={id:uid(),k:'ext',
  const lp=findLoop(it);if(!lp)return null;makePlate(lp,t,1);return true;}
 // "mark to make steel": the chosen element onto one outline / member
 function applyEl(it){const el=ELK;if(!it)return false;
+ if(it.k==='fc'){if(it.lc){const c=state.f3.items.find(i=>i.id===it.lc);return c?applyEl(c):false;}const P=it.pts,E=P.map((Q,i)=>state.f3.items.find(o=>LINE_T(o.k)&&segK(o.a,o.b)===segK(Q,P[(i+1)%P.length]))).filter(Boolean);
+  if(isPl(el)){makePlate({pts:P,n:nrmOf(P),segs:E},plT(el),1);return true;}E.forEach(o=>applyEl(o));return E.length>0;}
  if(isPl(el)){if(!(LINE_T(it.k)||CIRC_T(it.k)))return false;return !!plateOf(it,plT(el));}
  if(it.k==='ln')Object.assign(it,{k:'mem',prof:el,roll:0,anc:'c'});else if(it.k==='lc')Object.assign(it,{k:'ring',prof:el});else if(it.k==='mem'||it.k==='ring')it.prof=el;else return false;return true;}
 function flash(ids){setTimeout(()=>{setSel(ids);setTimeout(()=>{if(TOOL==='as')setSel([]);},350);},10);}
@@ -479,12 +602,16 @@ function weldAll(){let n=0;state.f3.items.filter(i=>i.k==='mem').forEach(m=>[0,1
 function toPP(sk){if(!sk){cancel();return;}const pl=DRAFT.pl;DRAFT={k:'pp',s:sk,pl,d:10,sign:1};showLen(true,10,'עומק מ״מ');ui.querySelector('[data-a=flip]').style.display='';msg('עומק (מ״מ) ו-Enter — החוצה: מספר (5); פנימה = חיתוך / חור: מינוס (‎-5) או ⇅');preview();}
 const nums=s=>String(s).split(/[x×*X,\s]+/).map(parseFloat).filter(isFinite);
 function typedOk(){const LI=ui.querySelector('[data-c=len]'),raw=LI.value,v=parseFloat(raw);if(!DRAFT)return;const f3=state.f3;
+ if(DRAFT.k==='pf'){if(isFinite(v))pfApply(DRAFT.f,v,DRAFT.n);return;}
+ if(DRAFT.k==='mvarr'){mvArray(raw);return;}
+ if(DRAFT.k==='mv'){if(!isFinite(v)||v<=0||!DRAFT.cur||V.len(V.sub(DRAFT.cur,DRAFT.base))<.5)return;mvApply(V.mul(V.norm(V.sub(DRAFT.cur,DRAFT.base)),v));return;}
+ if(DRAFT.k==='tp'){if(isFinite(v)&&v>0)tapeApply(DRAFT,v);return;}
  if(DRAFT.k==='box'){const n=nums(raw).map(Math.abs);if(n.length<2)return;const pl=DRAFT.pl,[u0,v0]=toPl(pl,DRAFT.p0),c=DRAFT.cur?toPl(pl,DRAFT.cur):[u0+1,v0+1],su=c[0]<u0?-1:1,sv=c[1]<v0?-1:1;
   const r={t:'rect',x:Math.min(u0,u0+su*n[0]),y:Math.min(v0,v0+sv*n[1]),w:n[0],h:n[1]};if(n[2])makeBox(pl,r,n[2]);else toBoxH(r);LI.value=n[2]?'':'800';return;}
  if(DRAFT.k==='pp'&&isFinite(v)&&v<0){finishPP(v);return;}
  if(!isFinite(v)||v<=0)return;
  if(DRAFT.k==='boxh'){makeBox(DRAFT.pl,DRAFT.r,v);return;}
- if(LINE_T(DRAFT.k)){const B=HOVER&&V.len(V.sub(HOVER,DRAFT.a))>1?HOVER:V.add(DRAFT.a,[1,0,0]);const d=V.norm(V.sub(B,DRAFT.a)),E=V.add(DRAFT.a,V.mul(d,v)).map(r1);const k=DRAFT.k;addLine(k,DRAFT.a,E);DRAFT={k,a:E};showLen(true);return;}
+ if(LINE_T(DRAFT.k)){const B=HOVER&&V.len(V.sub(HOVER,DRAFT.a))>1?HOVER:V.add(DRAFT.a,[1,0,0]);const d=V.norm(V.sub(B,DRAFT.a)),E=V.add(DRAFT.a,V.mul(d,v)).map(r1);skLine(DRAFT.k,DRAFT.a,E);if(DRAFT)showLen(true);return;}
  if(DRAFT.k==='circ'){const [u0,v0]=toPl(DRAFT.pl,DRAFT.p0);skDone({t:'circ',x:r1(u0),y:r1(v0),r:v/2});return;}
  if(DRAFT.k==='ppx'){DRAFT.it.d=(+DRAFT.it.d<0?-1:1)*v;DRAFT=null;showLen(false);save();msg('');return;}
  if(DRAFT.k==='dset'){const dd=DRAFT.dd;DRAFT=null;showLen(false);const it=dd.id&&f3.items.find(i=>i.id===dd.id);
@@ -503,13 +630,13 @@ function finishPP(d){const f3=state.f3,D=DRAFT,pl=D.pl;
   if(host&&host.k==='mem'&&D.s.t!=='circ'){f3.items.push({id:uid(),k:'cutx',on:host.id,s:D.s,pl:{o:pl.o,u:pl.u,v:pl.v,n:pl.n},d:Math.abs(d)});DRAFT=null;showLen(false);save();msg('נחתך פתח בפרופיל');return;}
   if(host&&host.k==='mem'&&D.s.t==='circ'){const c=fromPl(pl,D.s.x,D.s.y,0);f3.items.push({id:uid(),k:'drill',on:host.id,p:c.map(r1),n:V.mul(pl.n,-1),r:D.s.r,d:Math.abs(d)});DRAFT=null;showLen(false);save();msg('נוסף קידוח בפרופיל');return;}}
  const it={id:uid(),k:'ext',s:D.s,pl:{o:pl.o,u:pl.u,v:pl.v,n:pl.n},d,holes:[]};f3.items.push(it);DRAFT=null;showLen(false);MS=new Set([it.id]);SEL=it.id;save();msg('');}
-function cancel(){DRAFT=null;HOVER=null;showLen(false);msg(hintOf(TOOL));preview();}
+function cancel(){DRAFT=null;HOVER=null;INF=null;LOCK=-1;showLen(false);msg(hintOf(TOOL));preview();}
 function showLen(on,v,ph,txt){const i=ui.querySelector('[data-c=len]');i.placeholder=ph||'אורך / מידה מ״מ';i.inputMode=txt?'text':'decimal';ui.querySelector('.f3bar').classList.toggle('act',!!on);
- ui.querySelectorAll('.f3bar .f3x').forEach(x=>x.style.display=on?'':(x===i&&!isPhone()?'':'none'));ui.querySelector('[data-a=flip]').style.display='none';i.value=v!=null?v:'';if(on&&matchMedia('(hover:hover)').matches)setTimeout(()=>{i.focus();i.select();},30);}
+ ui.querySelectorAll('.f3bar .f3x').forEach(x=>x.style.display=on?'':(x===i&&!isPhone()?'':'none'));ui.querySelector('[data-a=flip]').style.display='none';i.value=v!=null?v:'';if(on&&matchMedia('(hover:hover)').matches)setTimeout(()=>{if(document.activeElement!==i){i.focus();i.select();}},30);}
 function msg(t){const m=ui.querySelector('.f3msg');m.textContent=t||'';}
 function hintOf(t){const tch=matchMedia('(pointer:coarse)').matches;return {sel:tch?'הקש על חלקים כדי לסמן / לבטל · אצבע אחת מסובבת, שתי אצבעות מזיזות ומקרבות':'לחץ על חלק כדי לבחור (Shift = הוספה, גרירה = מלבן בחירה) · גלגלת לחוצה מסובבת, Shift + גלגלת / מקש ימני מזיזים',
- ln:'קו מתאר: לחץ נקודת התחלה (על הרשת או על קצה של קו)',box:'תיבה: לחץ פינה ראשונה על משטח העבודה',mem:'פרופיל: לחץ נקודת התחלה (על הרשת או על קצה של חלק)',rect:'מלבן: לחץ פינה ראשונה (על חלק — מצייר על הפאה שלו, ואז משוך / דחוף)',circ:'עיגול: לחץ על המרכז (על חלק — על הפאה שלו)',poly:'קו שבור: לחץ נקודות (על חלק — על הפאה שלו)',pp:'משוך / דחוף: לחץ על קו מתאר של צורה סגורה (מלבן, עיגול, קו שבור) — ואז עומק; או על פאה של לוח לעובי חדש',hole:'קדח: לחץ על פאה של פרופיל או פח במקום הקדח — ואז קוטר, מיקום מדויק וכמות',weld:'ריתוך: לחץ על פרופיל ליד המפגש שלו עם חלק אחר (צד / מסביב וגודל — בחלון). "רתך הכל" מוסיף לכל המפגשים',as:'סמן לברזל: בחרת את סוג האלמנט ברשימה — לחץ על כל קו מתאר שיהפוך אליו (גרירה = הרבה בבת אחת)',dim:'מידה: לחץ נקודה ראשונה'}[t]||'';}
-function setTool(t){TOOL=t;DRAFT=null;HOVER=null;showLen(false);if(ui)side();ui.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));msg(hintOf(t));preview();if(typeof acSync==='function')try{acSync();}catch(e){}}
+ ln:'קו (L): לחץ נקודת התחלה — הנקודה נצמדת לקצה / אמצע / פינת פרופיל / קו / פאה; קו שסוגר צורה יוצר פאה',mv:'הזזה (M): בחר חלקים, לחץ נקודת בסיס ואז יעד (או הקלד מרחק). Ctrl בלחיצה הראשונה = העתקה, ואחר כך x5 / ‎/5',tape:'סרט מדידה (T): לחץ על קו ואז הזז לצד — קו עזר מקביל (הקלד מרחק); או לחץ נקודה — נקודת עזר',er:'מחק (E): לחץ על קו, פאה, חלק או קו עזר',box:'תיבה: לחץ פינה ראשונה על משטח העבודה',mem:'פרופיל: לחץ נקודת התחלה (על הרשת או על קצה של חלק)',rect:'מלבן: לחץ פינה ראשונה (על חלק — מצייר על הפאה שלו, ואז משוך / דחוף)',circ:'עיגול: לחץ על המרכז (על חלק — על הפאה שלו)',poly:'קו שבור: לחץ נקודות (על חלק — על הפאה שלו)',pp:'משוך / דחוף (P): לחץ על פאה, הזז את העכבר ולחץ (או הקלד מרחק; מינוס = פנימה); או על קו מתאר של צורה סגורה (מלבן, עיגול, קו שבור) — ואז עומק; או על פאה של לוח לעובי חדש',hole:'קדח: לחץ על פאה של פרופיל או פח במקום הקדח — ואז קוטר, מיקום מדויק וכמות',weld:'ריתוך: לחץ על פרופיל ליד המפגש שלו עם חלק אחר (צד / מסביב וגודל — בחלון). "רתך הכל" מוסיף לכל המפגשים',as:'סמן לברזל: בחרת את סוג האלמנט ברשימה — לחץ על כל קו מתאר שיהפוך אליו (גרירה = הרבה בבת אחת)',dim:'מידה: לחץ נקודה ראשונה'}[t]||'';}
+function setTool(t){TOOL=t;DRAFT=null;HOVER=null;INF=null;LOCK=-1;if(t!=='mv')LASTMV=null;showLen(false);if(ui)side();ui.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));msg(hintOf(t));preview();if(typeof acSync==='function')try{acSync();}catch(e){}}
 /* ---------- the properties panel: the selection ---------- */
 // selected outlines / members forming one closed planar loop → a plate on that face
 function loopOf(its){const segs=its.filter(i=>LINE_T(i.k));if(segs.length<3||segs.length!==its.length)return null;const adj={},P={};
@@ -549,7 +676,7 @@ function side(){const S=ui.querySelector('.f3side'),its=selItems();if(!its.lengt
   <div class="row"><button data-m="move">הזז</button><button data-m="copy">שכפל</button><input data-f="cnt" type="number" value="1" min="1" style="width:60px" title="כמה עותקים"><span style="color:#555">עותקים</span></div>
   <div class="row"><button data-m="del" style="color:#b91c1c">🗑 מחק</button><button data-m="close">סגור</button></div>`;S.innerHTML=h;}
 function extKg(e){let a=Math.abs(ringArea(shapeOf(e.s)));(e.holes||[]).forEach(h=>a-=Math.abs(ringArea(shapeOf(h))));return a*Math.abs(+e.d)*1e-9*STEEL;}
-function moveItem(it,d){const mv=P=>V.add(P,d).map(r1);if(LINE_T(it.k)||it.k==='dim'){it.a=mv(it.a);it.b=mv(it.b);}else if(it.k==='ext'||CIRC_T(it.k))it.pl=Object.assign({},it.pl,{o:mv(it.pl.o)});else if(it.k==='drill')it.p=mv(it.p);else if(it.k==='cutx')it.pl=Object.assign({},it.pl,{o:mv(it.pl.o)});}
+function moveItem(it,d){const mv=P=>V.add(P,d).map(r1);if(LINE_T(it.k)||it.k==='dim'){it.a=mv(it.a);it.b=mv(it.b);}else if(it.k==='ext'||CIRC_T(it.k))it.pl=Object.assign({},it.pl,{o:mv(it.pl.o)});else if(it.k==='drill')it.p=mv(it.p);else if(it.k==='cutx')it.pl=Object.assign({},it.pl,{o:mv(it.pl.o)});else if(it.k==='fc'&&it.pts)it.pts=it.pts.map(mv);else if(it.k==='gp'||it.k==='gl')it.p=mv(it.p);}
 // the selection moves together with the drills in its members
 function moveSel(d){state.f3.items.forEach(it=>{if(MS.has(it.id)||(it.on&&MS.has(it.on)))moveItem(it,d);});}
 function toMem(p){selItems().forEach(i=>{if(i.k==='ln')Object.assign(i,{k:'mem',prof:p,roll:0,anc:'c'});else if(i.k==='lc')Object.assign(i,{k:'ring',prof:p});else if(i.k==='mem'||i.k==='ring')i.prof=p;});ELK=p;PROFK=p;try{localStorage.setItem('ohadcad.f3prof',p);}catch(e){}const ps=q$('[data-c=prof]');if(ps)ps.value=p;save();msg('סוג הברזל: '+(PROF[p]?PROF[p].n:p));}
@@ -575,7 +702,7 @@ function xfSel(a){const src=selWithKids();if(!src.length){msg(a==='rot'?'בחר 
  const fD=a==='rot'?d=>[d[2],d[1],-d[0]]:d=>[-d[0],d[1],d[2]],fP=Q=>V.add(c,fD(V.sub(Q,c))).map(r1);
  src.forEach(it=>{if(LINE_T(it.k)||it.k==='dim'){it.a=fP(it.a);it.b=fP(it.b);}else if(it.k==='ext'||CIRC_T(it.k))it.pl={o:fP(it.pl.o),u:fD(it.pl.u),v:fD(it.pl.v),n:fD(it.pl.n)};else if(it.k==='drill'){it.p=fP(it.p);if(it.n)it.n=fD(it.n);}});
  save();msg(a==='rot'?'סובב 90° סביב הציר האנכי':'הופך שמאל ↔ ימין');}
-function delSel(){if(!MS.size)return;const f3=state.f3;f3.items=f3.items.filter(i=>!MS.has(i.id)&&!MS.has(i.on));MS=new Set();SEL=null;save();}
+function delSel(){if(!MS.size)return;eraseIds([...MS]);}
 /* ---------- buttons ---------- */
 function onUi(e){const b=e.target.closest('button');if(!b)return;if(b.closest('.f3side')){onSide(e);return;}if(b.closest('.f3rb'))useTap(b);
  if(b.dataset.rt){tabSet(b.dataset.rt);return;}doCmd(b.dataset);}
@@ -600,7 +727,9 @@ function onKey(e){if(!F3.shown||document.body.classList.contains('homeon'))retur
  else if((e.ctrlKey||e.metaKey)&&e.code==='KeyC'){e.preventDefault();clipCopy();}else if((e.ctrlKey||e.metaKey)&&e.code==='KeyX'){e.preventDefault();clipCopy(1);}
  else if((e.ctrlKey||e.metaKey)&&e.code==='KeyV'){e.preventDefault();clipPaste();}else if((e.ctrlKey||e.metaKey)&&e.code==='KeyD'){e.preventDefault();dupSel();}
  else if(MS.size&&!DRAFT&&/^(Arrow(Left|Right|Up|Down)|PageUp|PageDown)$/.test(e.key)){e.preventDefault();const s=(GRID||10)*(e.shiftKey?10:1);nudge({ArrowLeft:[-s,0,0],ArrowRight:[s,0,0],ArrowUp:[0,s,0],ArrowDown:[0,-s,0],PageUp:[0,0,-s],PageDown:[0,0,s]}[e.key]);}
- else if(/^[0-9.\-]$/.test(e.key)&&DRAFT){const i=ui.querySelector('[data-c=len]');if(i.style.display!=='none'){i.focus();}}}
+ else if(DRAFT&&/^Arrow(Left|Right|Up|Down)$/.test(e.key)&&(LINE_T(DRAFT.k)||DRAFT.k==='mv'||DRAFT.k==='tp')){e.preventDefault();const a={ArrowRight:0,ArrowUp:1,ArrowLeft:2,ArrowDown:-1}[e.key];LOCK=LOCK===a?-1:a;msg(LOCK<0?'הנעילה בוטלה':AXNM[LOCK]+' נעול — חץ שוב משחרר');}
+ else if(!DRAFT&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&SKEY[e.code]){e.preventDefault();setTool(SKEY[e.code]);}
+ else if(/^[0-9.\-x\/*]$/i.test(e.key)&&DRAFT){const i=ui.querySelector('[data-c=len]');if(i.style.display!=='none'){e.preventDefault();i.focus();i.value=(DRAFT.k==='pf'||DRAFT.k==='mv'||LINE_T(DRAFT.k)?'':i.value)+e.key;}}}
 function view(v,k){const c=camS;if(v==='iso'){c.th=-Math.PI/4;c.ph=Math.PI/5;}else if(v==='front'){c.th=0;c.ph=0;}else if(v==='side'){c.th=Math.PI/2;c.ph=0;}else if(v==='top'){c.th=0;c.ph=1.5707;}fitAll(k);preview();}
 function bbox(){const TH=T(),b=new TH.Box3();root.children.forEach(o=>{if(o.isMesh||o.isLine){if(o.geometry){o.geometry.computeBoundingBox();b.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld));}}});return b.isEmpty()?null:b;}
 function fitAll(k){const b=bbox();if(b){const c=b.getCenter(new (T().Vector3)()),s=b.getSize(new (T().Vector3)());camS.tx=c.x;camS.ty=c.y;camS.tz=c.z;const asp=canvas&&canvas.clientHeight?canvas.clientWidth/canvas.clientHeight:1.5;camS.dist=Math.max(k?300:800,Math.max(s.x,s.y,s.z)*(k||1.9)/Math.min(1,k?1:asp));}else{camS.tx=0;camS.ty=0;camS.tz=0;camS.dist=4500;}draw();}
@@ -675,12 +804,12 @@ F3.cmd=ds=>{if(!ui)return;doCmd(ds);};F3.tool=()=>TOOL;F3.optEl=()=>ui&&ui.query
 let $opt=null;let ELK=null;let AXL=(()=>{try{return localStorage.getItem('ohadcad.f3axl')!=='0';}catch(e){return true;}})();
 function axlToggle(){AXL=!AXL;try{localStorage.setItem('ohadcad.f3axl',AXL?'1':'0');}catch(e){}if(ui)ui.querySelectorAll('[data-a=axl]').forEach(b=>b.classList.toggle('on',AXL));msg(AXL?'90°: קווים רק בכיוונים ישרים (X / Y / Z)':'90° כבוי: קו בכל כיוון');if(typeof acSync==='function')try{acSync();}catch(e){}}
 function q$(k){return ($opt&&$opt.querySelector(k))||(ui&&ui.querySelector(k));}
-F3.__face=(x,y)=>!!faceUnder({clientX:x,clientY:y});F3.__cam=()=>({tx:Math.round(camS.tx),ty:Math.round(camS.ty),tz:Math.round(camS.tz),d:Math.round(camS.dist),th:+camS.th.toFixed(2)});
+F3.__draft=()=>DRAFT&&{k:DRAFT.k,id:DRAFT.f&&DRAFT.f.id,n:DRAFT.n,t:DRAFT.t};F3.__proj=P=>project(P).map(Math.round);F3.__face=(x,y)=>!!faceUnder({clientX:x,clientY:y});F3.__cam=()=>({tx:Math.round(camS.tx),ty:Math.round(camS.ty),tz:Math.round(camS.tz),d:Math.round(camS.dist),th:+camS.th.toFixed(2)});
 F3.ribbon=(E,proj,ui0)=>{const C=(ic,n,ds,tip,big)=>E(ic,n,()=>F3.cmd(ds),tip,ds.t?()=>TOOL===ds.t:null,big);
  return [{k:'home',t:'בית',g:[
   {t:'הוספה',it:[C('f3mem','פרופיל',{t:'mem'},'פרופיל בסוג שנבחר: נקודת התחלה ונקודת סוף, או אורך ו-Enter',1),[C('f3box','תיבה',{t:'box'},'תיבה: רוחב × עומק × גובה → 12 קווי מתאר'),C('dims','מידה',{t:'dim'},'מידה בין שתי נקודות')]]},
-  {t:'שרטוט',it:[C('f3ln','קו מתאר',{t:'ln'},'קווים בלי פרופיל — אחר כך בוחרים להם סוג ברזל',1),[C('rect','מלבן',{t:'rect'},'מלבן על משטח העבודה'),C('circle','עיגול',{t:'circ'},'עיגול על משטח העבודה'),C('f3poly','קו שבור',{t:'poly'},'צורה חופשית על משטח העבודה')],[C('f3pp','משוך / דחוף',{t:'pp'},'צורה סגורה של קווי מתאר → פח / חלק מוצק; על פאה של לוח — עובי חדש'),C('select','בחירה',{t:'sel'},'בחירה (Shift = הוספה, גרירה = מלבן בחירה)')]]},
-  {t:'שינוי',it:[[C('copy','שכפול',{a:'dup'},'שכפול (Ctrl+D)'),C('rot','סיבוב',{a:'rot'},'סיבוב 90° סביב הציר האנכי'),C('mir','מראה',{a:'mir'},'היפוך שמאל ↔ ימין')],[C('del','מחיקה',{a:'del'},'מחק את הנבחר (Delete)'),C('move','הזזה',{a:'move'},'הזזה: חיצים במקלדת או מרחק במאפיינים'),C('f3all','בחר הכל',{a:'all'},'בחר הכל (Ctrl+A)')]]},
+  {t:'שרטוט',it:[C('f3ln','קו מתאר',{t:'ln'},'קווים בלי פרופיל — אחר כך בוחרים להם סוג ברזל',1),[C('rect','מלבן',{t:'rect'},'מלבן על משטח העבודה'),C('circle','עיגול',{t:'circ'},'עיגול על משטח העבודה'),C('f3poly','קו שבור',{t:'poly'},'צורה חופשית על משטח העבודה')],[C('f3pp','משוך / דחוף',{t:'pp'},'משוך / דחוף (P): לחיצה על פאה, הזזת העכבר או הקלדת מרחק; פאה של גוף מאריכה אותו'),C('select','בחירה',{t:'sel'},'בחירה (Shift = הוספה, גרירה = מלבן בחירה)')]]},
+  {t:'שינוי',it:[[C('copy','שכפול',{a:'dup'},'שכפול (Ctrl+D)'),C('rot','סיבוב',{a:'rot'},'סיבוב 90° סביב הציר האנכי'),C('mir','מראה',{a:'mir'},'היפוך שמאל ↔ ימין')],[C('del','מחיקה',{a:'del'},'מחק את הנבחר (Delete)'),C('f3all','בחר הכל',{a:'all'},'בחר הכל (Ctrl+A)')],[C('move','הזז / העתק',{t:'mv'},'הזזה (M): נקודת בסיס ואז יעד, עם הצמדה; Ctrl = העתקה, ואחריה x5 / ‎/5'),C('f3tape','סרט מדידה',{t:'tape'},'סרט מדידה (T): מקו — קו עזר מקביל במרחק; מנקודה — נקודת עזר'),C('f3er','מחק',{t:'er'},'מחק (E): לחיצה על קו / פאה / חלק')]]},
   {t:'עיבוד',it:[C('f3hole','קדח',{t:'hole'},'קדח במידות: לחץ על פאה של פרופיל או פח',1),[C('f3weld','ריתוך',{t:'weld'},'ריתוך במפגש: לחץ על פרופיל ליד המפגש'),C('f3weld','רתך הכל',{a:'weldall'},'הוסף ריתוך לכל המפגשים שאין בהם')]]},
   {t:'ברזל ומשטח',it:[C('f3as','סמן לברזל',{t:'as'},'בוחרים סוג אלמנט ברשימה, ואז כל לחיצה על קו מתאר הופכת אותו לברזל (גרירה = הרבה בבת אחת)',1),'#f3opt']},
   {t:'מאפיינים',it:[C('props','מאפיינים',{a:'props'},'מאפייני הנבחר',1)]},
