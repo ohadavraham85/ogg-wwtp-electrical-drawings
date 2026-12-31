@@ -25,12 +25,21 @@ const P=(k,n,kind,d)=>{PROF[k]={n,kind,d};};
 [[40,20,2],[50,25,2],[60,40,2],[60,40,3],[80,40,3],[100,50,3],[100,50,4],[120,60,4]].forEach(([H,B,t])=>P(`rhs${H}x${B}x${t}`,`פרופיל מלבני ${H}×${B}×${t}`,'rhs',{B,H,t}));
 [[30,3],[40,4],[50,5],[60,6],[80,8]].forEach(([a,t])=>P(`l${a}x${t}`,`זווית ${a}×${a}×${t}`,'l',{a,b:a,t}));
 [[80,45,6,8],[100,50,6,8.5],[120,55,7,9],[140,60,7,10]].forEach(([h,b,tw,tf])=>P(`upn${h}`,`UPN ${h}`,'u',{h,b,tw,tf}));
-[[100,55,4.1,5.7],[120,64,4.4,6.3],[140,73,4.7,6.9],[160,82,5,7.4],[200,100,5.6,8.5]].forEach(([h,b,tw,tf])=>P(`ipe${h}`,`IPE ${h}`,'i',{h,b,tw,tf}));
-[[96,100,5,8,100],[114,120,5,8,120],[133,140,5.5,8.5,140],[152,160,6,9,160]].forEach(([h,b,tw,tf,nm])=>P(`hea${nm}`,`HEA ${nm}`,'i',{h,b,tw,tf}));
+[[100,55,4.1,5.7,7],[120,64,4.4,6.3,7],[140,73,4.7,6.9,7],[160,82,5,7.4,9],[200,100,5.6,8.5,12]].forEach(([h,b,tw,tf,r])=>P(`ipe${h}`,`IPE ${h}`,'i',{h,b,tw,tf,r}));
+[[96,100,5,8,100,12],[114,120,5,8,120,12],[133,140,5.5,8.5,140,12],[152,160,6,9,160,15]].forEach(([h,b,tw,tf,nm,r])=>P(`hea${nm}`,`HEA ${nm}`,'i',{h,b,tw,tf,r}));
 [[20,3],[30,5],[40,5],[50,5],[60,8],[80,10],[100,10]].forEach(([b,t])=>P(`fl${b}x${t}`,`פלח ${b}×${t}`,'flat',{b,t}));
 F3.PROF=PROF;
 // a profile's section: outer ring + holes, centred on its box; w / h its box
-function secOf(k){const p=PROF[k]||PROF['shs40x2'],d=p.d,circ=(r,n=40)=>Array.from({length:n},(_,i)=>[r*Math.cos(i/n*Math.PI*2),r*Math.sin(i/n*Math.PI*2)]),rect=(w,h)=>[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]];
+// round a ring's corners: rad[i] = the radius at vertex i (0 = sharp), arcs of n steps
+function fillet(ring,rad,n){const out=[];const L=ring.length;for(let i=0;i<L;i++){const P=ring[i],r=rad[i]||0;if(r<=0){out.push(P);continue;}const A=ring[(i+L-1)%L],B=ring[(i+1)%L];
+ const ua=[A[0]-P[0],A[1]-P[1]],ub=[B[0]-P[0],B[1]-P[1]],la=Math.hypot(...ua),lb=Math.hypot(...ub);if(la<1e-6||lb<1e-6){out.push(P);continue;}const u=[ua[0]/la,ua[1]/la],v=[ub[0]/lb,ub[1]/lb],th=Math.acos(Math.max(-1,Math.min(1,u[0]*v[0]+u[1]*v[1])));
+ if(th<1e-3||th>Math.PI-1e-3){out.push(P);continue;}let rr=r,t=rr/Math.tan(th/2);const tm=Math.min(la,lb)*.49;if(t>tm){t=tm;rr=t*Math.tan(th/2);}const bi=[u[0]+v[0],u[1]+v[1]],bl=Math.hypot(...bi),c=[P[0]+bi[0]/bl*rr/Math.sin(th/2),P[1]+bi[1]/bl*rr/Math.sin(th/2)];
+ const T1=[P[0]+u[0]*t,P[1]+u[1]*t],T2=[P[0]+v[0]*t,P[1]+v[1]*t];let a1=Math.atan2(T1[1]-c[1],T1[0]-c[0]),a2=Math.atan2(T2[1]-c[1],T2[0]-c[0]),da=a2-a1;while(da>Math.PI)da-=2*Math.PI;while(da<-Math.PI)da+=2*Math.PI;
+ for(let j=0;j<=n;j++){const a=a1+da*j/n;out.push([c[0]+rr*Math.cos(a),c[1]+rr*Math.sin(a)]);}}return out;}
+function secOf(k){const S=secOf0(k),p=PROF[k]||PROF['shs40x2'],d=p.d;S.kp=S.o;if(p.kind==='rhs'){const ro=d.t<=6?2*d.t:d.t<=10?2.5*d.t:3*d.t;S.o=fillet(S.o,[ro,ro,ro,ro],6);S.h=S.h.map(h=>fillet(h,[ro-d.t,ro-d.t,ro-d.t,ro-d.t],4));}
+ else if(p.kind==='l'){const r1=d.t+2;S.o=fillet(S.o,[0,0,r1/2,r1,r1/2,0],4);}else if(p.kind==='u'){S.o=fillet(S.o,[0,0,d.tf/2,d.tf,d.tf,d.tf/2,0,0],4);}
+ else if(p.kind==='i'){const rr=d.r||d.tf;S.o=fillet(S.o,[0,0,0,rr,rr,0,0,0,0,rr,rr,0],4);}return S;}
+function secOf0(k){const p=PROF[k]||PROF['shs40x2'],d=p.d,circ=(r,n=40)=>Array.from({length:n},(_,i)=>[r*Math.cos(i/n*Math.PI*2),r*Math.sin(i/n*Math.PI*2)]),rect=(w,h)=>[[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]];
  if(p.kind==='chs')return {o:circ(d.D/2),h:[circ(d.D/2-d.t).reverse()],w:d.D,ht:d.D};
  if(p.kind==='rhs')return {o:rect(d.B,d.H),h:[rect(d.B-2*d.t,d.H-2*d.t).reverse()],w:d.B,ht:d.H};
  if(p.kind==='flat')return {o:rect(d.b,d.t),h:[],w:d.b,ht:d.t};
@@ -252,7 +261,9 @@ function rebuild(){if(!root)return;const TH=T(),M=mats();while(root.children.len
    const sp=textSprite(String(Math.round(L)),Math.max(40,L*.06));sp.position.copy(a.clone().add(b).multiplyScalar(.5));sp.userData.id=it.id;root.add(sp);return;}
   if(!g)return;const mesh=new TH.Mesh(g,mat);mesh.userData.id=it.id;root.add(mesh);if(it.k!=='drill'&&it.k!=='weld'){const e=new TH.LineSegments(g0?cutEdges(it,g0):new TH.EdgesGeometry(g,25),M.edge);if(g0)g0.dispose();e.userData.id=it.id;e.raycast=()=>{};root.add(e);}
   g.computeBoundingSphere();size=Math.max(size,g.boundingSphere.radius+g.boundingSphere.center.length());});
- if(grid)scene.remove(grid);const span=Math.max(3000,Math.ceil(size*2.5/1000)*1000);grid=new TH.GridHelper(span,span/100,0xb8c0ca,0xd7dce2);const bb=bbox();grid.position.y=Math.min(0,bb?bb.min.y:0)-1;scene.add(grid);F3.built=JSON.stringify(f3);draw();}
+ if(grid)scene.remove(grid);const span=Math.max(3000,Math.ceil(size*2.5/1000)*1000);grid=new TH.GridHelper(span,span/100,0xb8c0ca,0xd7dce2);grid.material.depthWrite=false;grid.renderOrder=-1;const bb=bbox();grid.position.y=Math.min(0,bb?bb.min.y:0)-1;scene.add(grid);{const ax=new TH.Group();ax.userData.ol=1;[[1,0,0],[0,1,0],[0,0,1]].forEach((d,i)=>{const c=AXCOL[i];const a=new TH.Line(new TH.BufferGeometry().setFromPoints([new TH.Vector3(0,0,0),new TH.Vector3(...V.mul(d,5000))]),new TH.LineBasicMaterial({color:c}));
+  const b=new TH.Line(new TH.BufferGeometry().setFromPoints([new TH.Vector3(0,0,0),new TH.Vector3(...V.mul(d,-5000))]),new TH.LineDashedMaterial({color:c,dashSize:40,gapSize:30,transparent:true,opacity:.6}));b.computeLineDistances();ax.add(a,b);});ax.children.forEach(o=>o.raycast=()=>{});root.add(ax);}
+ F3.built=JSON.stringify(f3);draw();}
 F3.sync=function(){if(!F3.shown)return;if(!state.f3){F3.hide();return;}if(JSON.stringify(state.f3)!==F3.built){if(MS.size){MS=new Set([...MS].filter(id=>state.f3.items.some(i=>i.id===id)));SEL=MS.size?[...MS].pop():null;}rebuild();side();preview();}const nm=ui&&ui.querySelector('.nm');if(nm)nm.textContent=state.name||'';};
 function save(){commit();F3.built='';rebuild();side();preview();}
 /* ---------- pointer: orbit / pan / zoom, picking, band selection, drawing ---------- */
@@ -331,8 +342,8 @@ function hover(e){if(TOOL==='sel'||TOOL==='as'||!state.f3)return;let P=null;
  else{const pl=DRAFT?DRAFT.pl:(TOOL==='box'?workPlane():curPlane(e));if(!pl)return;const s=nearSnap(e);P=s||((()=>{const h=planeHit(e,pl);return h?(DRAFT&&DRAFT.k==='circ'?h:gridSnap(pl,h)):null;})());if(DRAFT)DRAFT.cur=P;}
  HOVER=P;preview();}
 const FACE_T=t=>['rect','circ','poly','hole'].includes(t);
-function faceUnder(e){const h=pickItem(e);if(!h)return null;const it=state.f3.items.find(i=>i.id===h.object.userData.id);if(!it||!(it.k==='mem'||it.k==='ext'))return null;const fp=facePlane(h);return fp?{h,it,fp}:null;}
-function curPlane(e){if(FACE_T(TOOL)){const f=faceUnder(e);if(f)return f.fp;}return workPlane();}
+function faceUnder(e){const h=pickItem(e);if(!h)return null;const it=state.f3.items.find(i=>i.id===h.object.userData.id);if(!it)return null;if(it.k==='fc'){if(!it.pts&&!it.lc)return null;const fp=Object.assign(fcPlane(it),{host:it.id});return {h,it,fp};}if(!(it.k==='mem'||it.k==='ext'))return null;const fp=facePlane(h);return fp?{h,it,fp}:null;}
+function curPlane(e){if(FACE_T(TOOL)){if(PLK)return PLK;const f=faceUnder(e);if(f)return f.fp;}return workPlane();}
 // the face the pointer is on (drawing tools, hole, weld): the part lights up
 function faceHov(e){if(DRAFT||!(FACE_T(TOOL)||TOOL==='weld'))return;const f=faceUnder(e);hovSet(f?f.it.id:null);}
 // the far end of a line being drawn: along the axis the pointer leads along most, on the axis plane facing the viewer
@@ -342,7 +353,7 @@ function memEnd(e){const A=DRAFT.a,s=nearSnap(e);if(s&&V.len(V.sub(s,A))>1)retur
 /* ---------- SketchUp-style core (item 197 stage A): faces that close by themselves, inference, push / pull of any face, move / copy with x5 and /5, tape measure guides, eraser ---------- */
 const AXD=[[1,0,0],[0,1,0],[0,0,1]],AXCOL=[0xdc2626,0x2563eb,0x16a34a],AXNM=['ציר אדום','ציר כחול (גובה)','ציר ירוק (עומק)'];
 const SKEY={KeyL:'ln',KeyR:'rect',KeyC:'circ',KeyP:'pp',KeyM:'mv',KeyT:'tape',KeyE:'er',KeyB:'as',KeyD:'dim',Space:'sel'};
-let INF=null,TRK=null,LOCK=-1,LASTMV=null,INFC=null,INFK='';
+let PLK=null,INF=null,TRK=null,LOCK=-1,LASTMV=null,INFC=null,INFK='';
 // the point on the line (o, dir) nearest to the pointer's ray
 function rayLine(e,o,dir){const r=rayAt(e),ro=[r.origin.x,r.origin.y,r.origin.z],rd=[r.direction.x,r.direction.y,r.direction.z],w=V.sub(o,ro),a=V.dot(dir,dir),b=V.dot(dir,rd),c=V.dot(rd,rd),d=V.dot(dir,w),f=V.dot(rd,w),den=a*c-b*b;if(Math.abs(den)<1e-9)return null;return V.add(o,V.mul(dir,(b*f-c*d)/den));}
 function segRay(e,a,b){const d=V.sub(b,a),Q=rayLine(e,a,d);if(!Q)return null;const t=V.dot(V.sub(Q,a),d)/(V.dot(d,d)||1);return t<0||t>1?null:Q;}
@@ -354,29 +365,33 @@ function fcPlane(f){f={pts:fcPts(f)};const n=nrmOf(f.pts);let u=null;for(let i=1
 function fcCenter(f){return V.mul(f.pts.reduce((a,p)=>V.add(a,p),[0,0,0]),1/f.pts.length);}
 const segK=(a,b)=>[key(a),key(b)].sort().join('|');
 // a member's section corners at both ends (on the mitre plane where it is mitred): real corners to snap to
-function memCorners(m){const s=secOf(m.prof),off=ancOff(m),F=memFrame(m),L=V.len(V.sub(m.b,m.a));if(L<1)return [];let r=s.o;if(r.length>12)r=[0,1,2,3].map(i=>r[Math.round(i*r.length/4)%r.length]);const out=[];
+function memCorners(m){const s=secOf(m.prof),off=ancOff(m),F=memFrame(m),L=V.len(V.sub(m.b,m.a));if(L<1)return [];let r=s.kp||s.o;if(r.length>12)r=[0,1,2,3].map(i=>r[Math.round(i*r.length/4)%r.length]);const out=[];
  [0,1].forEach(end=>{const c=endCut(m,end),cl=c?[V.dot(c,F.ex),V.dot(c,F.ey),V.dot(c,F.ez)]:null;r.forEach(([x0,y0])=>{const x=x0+off[0],y=y0+off[1];let z=0;if(cl&&Math.abs(cl[2])>.2)z=-(cl[0]*x+cl[1]*y)/cl[2];
   out.push(V.add(m.a,V.add(V.add(V.mul(F.ex,x),V.mul(F.ey,y)),V.mul(F.ez,end?L+z:z))));});});return out;}
 function infData(){if(INFK===F3.built&&INFC)return INFC;const E=[],M=[],S=[];
- state.f3.items.forEach(it=>{if(LINE_T(it.k)){E.push([it.a,'קצה'],[it.b,'קצה']);M.push([V.mul(V.add(it.a,it.b),.5),'אמצע']);S.push([it.a,it.b,'על קו']);if(it.k==='mem')memCorners(it).forEach(P=>E.push([P,'פינת פרופיל']));}
+ state.f3.items.forEach(it=>{if(LINE_T(it.k)){E.push([it.a,'קצה'],[it.b,'קצה']);M.push([V.mul(V.add(it.a,it.b),.5),'אמצע']);S.push([it.a,it.b,'על קו']);if(it.k==='mem'){const C=memCorners(it),h=C.length/2;C.forEach(P=>E.push([P,'פינת פרופיל']));for(let i=0;i<h;i++)S.push([C[i],C[i+h],'שפת פרופיל']);}}
   else if(CIRC_T(it.k)){E.push([fromPl(it.pl,it.x,it.y,0),'מרכז']);circPts(it).slice(1).forEach(P=>E.push([P,'רבע עיגול']));}
-  else if(it.k==='ext'){shapeOf(it.s).forEach(([u,v])=>{E.push([fromPl(it.pl,u,v,0),'פינה'],[fromPl(it.pl,u,v,+it.d||0),'פינה']);});}
+  else if(it.k==='ext'){const sh=shapeOf(it.s);sh.forEach(([u,v])=>{E.push([fromPl(it.pl,u,v,0),'פינה'],[fromPl(it.pl,u,v,+it.d||0),'פינה']);});const cu=sh.reduce((t,q)=>t+q[0],0)/sh.length,cv=sh.reduce((t,q)=>t+q[1],0)/sh.length;M.push([fromPl(it.pl,cu,cv,0),'מרכז'],[fromPl(it.pl,cu,cv,+it.d||0),'מרכז']);}
+  else if(it.k==='fc'&&!it.lc&&it.pts)M.push([fcCenter(it),'מרכז פאה']);
   else if(it.k==='gp')E.push([it.p,'נקודת עזר']);else if(it.k==='gl')S.push([V.add(it.p,V.mul(it.d,-50000)),V.add(it.p,V.mul(it.d,50000)),'קו עזר']);else if(it.k==='drill')E.push([it.p,'מרכז קדח']);});
+ E.push([[0,0,0],'ראשית']);AXD.forEach((d,i)=>S.push([V.mul(d,-50000),V.mul(d,50000),AXNM[i]]));
  S.filter(s=>s[2]==='קו עזר').forEach(g=>S.forEach(s=>{if(s===g)return;const X=segX(g,s);if(X)E.push([X,'הצטלבות']);}));
  INFC={E,M,S};INFK=F3.built;return INFC;}
+function infAll(){const D=infData();if(!PLK)return D;const S=D.S.slice();state.f3.items.forEach(m=>{if(m.k!=='mem')return;const pa=V.sub(m.a,V.mul(PLK.n,V.dot(V.sub(m.a,PLK.o),PLK.n))),pb=V.sub(m.b,V.mul(PLK.n,V.dot(V.sub(m.b,PLK.o),PLK.n)));if(V.len(V.sub(pa,pb))>1)S.push([pa,pb,'ציר הפרופיל']);});return {E:D.E,M:D.M,S};}
 // inference: what the pointer would snap to, with its name (SketchUp-style)
-function infer(e,from){const R=matchMedia('(pointer:coarse)').matches?24:12,mx=e.clientX,my=e.clientY,sd=P=>{const [x,y]=project(P);return Math.hypot(x-mx,y-my);},D=infData();
+function infer(e,from){const R=matchMedia('(pointer:coarse)').matches?24:12,mx=e.clientX,my=e.clientY,sd=P=>{const [x,y]=project(P);return Math.hypot(x-mx,y-my);},D=infAll();
  if(LOCK>=0&&from){const Q=rayLine(e,from,AXD[LOCK]);if(!Q)return null;let X=null,bd=R;D.E.forEach(([P])=>{const d=sd(P);if(d<bd){bd=d;X=V.add(from,V.mul(AXD[LOCK],V.dot(V.sub(P,from),AXD[LOCK])));}});
   return {P:(X||Q).map(r1),kind:'ax',ax:LOCK,lab:AXNM[LOCK]+' (נעול)',from};}
  let b=null,bd=R;D.E.forEach(([P,l])=>{const d=sd(P);if(d<bd){bd=d;b={P,kind:'end',lab:l};}});if(b){TRK=b.P;return b;}
  bd=R;D.M.forEach(([P,l])=>{const d=sd(P);if(d<bd){bd=d;b={P,kind:'mid',lab:l};}});if(b){TRK=b.P;return b;}
- if(from){let best=null;AXD.forEach((dir,i)=>{const Q=rayLine(e,from,dir);if(!Q||V.len(V.sub(Q,from))<.5)return;const d=sd(Q);if(d<R*1.5&&(!best||d<best.d))best={d,Q,i};});
+ if(from){let best=null;AXD.forEach((dir,i)=>{if(PLK&&Math.abs(V.dot(dir,PLK.n))>.1)return;const Q=rayLine(e,from,dir);if(!Q||V.len(V.sub(Q,from))<.5)return;const d=sd(Q);if(d<R*1.5&&(!best||d<best.d))best={d,Q,i};});
   if(best){let P=best.Q,lab=AXNM[best.i],trk=null;if(TRK&&V.len(V.sub(TRK,from))>.5){const X=from.slice();X[best.i]=TRK[best.i];if(sd(X)<R*1.5){P=X;trk=TRK;lab+=' · מיושר לנקודה';}}
    if(!trk&&GRID){const g=Math.max(1,GRID/5),t=V.dot(V.sub(P,from),AXD[best.i]);P=V.add(from,V.mul(AXD[best.i],Math.round(t/g)*g));}return {P:P.map(r1),kind:'ax',ax:best.i,lab,from,trk};}}
  bd=R;D.S.forEach(s=>{const Q=segRay(e,s[0],s[1]);if(!Q)return;const d=sd(Q);if(d<bd){bd=d;b={P:Q.map(r1),kind:'edge',lab:s[2],seg:s};}});if(b)return b;
+ if(PLK){const h=planeHit(e,PLK);if(h)return {P:gridSnap(PLK,h),kind:'plane',lab:''};}
  const h=pickItem(e);if(h)return {P:[h.point.x,h.point.y,h.point.z].map(r1),kind:'face',lab:'על פאה',id:h.object.userData.id};return null;}
 function inferP(e,from){const r=infer(e,from);if(r)return r;if(from){const keep=DRAFT;DRAFT=Object.assign({},DRAFT||{},{a:from});let P=null;try{P=memEnd(e);}finally{DRAFT=keep;}return P?{P,kind:'free',lab:''}:null;}
- const pl=workPlane(),h=planeHit(e,pl);return h?{P:gridSnap(pl,h),kind:'grid',lab:''}:null;}
+ const pl=PLK||workPlane(),h=planeHit(e,pl);return h?{P:gridSnap(pl,h),kind:'grid',lab:''}:null;}
 function infDraw(){if(!INF||!helpers)return;const TH=T(),c={end:0x16a34a,mid:0x06b6d4,edge:0xdc2626,face:0x2563eb}[INF.kind]||(INF.kind==='ax'?AXCOL[INF.ax]:0xf59e0b);
  const s=new TH.Mesh(new TH.SphereGeometry(pxW(INF.kind==='end'?6:4.5),12,8),new TH.MeshBasicMaterial({color:c,depthTest:false}));s.userData.own=1;s.position.set(...INF.P);s.renderOrder=11;helpers.add(s);
  const ln=(a,b,col,dash)=>{const g=new TH.BufferGeometry().setFromPoints([new TH.Vector3(...a),new TH.Vector3(...b)]),m=dash?new TH.LineDashedMaterial({color:col,dashSize:pxW(6),gapSize:pxW(5),depthTest:false}):new TH.LineBasicMaterial({color:col,depthTest:false}),l=new TH.Line(g,m);if(dash)l.computeLineDistances();l.userData.own=1;l.renderOrder=10;helpers.add(l);};
@@ -390,15 +405,15 @@ function skLine(k,a,b){const it={id:uid(),k,a:a.map(r1),b:b.map(r1)};if(k==='mem
  if(k==='mem'){MS=new Set([it.id]);SEL=it.id;}const closed=!!(s0&&key(b)===key(s0));DRAFT=closed?null:{k,a:it.b,s:s0||a};LOCK=-1;if(closed){INF=null;showLen(false);}save();
  msg(nf?'נוצרה פאה — משוך אותה (P), או המשך לצייר':closed?'':(k==='ln'?'המשך: נקודה הבאה, או הקלד אורך · Esc מסיים':''));return it;}
 function addEdge(a,b){const k=segK(a,b);if(state.f3.items.some(i=>LINE_T(i.k)&&segK(i.a,i.b)===k))return;state.f3.items.push({id:uid(),k:'ln',a:a.map(r1),b:b.map(r1)});}
-function moveVerts(keys,d){const mv=P=>keys.has(key(P))?V.add(P,d).map(r1):P;state.f3.items.forEach(it=>{if(LINE_T(it.k)||it.k==='dim'){it.a=mv(it.a);it.b=mv(it.b);}else if(it.k==='fc'&&it.pts)it.pts=it.pts.map(mv);});}
+function moveVerts(keys,d){const mv=P=>keys.has(key(P))?V.add(P,d).map(r1):P;state.f3.items.forEach(it=>{if(LINE_T(it.k)||it.k==='dim'){it.a=mv(it.a);it.b=mv(it.b);}else if(it.k==='fc'&&it.pts){it.pts=it.pts.map(mv);if(it.holes)it.holes=it.holes.map(h=>h.map(mv));}});}
 // push / pull a face: a face that caps a body moves (the body grows), a loose face is pulled into a body
 function pfApply(f,t,n){DRAFT=null;showLen(false);INF=null;if(Math.abs(t)<.5){preview();return;}const f3=state.f3,d=V.mul(n,t);
  if(f.lc){const lc=f3.items.find(i=>i.id===f.lc);if(!lc){preview();return;}if(f3.items.some(i=>i.k==='sf'&&(i.c0===f.lc||i.c1===f.lc))){lc.pl=Object.assign({},lc.pl,{o:V.add(lc.pl.o,d).map(r1)});save();msg('הגליל הוארך');return;}
-  const lc2=JSON.parse(JSON.stringify(lc));lc2.id=uid();lc2.pl.o=V.add(lc.pl.o,d).map(r1);f3.items.push(lc2,{id:uid(),k:'fc',lc:lc2.id},{id:uid(),k:'sf',c0:lc.id,c1:lc2.id});save();msg('נוצר גליל — אפשר למשוך את המכסה שלו');return;}
+  const lc2=JSON.parse(JSON.stringify(lc));lc2.id=uid();lc2.pl.o=V.add(lc.pl.o,d).map(r1);f3.items.push(lc2,{id:uid(),k:'fc',lc:lc2.id},{id:uid(),k:'sf',c0:lc.id,c1:lc2.id});if(f.in)f3.items=f3.items.filter(i=>i!==f);save();msg('נוצר גליל — אפשר למשוך את המכסה שלו');return;}
  const cnt={};f3.items.forEach(o=>{if(o.k!=='fc'||o===f)return;o.pts.forEach((P,i)=>{const k=segK(P,o.pts[(i+1)%o.pts.length]);cnt[k]=(cnt[k]||0)+1;});});const L=f.pts.length;
  if(f.pts.every((P,i)=>cnt[segK(P,f.pts[(i+1)%L])])){moveVerts(new Set(f.pts.map(key)),d);save();msg('הפאה זזה — הגוף השתנה. אפשר למשוך כל פאה');return;}
  const top=f.pts.map(P=>V.add(P,d).map(r1));for(let i=0;i<L;i++){const a=f.pts[i],b=f.pts[(i+1)%L],a2=top[i],b2=top[(i+1)%L];addEdge(a2,b2);addEdge(a,a2);f3.items.push({id:uid(),k:'fc',pts:[a,b,b2,a2].map(P=>P.map(r1))});}
- f3.items.push({id:uid(),k:'fc',pts:top});save();msg('נמשך לגוף — אפשר למשוך כל פאה שלו, להזיז (M) או לסמן לברזל (B)');}
+ if(f.in)f3.items=f3.items.filter(i=>i!==f);f3.items.push({id:uid(),k:'fc',pts:top});save();msg('נמשך לגוף — אפשר למשוך כל פאה שלו, להזיז (M) או לסמן לברזל (B)');}
 function cloneTo(src,d){const map={},ids=[];src.forEach(s=>{map[s.id]=uid();});src.forEach(s=>{const c=JSON.parse(JSON.stringify(s));c.id=map[s.id];if(c.on&&map[c.on])c.on=map[c.on];if(c.lc&&map[c.lc])c.lc=map[c.lc];if(c.c0&&map[c.c0])c.c0=map[c.c0];if(c.c1&&map[c.c1])c.c1=map[c.c1];moveItem(c,d);state.f3.items.push(c);ids.push(c.id);});return ids;}
 function mvApply(d){const D=DRAFT;DRAFT=null;showLen(false);INF=null;LOCK=-1;if(V.len(d)<.5){preview();return;}const src=selWithKids();if(!src.length){preview();return;}
  if(D&&D.copy){const ids=cloneTo(src,d);LASTMV={src:src.map(s=>s.id),d,made:ids};MS=new Set(ids.filter(id=>{const i=state.f3.items.find(x=>x.id===id);return i&&!i.on;}));save();
@@ -420,7 +435,7 @@ function tapeApply(D,v){const f3=state.f3;if(D.seg){const g=tapeGuide(D);if(g.of
 function eraseIds(ids){const f3=state.f3,del=new Set(ids);f3.items.forEach(it=>{if(!del.has(it.id))return;if(LINE_T(it.k)){const k=segK(it.a,it.b);f3.items.forEach(f=>{if(f.k==='fc'&&f.pts&&f.pts.some((P,i)=>segK(P,f.pts[(i+1)%f.pts.length])===k))del.add(f.id);});}
   if(it.k==='lc')f3.items.forEach(o=>{if((o.k==='fc'&&o.lc===it.id)||(o.k==='sf'&&(o.c0===it.id||o.c1===it.id)))del.add(o.id);});});
  f3.items=f3.items.filter(i=>!del.has(i.id)&&!del.has(i.on));MS=new Set([...MS].filter(x=>!del.has(x)));SEL=MS.size?[...MS].pop():null;save();msg(del.size>1?`נמחקו ${del.size}`:'נמחק');}
-function fcGeom(f){const TH=T(),pts=fcPts(f);if(pts.length<3)return null;const pl=fcPlane(f),c=pts.map(P=>{const q=toPl(pl,P);return new TH.Vector2(q[0],q[1]);}),tri=TH.ShapeUtils.triangulateShape(c,[]),pos=[];pts.forEach(P=>pos.push(...P));
+function fcGeom(f){const TH=T(),pts=fcPts(f);if(pts.length<3)return null;const pl=fcPlane(f),v2=P=>{const q=toPl(pl,P);return new TH.Vector2(q[0],q[1]);},c=pts.map(v2),hs=(f.holes||[]).map(h=>h.map(v2)),tri=TH.ShapeUtils.triangulateShape(c,hs),pos=[];pts.forEach(P=>pos.push(...P));(f.holes||[]).forEach(h=>h.forEach(P=>pos.push(...P)));
  const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(pos,3));g.setIndex(tri.flat());g.computeVertexNormals();return g;}
 function sfGeom(it){const f3=state.f3,a=f3.items.find(i=>i.id===it.c0),b=f3.items.find(i=>i.id===it.c1);if(!a||!b)return null;const TH=T(),N=48,pos=[],idx=[];
  [a,b].forEach(c=>{for(let i=0;i<=N;i++){const t=i/N*Math.PI*2;pos.push(...fromPl(c.pl,c.x+c.r*Math.cos(t),c.y+c.r*Math.sin(t),0));}});for(let i=0;i<N;i++){const p=i,q=i+1,r=i+N+1,s=i+N+2;idx.push(p,q,s,p,s,r);}
@@ -434,7 +449,7 @@ function skHover(e){if(!state.f3)return false;
  if(TOOL==='mv'||TOOL==='cp'){if(DRAFT&&DRAFT.k==='mvarr')return true;const from=DRAFT&&DRAFT.k==='mv'?DRAFT.base:null;INF=inferP(e,from);HOVER=INF?INF.P:null;if(DRAFT&&DRAFT.k==='mv')DRAFT.cur=HOVER;preview();return true;}
  if(TOOL==='tape'){const from=DRAFT&&DRAFT.k==='tp'&&!DRAFT.seg?DRAFT.p0:null;INF=inferP(e,from);HOVER=INF?INF.P:null;if(DRAFT&&DRAFT.k==='tp')DRAFT.cur=HOVER;preview();return true;}
  if(TOOL==='er'){INF=null;if(e.pointerType==='mouse')hovSet(pickAny(e)||null);return true;}
- if(TOOL==='pp'&&!DRAFT){INF=null;if(e.pointerType==='mouse'){const h=pickItem(e),it=h&&state.f3.items.find(i=>i.id===h.object.userData.id);hovSet(it&&(it.k==='fc'||it.k==='ext')?it.id:null);}return false;}
+ if(TOOL==='pp'&&!DRAFT){INF=null;if(e.pointerType==='mouse'){const h=pickItem(e),it=h&&state.f3.items.find(i=>i.id===h.object.userData.id);hovSet(it&&(it.k==='fc'||it.k==='ext')?it.id:null);preview();msg(it&&it.k==='fc'?'לחץ כדי למשוך את הפאה המסומנת':hintOf('pp'));}return true;}
  INF=null;return false;}
 function skClick(e){const f3=state.f3;
  if(TOOL==='pp'){if(DRAFT&&DRAFT.k==='pf'){pfApply(DRAFT.f,DRAFT.t||0,DRAFT.n);return true;}if(DRAFT)return false;const h=pickItem(e),it=h&&f3.items.find(i=>i.id===h.object.userData.id);if(!it||it.k!=='fc')return false;
@@ -446,7 +461,7 @@ function skClick(e){const f3=state.f3;
  if(TOOL==='tape'){if(DRAFT&&DRAFT.k==='tp'){if(DRAFT.cur)tapeApply(DRAFT,null);return true;}const s=inferP(e,null);if(!s)return true;DRAFT={k:'tp',p0:s.P,seg:s.kind==='edge'?s.seg:null,cur:null};showLen(true,'','מרחק מ״מ');
   msg(DRAFT.seg?'קו עזר מקביל: הזז לצד והקלק, או הקלד מרחק':'נקודת עזר: בחר כיוון והקלק, או הקלד מרחק');return true;}
  if(TOOL==='er'){const id=pickAny(e);if(!id){msg(hintOf('er'));return true;}eraseIds([id]);return true;}
- if(LINE_T(TOOL)){const from=DRAFT&&DRAFT.k===TOOL?DRAFT.a:null,s=lineTarget(e,from);if(!s)return true;if(!from){DRAFT={k:TOOL,a:s.P,s:s.P};showLen(true);msg(TOOL==='ln'?'קו: נקודה הבאה — לחיצה, או הקלד אורך ו-Enter (חיצים נועלים ציר)':'בחר את סוף הפרופיל — לחיצה, או הקלד אורך');return true;}
+ if(LINE_T(TOOL)){const from=DRAFT&&DRAFT.k===TOOL?DRAFT.a:null,s=lineTarget(e,from);if(!s)return true;if(!from){if(s.kind==='face'&&!PLK){const h=pickItem(e),fp=h&&facePlane(h);if(fp){PLK=Object.assign(fp,{o:s.P});msg('המשטח ננעל — הקווים יישארו עליו (Esc משחרר)');}}DRAFT={k:TOOL,a:s.P,s:s.P};showLen(true);msg(TOOL==='ln'?'קו: נקודה הבאה — לחיצה, או הקלד אורך ו-Enter (חיצים נועלים ציר)':'בחר את סוף הפרופיל — לחיצה, או הקלד אורך');return true;}
   if(V.len(V.sub(s.P,from))<1)return true;skLine(TOOL,from,s.P);return true;}
  return false;}
 /* ---------- live dimensions (item 185): the part's own sizes in orange, distances to its surroundings in blue (dashed) ---------- */
@@ -459,8 +474,12 @@ function label(P,t,kind,dd){const TH=T(),m=lblMat(t,kind),s=new TH.Sprite(m.mat)
 function dline(a,b){const TH=T(),g=new TH.BufferGeometry().setFromPoints([new TH.Vector3(...a),new TH.Vector3(...b)]),m=new TH.LineDashedMaterial({color:0x2563eb,dashSize:pxW(6),gapSize:pxW(4),depthTest:false}),l=new TH.Line(g,m);l.computeLineDistances();l.renderOrder=11;l.userData.own=1;helpers.add(l);}
 function nearOther(P,ex,skip){let best=null,bd=Infinity;snapPts(ex).forEach(N=>{if(skip&&skip.some(q=>V.len(V.sub(q,N))<.5))return;const d=V.len(V.sub(N,P));if(d>.5&&d<bd){bd=d;best=N;}});return best?{N:best,d:bd}:null;}
 // a point's distance to the nearest point of another part and its height over the floor
-function envAt(P,ex,skip,click){const nb=nearOther(P,ex,skip);if(nb){dline(P,nb.N);label(V.mul(V.add(P,nb.N),.5),fmt(nb.d),'env',click?{kind:'near',P,N:nb.N,v:nb.d}:null);}
- if(P[1]>1&&!(nb&&Math.abs(nb.N[0]-P[0])<.5&&Math.abs(nb.N[2]-P[2])<.5&&nb.N[1]<P[1])){const F=[P[0],0,P[2]];dline(P,F);label(V.mul(V.add(P,F),.5),fmt(P[1]),'env',click?{kind:'floor',P,v:P[1]}:null);}}
+// the nearest thing straight along ±X / ±Z from P: a part's surface (ray) or an outline point in line with it
+function nearAx(P,ex,skip){const TH=T(),out=[],objs=root.children.filter(o=>o.isMesh&&o.userData.id&&!(ex&&ex.has&&ex.has(o.userData.id))&&o.visible),rc=new TH.Raycaster();
+ [[1,0,0],[0,0,1]].forEach(ax=>{let best=null;[1,-1].forEach(sg=>{const d=V.mul(ax,sg);rc.set(new TH.Vector3(...V.add(P,V.mul(d,.6))),new TH.Vector3(...d));rc.far=6000;const h=rc.intersectObjects(objs,false)[0];if(h&&h.distance>.5){const N=[h.point.x,h.point.y,h.point.z];if(!best||h.distance<best.d)best={N,d:h.distance+.6};}
+  snapPts(ex).forEach(N=>{if(skip&&skip.some(q=>V.len(V.sub(q,N))<.5))return;const w=V.sub(N,P),t=V.dot(w,d);if(t<1)return;if(V.len(V.sub(w,V.mul(d,t)))>.6)return;if(!best||t<best.d)best={N:V.add(P,V.mul(d,t)),d:t};});});if(best)out.push(best);});return out;}
+function envAt(P,ex,skip,click){const nbs=root?nearAx(P,ex,skip):[];nbs.forEach(nb=>{dline(P,nb.N);label(V.mul(V.add(P,nb.N),.5),fmt(nb.d),'env',click?{kind:'near',P,N:nb.N,v:nb.d}:null);});
+ if(P[1]>1){const F=[P[0],0,P[2]];dline(P,F);label(V.mul(V.add(P,F),.5),fmt(P[1]),'env',click?{kind:'floor',P,v:P[1]}:null);}}
 function skLabels(pl,sk,off){if(!sk)return;const w=off||0;if(sk.t==='rect'){label(fromPl(pl,sk.x+sk.w/2,sk.y,w),fmt(sk.w),'own');label(fromPl(pl,sk.x+sk.w,sk.y+sk.h/2,w),fmt(sk.h),'own');}
  else if(sk.t==='circ')label(fromPl(pl,sk.x,sk.y,w),'Ø'+fmt(sk.r*2),'own');}
 function boxPts(pl,r,H){const c=[[r.x,r.y],[r.x+r.w,r.y],[r.x+r.w,r.y+r.h],[r.x,r.y+r.h]],B=c.map(([u,v])=>fromPl(pl,u,v,0)),Tp=c.map(([u,v])=>fromPl(pl,u,v,H));return {B,Tp};}
@@ -469,6 +488,10 @@ function preview(){if(!helpers)return;const TH=T(),M=mats();while(helpers.childr
  const dot=P=>{const s=new TH.Mesh(new TH.SphereGeometry(camS.dist/260,12,8),new TH.MeshBasicMaterial({color:0xf59e0b,depthTest:false}));s.userData.own=1;s.position.set(...P);s.renderOrder=9;helpers.add(s);};
  const line=(pts)=>{const l=new TH.Line(new TH.BufferGeometry().setFromPoints(pts.map(p=>new TH.Vector3(...p))),M.dline);l.renderOrder=9;helpers.add(l);};
  const D=DRAFT;if(INF)infDraw();else if(HOVER&&!(D&&['pp','ppx','boxh','dset'].includes(D.k)))dot(HOVER);
+ if(PLK){const g=new TH.PlaneGeometry(6000,6000),q=new TH.Quaternion().setFromUnitVectors(new TH.Vector3(0,0,1),new TH.Vector3(...PLK.n));g.applyQuaternion(q);g.translate(...PLK.o);const m=new TH.Mesh(g,new TH.MeshBasicMaterial({color:0x2563eb,transparent:true,opacity:.07,side:TH.DoubleSide,depthWrite:false}));m.userData.own=1;m.raycast=()=>{};helpers.add(m);}
+ if(!D&&TOOL==='pp'&&HOVID){const f=state.f3.items.find(i=>i.id===HOVID);if(f&&f.k==='fc'){const P=fcPts(f);if(P.length)line([...P,P[0]]);}}
+ if(D&&D.k==='pf'&&Math.abs(D.t||0)>.5){const P=fcPts(D.f),d=V.mul(D.n,D.t),pos=[],idx=[],L=P.length;P.forEach(Q=>pos.push(...Q));P.forEach(Q=>pos.push(...V.add(Q,d)));for(let i=0;i<L;i++){const j=(i+1)%L;idx.push(i,j,L+j,i,L+j,L+i);}
+  const top=TH.ShapeUtils.triangulateShape(P.map(Q=>{const q=toPl(fcPlane(D.f),Q);return new TH.Vector2(q[0],q[1]);}),[]);top.forEach(t=>idx.push(L+t[0],L+t[1],L+t[2]));const g=new TH.BufferGeometry();g.setAttribute('position',new TH.Float32BufferAttribute(pos,3));g.setIndex(idx);const gm=new TH.Mesh(g,M.draft);gm.renderOrder=8;helpers.add(gm);}
  if(D&&D.k==='pf'){const P=fcPts(D.f),d=V.mul(D.n,D.t||0);if(P.length){line([...P,P[0]].map(Q=>V.add(Q,d)));P.forEach((Q,i)=>{if(P.length<10||i%6===0)line([Q,V.add(Q,d)]);});label(V.add(fcCenter({pts:P}),d),fmt(Math.abs(D.t||0)),'own');}msg('משיכה: '+Math.round(D.t||0)+' מ״מ — לחיצה מאשרת, או הקלד מרחק ו-Enter (מינוס = פנימה)');}
  if(D&&D.k==='mv'&&D.cur){const d=V.sub(D.cur,D.base);mvGhost(d,line);line([D.base,D.cur]);if(V.len(d)>.5)label(V.mul(V.add(D.base,D.cur),.5),fmt(V.len(d)),'own');}
  if(D&&D.k==='tp'&&D.cur){if(D.seg){const g=tapeGuide(D);line([V.add(g.p,V.mul(g.d,-3000)),V.add(g.p,V.mul(g.d,3000))]);line([g.f,g.p]);if(g.off>.5)label(V.mul(V.add(g.f,g.p),.5),fmt(g.off),'own');}else{line([D.p0,D.cur]);label(V.mul(V.add(D.p0,D.cur),.5),fmt(V.len(V.sub(D.cur,D.p0))),'own');}}
@@ -505,8 +528,8 @@ function selDims(){const its=selItems();if(!its.length||its.length>40)return;
  const ex=new Set(MS);state.f3.items.forEach(i=>{if(i.on&&MS.has(i.on))ex.add(i.id);});const own=its.flatMap(keyPts);if(!own.length)return;
  if(its.length>1){const mn=[0,1,2].map(i=>Math.min(...own.map(q=>q[i]))),mx=[0,1,2].map(i=>Math.max(...own.map(q=>q[i]))),g=pxW(46);
   [0,2,1].forEach(i=>{const L=mx[i]-mn[i];if(L<1)return;const A=mn.slice(),B=mn.slice();B[i]=mx[i];dimLine(A,B,V.mul(offDir(V.sub(B,A)),-g),fmt(L));});}
- let best=null;own.forEach(P=>{const nb=nearOther(P,ex);if(nb&&(!best||nb.d<best.d))best={P,N:nb.N,d:nb.d};});
- if(best){dline(best.P,best.N);label(V.mul(V.add(best.P,best.N),.5),fmt(best.d),'env',{kind:'near',P:best.P,N:best.N,v:best.d});}
+ const bx=[null,null];own.forEach(P=>{nearAx(P,ex).forEach(nb=>{const i=Math.abs(nb.N[0]-P[0])>.5?0:1;if(!bx[i]||nb.d<bx[i].d)bx[i]={P,N:nb.N,d:nb.d};});});
+ bx.forEach(best=>{if(best){dline(best.P,best.N);label(V.mul(V.add(best.P,best.N),.5),fmt(best.d),'env',{kind:'near',P:best.P,N:best.N,v:best.d});}});
  const lo=own.reduce((a,p)=>p[1]<a[1]?p:a,own[0]);if(lo[1]>1){const F=[lo[0],0,lo[2]];dline(lo,F);label(V.mul(V.add(lo,F),.5),fmt(lo[1]),'env',{kind:'floor',P:lo,v:lo[1]});}}
 function pickDD(e){ray.setFromCamera(ndc(e),curCam());const hs=ray.intersectObjects(helpers.children.filter(o=>o.isSprite&&o.userData.dd),false);return hs[0]?hs[0].object.userData.dd:null;}
 function draftSketch(){const D=DRAFT,pl=D.pl;if(!D.cur&&D.k!=='poly')return null;const uv=P=>toPl(pl,P);
@@ -524,7 +547,7 @@ function click(e){const f3=state.f3;
  if(TOOL==='box'){const pl=DRAFT?DRAFT.pl:workPlane();const s=nearSnap(e)||(()=>{const h=planeHit(e,pl);return h?gridSnap(pl,h):null;})();if(!s)return;
   if(!DRAFT){DRAFT={k:'box',pl,p0:s,cur:null};showLen(true,'','רוחב×עומק×גובה',true);msg('תיבה: לחץ את הפינה הנגדית, או הקלד רוחב×עומק×גובה (למשל 1200x600x800) ו-Enter');return;}
   if(DRAFT.k==='box'){DRAFT.cur=s;const sk=draftSketch();if(!sk)return;toBoxH(sk);}return;}
- if(TOOL==='hole'){const f=faceUnder(e);if(!f){msg(hintOf('hole'));return;}holeAt(f);return;}
+ if(TOOL==='hole'){const f=faceUnder(e);if(!f||f.it.k==='fc'){msg(hintOf('hole'));return;}holeAt(f);return;}
  if(TOOL==='weld'){weldAt(e);return;}
  if(TOOL==='as'){const id=pickAny(e),it=id&&f3.items.find(i=>i.id===id);if(!it){msg(hintOf('as'));return;}
   if(applyEl(it)){save();flash([it.id]);msg((isPl(ELK)?'פח '+plT(ELK)+' מ״מ':PROF[ELK].n)+' ✓ — המשך לסמן, Esc לסיום');}else msg(isPl(ELK)?'פח צריך קו מתאר שסוגר צורה (או עיגול)':'לחץ על קו מתאר או על ברזל');return;}
@@ -547,10 +570,11 @@ function toBoxH(sk){const pl=DRAFT.pl;DRAFT={k:'boxh',pl,r:sk,h:800};showLen(tru
 function makeBox(pl,r,H){const ids=[],seen=new Set();boxSegs(pl,r,H).forEach(([a,b])=>{const k=[key(a),key(b)].sort().join('|');if(seen.has(k)||V.len(V.sub(a,b))<1)return;seen.add(k);const it={id:uid(),k:'ln',a:a.map(r1),b:b.map(r1)};state.f3.items.push(it);ids.push(it.id);});
  DRAFT=null;showLen(false);MS=new Set(ids);SEL=ids[ids.length-1];save();msg(`נוצרה תיבה — ${ids.length} קווי מתאר נבחרו: בחר סוג ברזל ברשימה`);}
 // a finished sketch → push / pull: type the depth, ⇅ flips the side; into a plate it becomes a hole, into a member a bore
-function skDone(sk){if(!sk){cancel();return;}if(DRAFT.pl&&DRAFT.pl.host){toPP(sk);return;}const pl=DRAFT.pl,f3=state.f3,ids=[];
- if(sk.t==='circ'){const it={id:uid(),k:'lc',pl:{o:pl.o.map(r1),u:pl.u,v:pl.v,n:pl.n},x:sk.x,y:sk.y,r:sk.r};f3.items.push(it,{id:uid(),k:'fc',lc:it.id});ids.push(it.id);}
- else{const r=shapeOf(sk).map(([u,v])=>fromPl(pl,u,v,0).map(r1));r.forEach((a,i)=>{const b=r[(i+1)%r.length];if(V.len(V.sub(a,b))<1)return;const it={id:uid(),k:'ln',a,b};f3.items.push(it);ids.push(it.id);});const last=f3.items.find(i=>i.id===ids[ids.length-1]);if(last)autoFaces(last);}
- DRAFT=null;showLen(false);MS=new Set();SEL=null;save();msg('נוצרה פאה — משוך אותה (P) לגוף, או "סמן לברזל" (B) על הקווים');}
+function skDone(sk){if(!sk){cancel();return;}const pl=DRAFT.pl,f3=state.f3,ids=[],host=pl&&pl.host&&f3.items.find(i=>i.id===pl.host);if(pl&&pl.host&&!PLK)PLK=Object.assign({},pl);
+ const inF=host&&host.k==='fc'?host:null;
+ if(sk.t==='circ'){const it={id:uid(),k:'lc',pl:{o:pl.o.map(r1),u:pl.u,v:pl.v,n:pl.n},x:sk.x,y:sk.y,r:sk.r};const fc={id:uid(),k:'fc',lc:it.id};if(inF)fc.in=inF.id;f3.items.push(it,fc);ids.push(it.id);if(inF)inF.holes=(inF.holes||[]).concat([fcPts(fc).map(q=>q.map(r1))]);}
+ else{const r=shapeOf(sk).map(([u,v])=>fromPl(pl,u,v,0).map(r1));r.forEach((a,i)=>{const b=r[(i+1)%r.length];if(V.len(V.sub(a,b))<1)return;const it={id:uid(),k:'ln',a,b};f3.items.push(it);ids.push(it.id);});if(inF){const ring=shapeOf(sk).map(([u,v])=>fromPl(pl,u,v,0).map(r1));f3.items.push({id:uid(),k:'fc',pts:ring,in:inF.id});inF.holes=(inF.holes||[]).concat([ring]);}else{const last=f3.items.find(i=>i.id===ids[ids.length-1]);if(last)autoFaces(last);}}
+ DRAFT=null;showLen(false);MS=new Set();SEL=null;save();msg(inF?'הפאה נחתכה — משוך את הצורה החדשה החוצה או פנימה (P)':PLK?'נוצר על המשטח הנעול — המשך לצייר עליו, Esc משחרר':'נוצרה פאה — משוך אותה (P) לגוף, או "סמן לברזל" (B) על הקווים');}
 // the outlines that close a loop with this one (shortest way round, through outline / member ends)
 function findLoop(it){const segs=state.f3.items.filter(i=>LINE_T(i.k)),adj={};segs.forEach(s=>[key(s.a),key(s.b)].forEach((k,j,a)=>{(adj[k]=adj[k]||[]).push([s,a[1-j]]);}));
  const start=key(it.b),goal=key(it.a),prev={[start]:null},q=[start];while(q.length){const k=q.shift();if(k===goal)break;(adj[k]||[]).forEach(([s,k2])=>{if(s===it||k2 in prev)return;prev[k2]=[k,s];q.push(k2);});}
@@ -636,7 +660,7 @@ function showLen(on,v,ph,txt){const i=ui.querySelector('[data-c=len]');i.placeho
 function msg(t){const m=ui.querySelector('.f3msg');m.textContent=t||'';}
 function hintOf(t){const tch=matchMedia('(pointer:coarse)').matches;return {sel:tch?'הקש על חלקים כדי לסמן / לבטל · אצבע אחת מסובבת, שתי אצבעות מזיזות ומקרבות':'לחץ על חלק כדי לבחור (Shift = הוספה, גרירה = מלבן בחירה) · גלגלת לחוצה מסובבת, Shift + גלגלת / מקש ימני מזיזים',
  ln:'קו (L): לחץ נקודת התחלה — הנקודה נצמדת לקצה / אמצע / פינת פרופיל / קו / פאה; קו שסוגר צורה יוצר פאה',mv:'הזזה (M): בחר חלקים, לחץ נקודת בסיס ואז יעד (או הקלד מרחק). Ctrl בלחיצה הראשונה = העתקה, ואחר כך x5 / ‎/5',tape:'סרט מדידה (T): לחץ על קו ואז הזז לצד — קו עזר מקביל (הקלד מרחק); או לחץ נקודה — נקודת עזר',er:'מחק (E): לחץ על קו, פאה, חלק או קו עזר',box:'תיבה: לחץ פינה ראשונה על משטח העבודה',mem:'פרופיל: לחץ נקודת התחלה (על הרשת או על קצה של חלק)',rect:'מלבן: לחץ פינה ראשונה (על חלק — מצייר על הפאה שלו, ואז משוך / דחוף)',circ:'עיגול: לחץ על המרכז (על חלק — על הפאה שלו)',poly:'קו שבור: לחץ נקודות (על חלק — על הפאה שלו)',pp:'משוך / דחוף (P): לחץ על פאה, הזז את העכבר ולחץ (או הקלד מרחק; מינוס = פנימה); או על קו מתאר של צורה סגורה (מלבן, עיגול, קו שבור) — ואז עומק; או על פאה של לוח לעובי חדש',hole:'קדח: לחץ על פאה של פרופיל או פח במקום הקדח — ואז קוטר, מיקום מדויק וכמות',weld:'ריתוך: לחץ על פרופיל ליד המפגש שלו עם חלק אחר (צד / מסביב וגודל — בחלון). "רתך הכל" מוסיף לכל המפגשים',as:'סמן לברזל: בחרת את סוג האלמנט ברשימה — לחץ על כל קו מתאר שיהפוך אליו (גרירה = הרבה בבת אחת)',dim:'מידה: לחץ נקודה ראשונה'}[t]||'';}
-function setTool(t){TOOL=t;DRAFT=null;HOVER=null;INF=null;LOCK=-1;if(t!=='mv')LASTMV=null;showLen(false);if(ui)side();ui.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));msg(hintOf(t));preview();if(typeof acSync==='function')try{acSync();}catch(e){}}
+function setTool(t){TOOL=t;DRAFT=null;HOVER=null;INF=null;LOCK=-1;if(!['ln','mem','rect','circ','poly'].includes(t))PLK=null;if(t!=='mv')LASTMV=null;showLen(false);if(ui)side();ui.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t));msg(hintOf(t));preview();if(typeof acSync==='function')try{acSync();}catch(e){}}
 /* ---------- the properties panel: the selection ---------- */
 // selected outlines / members forming one closed planar loop → a plate on that face
 function loopOf(its){const segs=its.filter(i=>LINE_T(i.k));if(segs.length<3||segs.length!==its.length)return null;const adj={},P={};
@@ -676,7 +700,7 @@ function side(){const S=ui.querySelector('.f3side'),its=selItems();if(!its.lengt
   <div class="row"><button data-m="move">הזז</button><button data-m="copy">שכפל</button><input data-f="cnt" type="number" value="1" min="1" style="width:60px" title="כמה עותקים"><span style="color:#555">עותקים</span></div>
   <div class="row"><button data-m="del" style="color:#b91c1c">🗑 מחק</button><button data-m="close">סגור</button></div>`;S.innerHTML=h;}
 function extKg(e){let a=Math.abs(ringArea(shapeOf(e.s)));(e.holes||[]).forEach(h=>a-=Math.abs(ringArea(shapeOf(h))));return a*Math.abs(+e.d)*1e-9*STEEL;}
-function moveItem(it,d){const mv=P=>V.add(P,d).map(r1);if(LINE_T(it.k)||it.k==='dim'){it.a=mv(it.a);it.b=mv(it.b);}else if(it.k==='ext'||CIRC_T(it.k))it.pl=Object.assign({},it.pl,{o:mv(it.pl.o)});else if(it.k==='drill')it.p=mv(it.p);else if(it.k==='cutx')it.pl=Object.assign({},it.pl,{o:mv(it.pl.o)});else if(it.k==='fc'&&it.pts)it.pts=it.pts.map(mv);else if(it.k==='gp'||it.k==='gl')it.p=mv(it.p);}
+function moveItem(it,d){const mv=P=>V.add(P,d).map(r1);if(LINE_T(it.k)||it.k==='dim'){it.a=mv(it.a);it.b=mv(it.b);}else if(it.k==='ext'||CIRC_T(it.k))it.pl=Object.assign({},it.pl,{o:mv(it.pl.o)});else if(it.k==='drill')it.p=mv(it.p);else if(it.k==='cutx')it.pl=Object.assign({},it.pl,{o:mv(it.pl.o)});else if(it.k==='fc'&&it.pts){it.pts=it.pts.map(mv);if(it.holes)it.holes=it.holes.map(h=>h.map(mv));}else if(it.k==='gp'||it.k==='gl')it.p=mv(it.p);}
 // the selection moves together with the drills in its members
 function moveSel(d){state.f3.items.forEach(it=>{if(MS.has(it.id)||(it.on&&MS.has(it.on)))moveItem(it,d);});}
 function toMem(p){selItems().forEach(i=>{if(i.k==='ln')Object.assign(i,{k:'mem',prof:p,roll:0,anc:'c'});else if(i.k==='lc')Object.assign(i,{k:'ring',prof:p});else if(i.k==='mem'||i.k==='ring')i.prof=p;});ELK=p;PROFK=p;try{localStorage.setItem('ohadcad.f3prof',p);}catch(e){}const ps=q$('[data-c=prof]');if(ps)ps.value=p;save();msg('סוג הברזל: '+(PROF[p]?PROF[p].n:p));}
@@ -721,7 +745,7 @@ function onUiChange(e){if(e.target.closest('.f3side')){onSideChange(e);return;}c
 function onKey(e){if(!F3.shown||document.body.classList.contains('homeon'))return;if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const md=document.getElementById('modal');if(md&&!md.classList.contains('hidden'))return;
  const dr=document.getElementById('drawer');if(dr&&!dr.classList.contains('hidden'))return;
  if(e.key==='F8'){e.preventDefault();axlToggle();return;}
- if(e.key==='Escape'){const cx=ui.querySelector('.f3ctx');if(cx&&cx.style.display==='block'){cx.style.display='none';return;}if(DRAFT)cancel();else if(MS.size)setSel([]);else if(TOOL!=='sel')setTool('sel');}else if(e.key==='Delete'||e.key==='Backspace'){delSel();}
+ if(e.key==='Escape'){const cx=ui.querySelector('.f3ctx');if(cx&&cx.style.display==='block'){cx.style.display='none';return;}if(DRAFT)cancel();else if(PLK){PLK=null;msg('המשטח שוחרר');preview();}else if(MS.size)setSel([]);else if(TOOL!=='sel')setTool('sel');}else if(e.key==='Delete'||e.key==='Backspace'){delSel();}
  else if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();e.shiftKey?redo():undo();}else if((e.ctrlKey||e.metaKey)&&e.code==='KeyY'){e.preventDefault();redo();}
  else if((e.ctrlKey||e.metaKey)&&e.code==='KeyA'){e.preventDefault();setSel(state.f3.items.map(i=>i.id));}
  else if((e.ctrlKey||e.metaKey)&&e.code==='KeyC'){e.preventDefault();clipCopy();}else if((e.ctrlKey||e.metaKey)&&e.code==='KeyX'){e.preventDefault();clipCopy(1);}
